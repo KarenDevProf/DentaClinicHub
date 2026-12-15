@@ -8,7 +8,7 @@ import { zonedTimeToUtc } from '../../app/format';
 import { useCurrentTenant } from '../../app/tenantContext';
 import { FormError, PrimaryButton, SecondaryButton, SelectField, TextField } from '../../components/Form';
 import { useFieldError } from '../../components/fieldError';
-import { BookingError } from '../patients/PatientAppointments';
+import { BookingError } from '../appointments/AppointmentActions';
 
 const newKey = () => crypto.randomUUID();
 

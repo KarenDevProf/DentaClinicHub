@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useParams } from 'react-router';
 import { ApiError } from '../api/client';
 import { useTenant } from '../api/queries';
+import { ConnectionBanner } from '../components/ConnectionBanner';
 import { ErrorState, Loading, Notice } from '../components/States';
 import { TopBar } from '../components/TopBar';
 import { visibleNavItems } from './navigation';
@@ -52,6 +53,7 @@ export function TenantLayout() {
           {t('tenants.change')}
         </Link>
       </TopBar>
+      <ConnectionBanner />
       <div className="flex flex-1">
         <nav aria-label={t('nav.label')} className="w-56 shrink-0 border-r border-slate-200 bg-white p-3">
           <ul className="space-y-1">

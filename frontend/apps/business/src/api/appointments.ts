@@ -1,6 +1,6 @@
 import type { Schemas } from '@dch/api-client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, unwrap } from './client';
+import { ApiError, api, unwrap } from './client';
 
 export type Appointment = Schemas['AppointmentResponse'];
 export type CreateAppointment = Schemas['CreateAppointmentRequest'];
@@ -52,6 +52,9 @@ export function useCreateAppointment(tenantId: string) {
           body,
         }),
       ),
+    // A lost connection (no HTTP answer) is retried with the same key: the server books at most once (v2.1 §4).
+    retry: (failures, error) => failures < 2 && !(error instanceof ApiError),
+    retryDelay: 1000,
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: keys.all(tenantId) }),
   });
 }
@@ -87,11 +90,11 @@ export function useAppointmentActions(tenantId: string) {
     onSuccess,
   });
   const reschedule = useMutation({
-    mutationFn: async ({ id, startAtUtc }: { id: string; startAtUtc: string }) =>
+    mutationFn: async ({ id, startAtUtc, doctorId = null, chairId = null }: { id: string; startAtUtc: string; doctorId?: string | null; chairId?: string | null }) =>
       unwrap(
         await api.POST('/api/v1/tenants/{tenantId}/appointments/{appointmentId}/reschedule', {
           ...path(id),
-          body: { startAtUtc, doctorId: null, chairId: null, durationMinutes: null },
+          body: { startAtUtc, doctorId, chairId, durationMinutes: null },
         }),
       ),
     onSuccess,
