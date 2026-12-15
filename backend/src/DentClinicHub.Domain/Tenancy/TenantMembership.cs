@@ -48,6 +48,17 @@ public sealed class TenantMembership : Entity, ITenantOwned, IAuditable
 
     public void Disable() => Status = MembershipStatus.Disabled;
 
+    /// <summary>Gives access back to a disabled member (e.g. after a long leave) without a new invitation.</summary>
+    public void Enable()
+    {
+        if (Status != MembershipStatus.Disabled)
+        {
+            throw new DomainException("Only a disabled member can be enabled.");
+        }
+
+        Status = MembershipStatus.Active;
+    }
+
     /// <summary>Sends a new invitation to a disabled member. An active member cannot be invited again.</summary>
     public void Reinvite()
     {
@@ -88,6 +99,23 @@ public sealed class TenantMembership : Entity, ITenantOwned, IAuditable
     }
 
     public void RemoveRole(Guid roleId) => _roles.RemoveAll(r => r.RoleId == roleId);
+
+    /// <summary>Replaces all roles. A member always keeps at least one role.</summary>
+    public void SetRoles(IReadOnlyCollection<Role> roles)
+    {
+        ArgumentNullException.ThrowIfNull(roles);
+        if (roles.Count == 0)
+        {
+            throw new DomainValidationException("roles", ValidationCodes.Required, "At least one role is required.");
+        }
+
+        var wanted = roles.Select(r => r.Id).ToHashSet();
+        _roles.RemoveAll(r => !wanted.Contains(r.RoleId));
+        foreach (var role in roles)
+        {
+            AssignRole(role);
+        }
+    }
 }
 
 public enum MembershipStatus

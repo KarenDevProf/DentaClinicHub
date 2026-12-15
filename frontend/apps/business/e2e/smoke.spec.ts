@@ -36,6 +36,12 @@ test('clinic owner signs in with OTP, sees the clinic menu, switches language an
   await expect(page.getByRole('cell', { name: 'Demo Doctor Kentron' })).toBeVisible();
   await expect(page.getByText('Demo Doctor Arabkir')).toHaveCount(0);
 
+  // Employee and doctor profile (task 2.3): roles in Armenian, specializations from the seed.
+  await page.getByRole('link', { name: 'Demo Doctor Kentron' }).click();
+  await expect(page.getByRole('checkbox', { name: 'Բժիշկ' })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Էնդոդոնտիա' })).toBeChecked();
+  await expect(page.getByLabel('Աշխատանքային հեռախոս')).toHaveValue('+374 10 000001');
+
   // 5. Clinic settings (task 2.1): save details, see the branch with its opening hours.
   await menu.getByRole('link', { name: 'Կլինիկա' }).click();
   await page.getByLabel('ՀՎՀՀ').fill('01234567');

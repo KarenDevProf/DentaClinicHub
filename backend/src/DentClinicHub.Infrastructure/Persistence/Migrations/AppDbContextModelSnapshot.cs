@@ -333,6 +333,61 @@ namespace DentClinicHub.Infrastructure.Persistence.Migrations
                     b.ToTable("OutboxMessages", "dbo");
                 });
 
+            modelBuilder.Entity("DentClinicHub.Domain.Staff.Employee", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("MembershipId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CalendarColor")
+                        .HasMaxLength(7)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(7)");
+
+                    b.Property<string>("JobTitle")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.PrimitiveCollection<string>("_specializations")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("Specializations");
+
+                    b.HasKey("TenantId", "MembershipId");
+
+                    b.ToTable("Employees", "dbo");
+                });
+
+            modelBuilder.Entity("DentClinicHub.Domain.Staff.EmployeeBranch", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("MembershipId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("TenantId", "MembershipId", "BranchId");
+
+                    b.HasIndex("TenantId", "BranchId");
+
+                    b.ToTable("EmployeeBranches", "dbo");
+                });
+
             modelBuilder.Entity("DentClinicHub.Domain.Tenancy.MembershipRole", b =>
                 {
                     b.Property<Guid>("TenantId")
@@ -620,6 +675,32 @@ namespace DentClinicHub.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("DentClinicHub.Domain.Staff.Employee", b =>
+                {
+                    b.HasOne("DentClinicHub.Domain.Tenancy.TenantMembership", null)
+                        .WithOne()
+                        .HasForeignKey("DentClinicHub.Domain.Staff.Employee", "TenantId", "MembershipId")
+                        .HasPrincipalKey("DentClinicHub.Domain.Tenancy.TenantMembership", "TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DentClinicHub.Domain.Staff.EmployeeBranch", b =>
+                {
+                    b.HasOne("DentClinicHub.Domain.Clinics.Branch", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "BranchId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("DentClinicHub.Domain.Staff.Employee", null)
+                        .WithMany("Branches")
+                        .HasForeignKey("TenantId", "MembershipId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("DentClinicHub.Domain.Tenancy.MembershipRole", b =>
                 {
                     b.HasOne("DentClinicHub.Domain.Tenancy.TenantMembership", null)
@@ -669,6 +750,11 @@ namespace DentClinicHub.Infrastructure.Persistence.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("DentClinicHub.Domain.Staff.Employee", b =>
+                {
+                    b.Navigation("Branches");
                 });
 
             modelBuilder.Entity("DentClinicHub.Domain.Tenancy.Role", b =>

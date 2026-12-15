@@ -2,6 +2,7 @@ using DentClinicHub.Application.Common;
 using DentClinicHub.Application.Tenancy;
 using DentClinicHub.Domain.Clinics;
 using DentClinicHub.Domain.Platform;
+using DentClinicHub.Domain.Staff;
 using DentClinicHub.Domain.Tenancy;
 using DentClinicHub.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -77,6 +78,7 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
             var roomA = new Room(TenantA, branchA.Id, "Room 1", RoomKind.Treatment, 0);
             db.Rooms.Add(roomA);
             db.DentalChairs.Add(new DentalChair(TenantA, branchA.Id, roomA.Id, "Chair 1", 0));
+            await AddOwnerProfileAsync(db, TenantA, "owner@a.test", branchA.Id, ct);
             await db.SaveChangesAsync(ct);
         }
 
@@ -89,6 +91,7 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
             var roomB = new Room(TenantB, branchB.Id, "Room B", RoomKind.Surgery, 0);
             db.Rooms.Add(roomB);
             db.DentalChairs.Add(new DentalChair(TenantB, branchB.Id, roomB.Id, "Chair B", 0));
+            await AddOwnerProfileAsync(db, TenantB, "owner@b.test", branchB.Id, ct);
             await db.SaveChangesAsync(ct);
         }
     }
@@ -109,6 +112,15 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
     public async ValueTask DisposeAsync()
     {
         await Factory.DisposeAsync();
+    }
+
+    private static async Task AddOwnerProfileAsync(AppDbContext db, Guid tenantId, string email, Guid branchId, CancellationToken ct)
+    {
+        var userId = await db.Users.Where(u => u.Email == email).Select(u => u.Id).SingleAsync(ct);
+        var membership = await db.Memberships.SingleAsync(m => m.UserId == userId, ct);
+        var employee = new Employee(tenantId, membership.Id);
+        employee.Update("+374 10 000000", "Owner", [branchId], [], null);
+        db.Employees.Add(employee);
     }
 
     private static async Task LinkAsync(AppDbContext db, string email, string subject, CancellationToken ct)

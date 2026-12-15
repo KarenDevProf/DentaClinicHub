@@ -12,3 +12,4 @@
 | [0005](0005-web-authentication-bff.md) | Вход персонала: Keycloak, BFF, сессия, CSRF, MFA | принято |
 | [0006](0006-business-frontend.md) | Business-приложение: стек, API-клиент, раздача через BFF | принято |
 | [0007](0007-clinic-branches-hours.md) | Клиника, филиалы и часы работы | принято |
+| [0008](0008-staff-access-and-profiles.md) | Сотрудники: доступ, роли и профиль | принято |

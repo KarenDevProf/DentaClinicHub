@@ -1,6 +1,7 @@
 using DentClinicHub.Application.Common;
 using DentClinicHub.Application.Tenancy;
 using DentClinicHub.Domain.Clinics;
+using DentClinicHub.Domain.Staff;
 using DentClinicHub.Domain.Tenancy;
 using Microsoft.EntityFrameworkCore;
 
@@ -68,6 +69,13 @@ internal static class DevSeed
                 new DentalChair(kentron, branch.Id, room1.Id, "Բազկաթոռ 1", 0),
                 new DentalChair(kentron, branch.Id, room1.Id, "Բազկաթոռ 2", 1),
                 new DentalChair(kentron, branch.Id, room2.Id, "Բազկաթոռ 3", 0));
+
+            // Work profile of the demo doctor (task 2.3).
+            var doctorUserId = await db.Users.Where(u => u.Email == "doctor.kentron@demo.dentclinichub.test").Select(u => u.Id).SingleAsync(ct);
+            var doctorMembership = await db.Memberships.SingleAsync(m => m.UserId == doctorUserId, ct);
+            var doctor = new Employee(kentron, doctorMembership.Id);
+            doctor.Update("+374 10 000001", null, [branch.Id], ["Therapy", "Endodontics"], "#0EA5E9");
+            db.Employees.Add(doctor);
             await db.SaveChangesAsync(ct);
         }
 
