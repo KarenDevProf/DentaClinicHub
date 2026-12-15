@@ -21,6 +21,31 @@ internal static class TenancyEndpoints
             .Produces<IReadOnlyList<MyTenantResponse>>()
             .WithName("GetMyTenants");
 
+        api.MapGet("/me/invitations", async (CurrentUser currentUser, InvitationService invitations, CancellationToken ct) =>
+            {
+                var userId = await currentUser.GetUserIdAsync(ct);
+                return userId is null
+                    ? Results.Problem(statusCode: StatusCodes.Status403Forbidden, title: "User is not registered in DentClinicHub")
+                    : Results.Ok(await invitations.GetMyInvitationsAsync(userId.Value, ct));
+            })
+            .RequireAuthorization()
+            .Produces<IReadOnlyList<PendingInvitationResponse>>()
+            .WithName("GetMyInvitations");
+
+        api.MapPost("/me/invitations/{tenantId:guid}/accept", async (Guid tenantId, CurrentUser currentUser, InvitationService invitations, CancellationToken ct) =>
+            {
+                var userId = await currentUser.GetUserIdAsync(ct);
+                if (userId is null)
+                {
+                    return Results.Problem(statusCode: StatusCodes.Status403Forbidden, title: "User is not registered in DentClinicHub");
+                }
+
+                await invitations.AcceptAsync(userId.Value, tenantId, ct);
+                return Results.NoContent();
+            })
+            .RequireAuthorization()
+            .WithName("AcceptInvitation");
+
         var tenant = api.MapGroup("/tenants/{tenantId:guid}")
             .RequireAuthorization()
             .AddEndpointFilter<TenantEndpointFilter>()
@@ -32,6 +57,12 @@ internal static class TenancyEndpoints
         tenant.MapGet("/members", (TenancyQueries q, CancellationToken ct) => q.GetMembersAsync(ct))
             .RequirePermission(Permissions.EmployeesRead)
             .WithName("GetTenantMembers");
+
+        tenant.MapPost("/members/invitations", async (InviteMemberRequest request, InvitationService invitations, CancellationToken ct) =>
+                Results.Ok(await invitations.InviteAsync(request, ct)))
+            .RequirePermission(Permissions.EmployeesManage)
+            .Produces<InvitationResponse>()
+            .WithName("InviteMember");
 
         tenant.MapGet("/roles", (TenancyQueries q, CancellationToken ct) => q.GetRolesAsync(ct))
             .RequirePermission(Permissions.EmployeesRead)

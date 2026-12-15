@@ -1,4 +1,8 @@
+using DentClinicHub.Application.Common;
+using DentClinicHub.Application.Identity;
 using DentClinicHub.Application.Tenancy;
+using DentClinicHub.Domain.Tenancy;
+using Microsoft.EntityFrameworkCore;
 using DentClinicHub.Infrastructure.Persistence;
 
 namespace DentClinicHub.Api.Cli;
@@ -13,6 +17,17 @@ internal static class AdminCommands
 {
     public static bool IsCommand(string[] args) =>
         args.Length > 0 && args[0] is "migrate" or "tenants" or "seed-dev";
+
+    private static async Task<bool> LinkOwnerAsync(IServiceProvider services, string ownerEmail, CancellationToken ct)
+    {
+        var db = services.GetRequiredService<IAppDbContext>();
+        var email = User.NormalizeEmail(ownerEmail);
+        var owner = await db.Users.SingleAsync(u => u.Email == email, ct);
+        var created = await services.GetRequiredService<IdentityLinkService>().EnsureLinkedAsync(owner, ct);
+        await db.SaveChangesAsync(ct);
+        return created is not null
+            && await services.GetRequiredService<IIdentityProviderAdmin>().SendAccountSetupEmailAsync(created, ct);
+    }
 
     public static async Task<int> RunAsync(WebApplication app, string[] args)
     {
@@ -30,6 +45,10 @@ internal static class AdminCommands
                 var id = await services.GetRequiredService<TenantProvisioningService>()
                     .CreateTenantAsync(name, ownerEmail, ownerName, activate: true, ct);
                 await Console.Out.WriteLineAsync($"Tenant created: {id}");
+                var emailSent = await LinkOwnerAsync(services, ownerEmail, ct);
+                await Console.Out.WriteLineAsync(emailSent
+                    ? "Owner account created in Keycloak; setup email sent."
+                    : "Owner linked to an existing Keycloak account (or the setup email could not be sent).");
                 return 0;
 
             case ["seed-dev"] when app.Environment.IsDevelopment():

@@ -9,6 +9,7 @@
     <PackageReference Include="xunit.runner.visualstudio" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Testcontainers.MsSql" />
+    <PackageReference Include="Testcontainers.Keycloak" />
     <ProjectReference Include="..\..\src\DentClinicHub.Api\DentClinicHub.Api.csproj" />
     <ProjectReference Include="..\..\src\DentClinicHub.Bff\DentClinicHub.Bff.csproj" />
   </ItemGroup>

@@ -9,3 +9,4 @@
 | [0002](0002-ci-github-actions.md) | CI на GitHub Actions | принято |
 | [0003](0003-hosting-region.md) | Регион хостинга | предложено |
 | [0004](0004-tenant-isolation.md) | Изоляция клиник (multi-tenancy) | принято |
+| [0005](0005-web-authentication-bff.md) | Вход персонала: Keycloak, BFF, сессия, CSRF, MFA | принято |

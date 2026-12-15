@@ -48,6 +48,28 @@ public sealed class TenantMembership : Entity, ITenantOwned, IAuditable
 
     public void Disable() => Status = MembershipStatus.Disabled;
 
+    /// <summary>Sends a new invitation to a disabled member. An active member cannot be invited again.</summary>
+    public void Reinvite()
+    {
+        if (Status == MembershipStatus.Active)
+        {
+            throw new DomainException("User is already a member of this clinic.");
+        }
+
+        Status = MembershipStatus.Invited;
+    }
+
+    /// <summary>The invited user accepts. Only an invitation can be accepted.</summary>
+    public void Accept()
+    {
+        if (Status != MembershipStatus.Invited)
+        {
+            throw new DomainException("There is no pending invitation.");
+        }
+
+        Status = MembershipStatus.Active;
+    }
+
     public void AssignRole(Role role)
     {
         ArgumentNullException.ThrowIfNull(role);

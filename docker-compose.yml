@@ -1,5 +1,5 @@
 # Local development stack. Start: docker compose up -d --build
-# Ports: API 5100, BFF 5200, Keycloak 8080, SQL Server 1433.
+# Ports: API 5100, BFF 5200, Keycloak 8080, SQL Server 1433, Mailpit (dev mail inbox) 8025.
 name: dentclinichub
 
 services:
@@ -27,6 +27,9 @@ services:
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
       KC_HEALTH_ENABLED: "true"
+      # Tokens always carry iss=http://localhost:8080/..., also when API/BFF call Keycloak as http://keycloak:8080.
+      KC_HOSTNAME: http://localhost:8080
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
     ports:
       - "8080:8080"
     volumes:
@@ -39,6 +42,12 @@ services:
       retries: 15
       start_period: 30s
 
+  mailpit:
+    # Dev mail sink (spec section 03): invitation emails from Keycloak land here, http://localhost:8025.
+    image: axllent/mailpit:v1.27
+    ports:
+      - "8025:8025"
+
   api:
     build:
       context: .
@@ -48,10 +57,16 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Database: "Server=sqlserver,1433;Database=DentClinicHub;User Id=sa;Password=${SQL_SA_PASSWORD:-Local_Dev_Only_123!};TrustServerCertificate=True;Encrypt=True"
+      Auth__Authority: http://keycloak:8080/realms/dentclinichub
+      Auth__ValidIssuer: http://localhost:8080/realms/dentclinichub
+      Keycloak__BaseUrl: http://keycloak:8080
+      Keycloak__AdminClientSecret: ${KEYCLOAK_ADMIN_API_CLIENT_SECRET:-local-dev-admin-api-secret-change-me}
     ports:
       - "5100:8080"
     depends_on:
       sqlserver:
+        condition: service_healthy
+      keycloak:
         condition: service_healthy
 
   bff:
@@ -62,11 +77,20 @@ services:
         PROJECT: DentClinicHub.Bff
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+      Bff__ApiBaseUrl: http://api:8080
+      Bff__Oidc__Authority: http://keycloak:8080/realms/dentclinichub
+      Bff__Oidc__ClientSecret: ${KEYCLOAK_BFF_CLIENT_SECRET:-local-dev-bff-secret-change-me}
+      Bff__DataProtectionKeysPath: /home/app/keys
     ports:
       - "5200:8080"
+    volumes:
+      - bff-keys:/home/app/keys
     depends_on:
-      - api
-      - keycloak
+      api:
+        condition: service_started
+      keycloak:
+        condition: service_healthy
 
 volumes:
   sqlserver-data:
+  bff-keys:

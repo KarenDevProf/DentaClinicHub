@@ -17,6 +17,8 @@ ENV ASPNETCORE_HTTP_PORTS=8080 \
     APP_DLL=${PROJECT}.dll
 WORKDIR /app
 COPY --from=build /app/publish .
+# Writable folder for BFF Data Protection keys (mounted as a volume in docker-compose).
+RUN mkdir -p /home/app/keys && chown "$APP_UID" /home/app/keys
 USER $APP_UID
 EXPOSE 8080
 # Extra arguments are passed to the app, e.g. `docker compose run --rm api migrate`.
