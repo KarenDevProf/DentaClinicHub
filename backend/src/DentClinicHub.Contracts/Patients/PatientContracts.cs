@@ -4,6 +4,8 @@ namespace DentClinicHub.Contracts.Patients;
 /// <param name="Gender">Female, Male or null.</param>
 /// <param name="Source">Referral, Internet, SocialMedia, Advertising, WalkIn, Marketplace, Other or null.</param>
 /// <param name="HasPublicServicesNumber">ՀԾՀ is recorded (the number itself needs Patients.ReadPublicServicesNumber).</param>
+/// <param name="IsMinor">Under 18 today in the clinic's time zone: consents are signed by a representative.</param>
+/// <param name="HasActiveDataConsent">A personal data consent is recorded and not revoked.</param>
 public sealed record PatientResponse(
     Guid Id,
     int PatientNumber,
@@ -19,6 +21,8 @@ public sealed record PatientResponse(
     string? EmergencyContact,
     string? Source,
     bool HasPublicServicesNumber,
+    bool IsMinor,
+    bool HasActiveDataConsent,
     bool IsArchived,
     DateTimeOffset CreatedAtUtc,
     DateTimeOffset UpdatedAtUtc);

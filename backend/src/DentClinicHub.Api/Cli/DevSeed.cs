@@ -110,6 +110,7 @@ internal static class DevSeed
             // Fictional patients (task 3.1): names in Armenian, so search in Latin and Cyrillic can be tried.
             var counters = services.GetRequiredService<ITenantCounters>();
             var today = DateOnly.FromDateTime(now.UtcDateTime);
+            var seeded = new List<Patient>();
             foreach (var (first, last, born, phone) in new[]
             {
                 ("Աննա", "Դեմոյան", new DateOnly(1988, 4, 12), "+374 77 000101"),
@@ -118,9 +119,20 @@ internal static class DevSeed
             })
             {
                 var number = await counters.NextAsync(kentron, TenantCounter.PatientNumber, ct);
-                db.Patients.Add(new Patient(kentron, number,
-                    new PatientDetails(first, last, null, born, null, phone, null, null, "hy-AM", null, PatientSource.WalkIn), today, now));
+                var patient = new Patient(kentron, number,
+                    new PatientDetails(first, last, null, born, null, phone, null, null, "hy-AM", null, PatientSource.WalkIn), today, now);
+                seeded.Add(patient);
+                db.Patients.Add(patient);
             }
+
+            // Task 3.2: the boy's mother is his representative; she signed the data consent for him and for herself.
+            var (mother, son) = (seeded[0], seeded[1]);
+            var guardian = new PatientGuardian(kentron, son.Id, new GuardianDetails(mother.Id, null, null, GuardianRelationship.Mother), now);
+            guardian.ConfirmAuthority("Ծննդյան վկայական", null, now);
+            db.PatientGuardians.Add(guardian);
+            db.PatientConsents.Add(new PatientConsent(kentron, son.Id, ConsentTemplates.PersonalData, ConsentMethod.Paper, guardian.Id, null, now));
+            db.PatientConsents.Add(new PatientConsent(kentron, mother.Id, ConsentTemplates.PersonalData, ConsentMethod.Paper, null, null, now));
+            db.PatientNotes.Add(new PatientNote(kentron, mother.Id, "Նախընտրում է առավոտյան այցեր", null, now));
 
             await db.SaveChangesAsync(ct);
         }

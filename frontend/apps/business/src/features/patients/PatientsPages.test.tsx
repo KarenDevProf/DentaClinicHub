@@ -33,6 +33,8 @@ const card = {
   emergencyContact: null,
   source: null,
   hasPublicServicesNumber: true,
+  isMinor: false,
+  hasActiveDataConsent: false,
   isArchived: false,
   createdAtUtc: '2026-12-15T08:00:00Z',
   updatedAtUtc: '2026-12-15T08:00:00Z',

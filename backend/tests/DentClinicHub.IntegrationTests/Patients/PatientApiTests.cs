@@ -42,10 +42,10 @@ public sealed class PatientApiTests(SqlServerFixture sql) : IAsyncLifetime
         var created = await ReadAsync<PatientResponse>(reception.PostAsJsonAsync(Url("/patients"),
             Request("Karen", "Hovhannisyan", "077 123456", new DateOnly(1985, 2, 3)), Ct));
 
-        Assert.Equal(2, created.PatientNumber); // #1 is the seeded patient of clinic A
+        Assert.Equal(3, created.PatientNumber); // #1 and #2 are the seeded patients of clinic A
         Assert.Equal("+37477123456", created.Phone);
         Assert.Equal("hy-AM", created.PreferredLanguage);
-        foreach (var query in new[] { "Հովհաննիսյան", "Ованнисян", "hovhan", "Կարեն", "123456", "+374 77", "2" })
+        foreach (var query in new[] { "Հովհաննիսյան", "Ованнисян", "hovhan", "Կարեն", "123456", "+374 77", "3" })
         {
             var found = await SearchAsync(reception, query);
             Assert.Contains(found.Items, p => p.Id == created.Id);
@@ -67,9 +67,9 @@ public sealed class PatientApiTests(SqlServerFixture sql) : IAsyncLifetime
         var page = (await owner.GetFromJsonAsync<PatientSearchResponse>(Url("/patients?page=1&pageSize=2"), Ct))!;
         var second = (await owner.GetFromJsonAsync<PatientSearchResponse>(Url("/patients?page=2&pageSize=2"), Ct))!;
 
-        Assert.Equal(4, page.Total);
+        Assert.Equal(5, page.Total);
         Assert.Equal(["Abrahamyan Test", "Mkrtchyan Test"], page.Items.Select(p => p.FullName));
-        Assert.Equal(["Petrosyan Anna", "Zakaryan Test"], second.Items.Select(p => p.FullName));
+        Assert.Equal(["Petrosyan Anna", "Petrosyan Child"], second.Items.Select(p => p.FullName));
     }
 
     [Fact]
@@ -80,7 +80,7 @@ public sealed class PatientApiTests(SqlServerFixture sql) : IAsyncLifetime
         var created = await Task.WhenAll(Enumerable.Range(0, 10).Select(i =>
             ReadAsync<PatientResponse>(owner.PostAsJsonAsync(Url("/patients"), Request($"Name{i}", "Parallel"), Ct))));
 
-        Assert.Equal(Enumerable.Range(2, 10), created.Select(p => p.PatientNumber).Order());
+        Assert.Equal(Enumerable.Range(3, 10), created.Select(p => p.PatientNumber).Order());
     }
 
     [Fact]
@@ -96,7 +96,7 @@ public sealed class PatientApiTests(SqlServerFixture sql) : IAsyncLifetime
             Url("/patients/duplicates?firstName=Anna&lastName=Petrosyan&dateOfBirth=1991-05-01"), Ct))!;
 
         Assert.Equal("Petrosyan Anna", Assert.Single(byName.Items).FullName);
-        Assert.Single(byPhone.Items);
+        Assert.Equal(2, byPhone.Items.Count); // mother and child share the phone
         Assert.Empty(otherBirthday.Items);
     }
 
@@ -169,8 +169,8 @@ public sealed class PatientApiTests(SqlServerFixture sql) : IAsyncLifetime
     {
         using var ownerB = _data.Factory.CreateClientAs(TwoClinicsDatabase.OwnerB);
         using var ownerA = _data.Factory.CreateClientAs(TwoClinicsDatabase.OwnerA);
-        var patientB = Assert.Single((await ownerB.GetFromJsonAsync<PatientSearchResponse>(
-            new Uri($"/api/v1/tenants/{_data.TenantB}/patients", UriKind.Relative), Ct))!.Items);
+        var patientB = (await ownerB.GetFromJsonAsync<PatientSearchResponse>(
+            new Uri($"/api/v1/tenants/{_data.TenantB}/patients", UriKind.Relative), Ct))!.Items.First(p => p.FullName == "Petrosyan Bella");
 
         Assert.Equal(HttpStatusCode.NotFound, (await ownerA.GetAsync(Url($"/patients/{patientB.Id}"), Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await ownerA.PutAsJsonAsync(Url($"/patients/{patientB.Id}"), Request("X", "Y"), Ct)).StatusCode);

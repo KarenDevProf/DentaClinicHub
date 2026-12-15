@@ -37,3 +37,71 @@ internal sealed class PatientConfiguration : IEntityTypeConfiguration<Patient>
         builder.Property<byte[]>("RowVersion").IsRowVersion();
     }
 }
+
+internal sealed class PatientGuardianConfiguration : IEntityTypeConfiguration<PatientGuardian>
+{
+    public void Configure(EntityTypeBuilder<PatientGuardian> builder)
+    {
+        builder.ToTable("PatientGuardians");
+        builder.HasKey(g => g.Id);
+        builder.Property(g => g.Id).ValueGeneratedNever();
+        builder.HasAlternateKey(g => new { g.TenantId, g.Id });
+        builder.Property(g => g.Name).HasMaxLength(Patient.NameMaxLength * 2);
+        builder.Property(g => g.Phone).HasMaxLength(16).IsUnicode(false);
+        builder.Property(g => g.Relationship).HasConversion<string>().HasMaxLength(32).IsUnicode(false);
+        builder.Property(g => g.AuthorityDocument).HasMaxLength(PatientGuardian.DocumentMaxLength);
+        builder.Ignore(g => g.IsAuthorityConfirmed);
+        builder.HasOne<Patient>().WithMany()
+            .HasForeignKey(g => new { g.TenantId, g.PatientId })
+            .HasPrincipalKey(p => new { p.TenantId, p.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Patient>().WithMany()
+            .HasForeignKey(g => new { g.TenantId, g.GuardianPatientId })
+            .HasPrincipalKey(p => new { p.TenantId, p.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(g => new { g.TenantId, g.PatientId });
+        builder.Property<byte[]>("RowVersion").IsRowVersion();
+    }
+}
+
+internal sealed class PatientConsentConfiguration : IEntityTypeConfiguration<PatientConsent>
+{
+    public void Configure(EntityTypeBuilder<PatientConsent> builder)
+    {
+        builder.ToTable("PatientConsents");
+        builder.HasKey(c => c.Id);
+        builder.Property(c => c.Id).ValueGeneratedNever();
+        builder.HasAlternateKey(c => new { c.TenantId, c.Id });
+        builder.Property(c => c.Kind).HasConversion<string>().HasMaxLength(32).IsUnicode(false);
+        builder.Property(c => c.Method).HasConversion<string>().HasMaxLength(32).IsUnicode(false);
+        builder.Property(c => c.TemplateVersion).HasMaxLength(64).IsUnicode(false);
+        builder.Ignore(c => c.IsActive);
+        builder.HasOne<Patient>().WithMany()
+            .HasForeignKey(c => new { c.TenantId, c.PatientId })
+            .HasPrincipalKey(p => new { p.TenantId, p.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<PatientGuardian>().WithMany()
+            .HasForeignKey(c => new { c.TenantId, c.GuardianId })
+            .HasPrincipalKey(g => new { g.TenantId, g.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(c => new { c.TenantId, c.PatientId, c.GivenAtUtc });
+        builder.Property<byte[]>("RowVersion").IsRowVersion();
+    }
+}
+
+internal sealed class PatientNoteConfiguration : IEntityTypeConfiguration<PatientNote>
+{
+    public void Configure(EntityTypeBuilder<PatientNote> builder)
+    {
+        builder.ToTable("PatientNotes");
+        builder.HasKey(n => n.Id);
+        builder.Property(n => n.Id).ValueGeneratedNever();
+        builder.Property(n => n.Text).HasMaxLength(PatientNote.TextMaxLength);
+        builder.HasOne<Patient>().WithMany()
+            .HasForeignKey(n => new { n.TenantId, n.PatientId })
+            .HasPrincipalKey(p => new { p.TenantId, p.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(n => new { n.TenantId, n.PatientId, n.CreatedAtUtc });
+        builder.Property<byte[]>("RowVersion").IsRowVersion();
+    }
+}

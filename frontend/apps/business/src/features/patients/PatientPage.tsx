@@ -1,60 +1,20 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { type Patient, usePatient, usePatientActions, usePossibleDuplicates, usePublicServicesNumber, useSetPublicServicesNumber } from '../../api/patients';
 import { formatDateOnly, formatDateTime } from '../../app/format';
 import { useCurrentTenant } from '../../app/tenantContext';
-import { FormError, PrimaryButton, SecondaryButton, TextField } from '../../components/Form';
+import { FormError, PrimaryButton, SecondaryButton, SelectField, TextField } from '../../components/Form';
 import { useFieldError } from '../../components/fieldError';
 import { ErrorState, Loading, Notice } from '../../components/States';
 import { Section } from '../../pages/Section';
+import { ActivityTab, ConsentsTab, GuardiansTab, NotesTab } from './PatientRelations';
 import { usePatientPermissions } from './permissions';
 
 const fields = ['firstName', 'lastName', 'middleName', 'dateOfBirth', 'gender', 'phone', 'email', 'address', 'preferredLanguage', 'emergencyContact', 'source'] as const;
 const genders = ['Female', 'Male'] as const;
 const sources = ['Referral', 'Internet', 'SocialMedia', 'Advertising', 'WalkIn', 'Marketplace', 'Other'] as const;
 const languages = ['hy-AM', 'ru-RU', 'en-US'] as const;
-
-function SelectField({
-  label,
-  name,
-  value,
-  onChange,
-  options,
-  disabled,
-  error,
-}: {
-  label: string;
-  name: string;
-  value: string;
-  onChange: (value: string) => void;
-  options: { value: string; label: string }[];
-  disabled: boolean;
-  error: string | undefined;
-}) {
-  const id = `field-${name}`;
-  return (
-    <div>
-      <label htmlFor={id} className="block text-sm font-medium text-slate-700">
-        {label}
-      </label>
-      <select
-        id={id}
-        value={value}
-        disabled={disabled}
-        onChange={(e) => onChange(e.target.value)}
-        className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
-      >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-      {error && <p className="mt-1 text-sm text-red-700">{error}</p>}
-    </div>
-  );
-}
 
 function useDebouncedValue<T>(value: T, ms = 400): T {
   const [debounced, setDebounced] = useState(value);
@@ -142,12 +102,16 @@ function PatientForm({ patient }: { patient?: Patient }) {
         );
       }}
     >
-      <Link to=".." relative="path" className="text-sm text-teal-700 hover:underline">
-        ← {t('patient.backToList')}
-      </Link>
-      <h2 className="text-lg font-semibold" data-testid="patient-title">
-        {patient ? `№${patient.patientNumber} ${patient.lastName} ${patient.firstName}` : t('patient.new')}
-      </h2>
+      {!patient && (
+        <>
+          <Link to=".." relative="path" className="text-sm text-teal-700 hover:underline">
+            ← {t('patient.backToList')}
+          </Link>
+          <h2 className="text-lg font-semibold" data-testid="patient-title">
+            {t('patient.new')}
+          </h2>
+        </>
+      )}
       {patient?.isArchived && <Notice>{t('patient.archivedNotice')}</Notice>}
       <div className="grid gap-4 sm:grid-cols-3">
         <TextField label={t('patient.lastName')} name="lastName" value={form.lastName} onChange={set('lastName')} error={fieldError('lastName')} readOnly={readOnly} required />
@@ -274,18 +238,69 @@ function PublicServicesNumberSection({ patient }: { patient: Patient }) {
   );
 }
 
+const tabs = ['overview', 'guardians', 'consents', 'notes', 'activity'] as const;
+type Tab = (typeof tabs)[number];
+
+/** Minor and consent status at a glance: the receptionist sees what is missing before the visit. */
+function StatusBadges({ patient }: { patient: Patient }) {
+  const { t } = useTranslation();
+  return (
+    <p className="flex flex-wrap gap-2 text-xs" data-testid="patient-status">
+      {patient.isMinor && <span className="rounded-full bg-sky-100 px-2 py-1 text-sky-900">{t('relations.minor')}</span>}
+      <span className={`rounded-full px-2 py-1 ${patient.hasActiveDataConsent ? 'bg-teal-100 text-teal-900' : 'bg-amber-100 text-amber-900'}`}>
+        {patient.hasActiveDataConsent ? t('relations.consentOk') : t('relations.consentMissing')}
+      </span>
+    </p>
+  );
+}
+
 function PatientView({ patientId }: { patientId: string }) {
   const { t, i18n } = useTranslation();
   const tenant = useCurrentTenant();
   const { canSeePublicServicesNumber } = usePatientPermissions();
   const patient = usePatient(tenant.id, patientId);
+  const [params, setParams] = useSearchParams();
+  const requested = params.get('tab');
+  const tab: Tab = tabs.find((x) => x === requested) ?? 'overview';
   if (patient.isPending) return <Loading />;
   if (patient.isError) return <ErrorState onRetry={() => void patient.refetch()} />;
+  const data = patient.data;
   return (
-    <div className="mt-4 space-y-8">
-      <PatientForm key={`${patient.data.id}-${patient.data.isArchived}`} patient={patient.data} />
-      {canSeePublicServicesNumber && <PublicServicesNumberSection patient={patient.data} />}
-      <p className="text-xs text-slate-500">{t('patient.createdAt', { date: formatDateTime(patient.data.createdAtUtc, i18n.language, tenant.timeZoneId) })}</p>
+    <div className="mt-4 space-y-4">
+      <Link to=".." relative="path" className="text-sm text-teal-700 hover:underline">
+        ← {t('patient.backToList')}
+      </Link>
+      <h2 className="text-lg font-semibold" data-testid="patient-title">
+        №{data.patientNumber} {data.lastName} {data.firstName}
+      </h2>
+      <StatusBadges patient={data} />
+      <div role="tablist" aria-label={t('relations.tabs')} className="flex flex-wrap gap-1 border-b border-slate-200">
+        {tabs.map((x) => (
+          <button
+            key={x}
+            type="button"
+            role="tab"
+            aria-selected={tab === x}
+            onClick={() => setParams(x === 'overview' ? {} : { tab: x }, { replace: true })}
+            className={`-mb-px border-b-2 px-3 py-2 text-sm ${tab === x ? 'border-teal-700 font-medium text-teal-800' : 'border-transparent text-slate-600 hover:text-slate-900'}`}
+          >
+            {t(`relations.tab.${x}`)}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" className="space-y-8">
+        {tab === 'overview' && (
+          <>
+            <PatientForm key={`${data.id}-${data.isArchived}`} patient={data} />
+            {canSeePublicServicesNumber && <PublicServicesNumberSection patient={data} />}
+            <p className="text-xs text-slate-500">{t('patient.createdAt', { date: formatDateTime(data.createdAtUtc, i18n.language, tenant.timeZoneId) })}</p>
+          </>
+        )}
+        {tab === 'guardians' && <GuardiansTab patient={data} />}
+        {tab === 'consents' && <ConsentsTab patient={data} />}
+        {tab === 'notes' && <NotesTab patient={data} />}
+        {tab === 'activity' && <ActivityTab patient={data} />}
+      </div>
     </div>
   );
 }

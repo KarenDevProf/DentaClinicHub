@@ -146,7 +146,19 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
     {
         var number = await sp.GetRequiredService<ITenantCounters>().NextAsync(tenantId, TenantCounter.PatientNumber, ct);
         var details = new PatientDetails(firstName, lastName, null, new DateOnly(1990, 5, 1), null, "+374 10 111111", null, null, "hy-AM", null, null);
-        db.Patients.Add(new Patient(tenantId, number, details, new DateOnly(2026, 12, 15), DateTimeOffset.UtcNow));
+        var adult = new Patient(tenantId, number, details, new DateOnly(2026, 12, 15), DateTimeOffset.UtcNow);
+        db.Patients.Add(adult);
+
+        // A child with the adult as a confirmed representative, a consent and a note: rows for every patient table.
+        var childNumber = await sp.GetRequiredService<ITenantCounters>().NextAsync(tenantId, TenantCounter.PatientNumber, ct);
+        var child = new Patient(tenantId, childNumber, details with { FirstName = "Child", DateOfBirth = new DateOnly(2018, 3, 1) },
+            new DateOnly(2026, 12, 15), DateTimeOffset.UtcNow);
+        db.Patients.Add(child);
+        var guardian = new PatientGuardian(tenantId, child.Id, new GuardianDetails(adult.Id, null, null, GuardianRelationship.Mother), DateTimeOffset.UtcNow);
+        guardian.ConfirmAuthority("Birth certificate", null, DateTimeOffset.UtcNow);
+        db.PatientGuardians.Add(guardian);
+        db.PatientConsents.Add(new PatientConsent(tenantId, child.Id, ConsentTemplates.PersonalData, ConsentMethod.Paper, guardian.Id, null, DateTimeOffset.UtcNow));
+        db.PatientNotes.Add(new PatientNote(tenantId, adult.Id, "Prefers mornings", null, DateTimeOffset.UtcNow));
     }
 
     private static async Task LinkAsync(AppDbContext db, string email, string subject, CancellationToken ct)

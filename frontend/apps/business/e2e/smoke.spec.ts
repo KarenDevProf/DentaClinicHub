@@ -57,6 +57,16 @@ test('clinic owner signs in with OTP, sees the clinic menu, switches language an
   await page.getByTestId('patient-row').getByRole('link').click();
   await expect(page.getByTestId('patient-title')).toContainText('Դեմոյան Աննա');
 
+  // Card sections (task 3.2): consent status, a note and the activity log.
+  await expect(page.getByTestId('patient-status')).toContainText('Տվյալների մշակման համաձայնությունը առկա է');
+  await page.getByRole('tab', { name: 'Նշումներ' }).click();
+  await expect(page.getByTestId('note').first()).toBeVisible();
+  await page.getByLabel('Նոր նշում').fill('Զանգահարել այցից մեկ օր առաջ');
+  await page.getByRole('button', { name: 'Ավելացնել նշում' }).click();
+  await expect(page.getByTestId('note').first()).toContainText('Զանգահարել այցից մեկ օր առաջ');
+  await page.getByRole('tab', { name: 'Գործողություններ' }).click();
+  await expect(page.getByTestId('activity-row').first()).toContainText('Նշում');
+
   // 5. Clinic settings (task 2.1): save details, see the branch with its opening hours.
   await menu.getByRole('link', { name: 'Կլինիկա' }).click();
   await page.getByLabel('ՀՎՀՀ').fill('01234567');
