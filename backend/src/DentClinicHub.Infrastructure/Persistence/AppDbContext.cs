@@ -25,6 +25,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, ITenant
 
     public DbSet<ClosureDay> ClosureDays => Set<ClosureDay>();
 
+    public DbSet<Room> Rooms => Set<Room>();
+
+    public DbSet<DentalChair> DentalChairs => Set<DentalChair>();
+
     public DbSet<AuditLogEntry> AuditLog => Set<AuditLogEntry>();
 
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();

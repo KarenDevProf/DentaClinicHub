@@ -6,6 +6,7 @@ namespace DentClinicHub.Domain.Clinics;
 public static partial class FieldRules
 {
     public const int NameMaxLength = 200;
+    public const int ResourceNameMaxLength = 100;
     public const int AddressMaxLength = 300;
     public const int CityMaxLength = 100;
     public const int PhoneMaxLength = 30;

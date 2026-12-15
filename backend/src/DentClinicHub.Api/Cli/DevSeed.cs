@@ -60,6 +60,14 @@ internal static class DevSeed
                     new OpeningInterval(DayOfWeek.Saturday, new TimeOnly(10, 0), new TimeOnly(15, 0)),
                 ]);
             db.ClosureDays.Add(new ClosureDay(kentron, null, new DateOnly(2027, 1, 1), "Նոր տարի"));
+
+            var room1 = new Room(kentron, branch.Id, "Կաբինետ 1", RoomKind.Treatment, 0);
+            var room2 = new Room(kentron, branch.Id, "Կաբինետ 2", RoomKind.Surgery, 1);
+            db.Rooms.AddRange(room1, room2, new Room(kentron, branch.Id, "Ռենտգեն", RoomKind.XRay, 2));
+            db.DentalChairs.AddRange(
+                new DentalChair(kentron, branch.Id, room1.Id, "Բազկաթոռ 1", 0),
+                new DentalChair(kentron, branch.Id, room1.Id, "Բազկաթոռ 2", 1),
+                new DentalChair(kentron, branch.Id, room2.Id, "Բազկաթոռ 3", 0));
             await db.SaveChangesAsync(ct);
         }
 

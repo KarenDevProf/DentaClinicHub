@@ -8,6 +8,7 @@ import { useFieldError } from '../../components/fieldError';
 import { ErrorState, Loading, Notice } from '../../components/States';
 import { useCanManageClinic } from './permissions';
 import { fromWeek, toWeek } from './hours';
+import { RoomsSection } from './RoomsSection';
 import { WeekEditor } from './WeekEditor';
 
 const fields = ['name', 'address', 'city', 'phone', 'timeZoneId', 'openingHours'] as const;
@@ -97,5 +98,11 @@ export function BranchEditPage() {
   if (branches.isError) return <ErrorState onRetry={() => void branches.refetch()} />;
   const branch = branches.data.find((b) => b.id === branchId);
   // Keyed by id and version of the data so the form resets after archive/restore or navigation.
-  return branch ? <BranchForm key={`${branch.id}-${branch.isArchived}`} branch={branch} /> : <Notice>{t('notFound.title')}</Notice>;
+  if (!branch) return <Notice>{t('notFound.title')}</Notice>;
+  return (
+    <div className="space-y-10">
+      <BranchForm key={`${branch.id}-${branch.isArchived}`} branch={branch} />
+      <RoomsSection branchId={branch.id} branchArchived={branch.isArchived} />
+    </div>
+  );
 }

@@ -44,4 +44,6 @@ public static class ValidationCodes
     public const string Overlap = "overlap";
     public const string Duplicate = "duplicate";
     public const string LastActiveBranch = "lastActiveBranch";
+    public const string Archived = "archived";
+    public const string HasActiveChairs = "hasActiveChairs";
 }

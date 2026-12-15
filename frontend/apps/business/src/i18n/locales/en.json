@@ -10,7 +10,8 @@
     "language": "Language",
     "save": "Save",
     "saved": "Saved",
-    "saveFailed": "Could not save. Check the data and try again."
+    "saveFailed": "Could not save. Check the data and try again.",
+    "cancel": "Cancel"
   },
   "auth": {
     "title": "Sign in to the clinic system",
@@ -80,7 +81,9 @@
     "invalid": "Invalid value",
     "overlap": "Periods of one day overlap",
     "duplicate": "This day is already marked",
-    "lastActiveBranch": "The clinic must keep at least one active branch"
+    "lastActiveBranch": "The clinic must keep at least one active branch",
+    "archived": "Restore it first: it is archived",
+    "hasActiveChairs": "Archive the chairs of this room first"
   },
   "clinic": {
     "tabs": "Clinic sections",
@@ -162,5 +165,27 @@
     "5": "Fri",
     "6": "Sat",
     "7": "Sun"
+  },
+  "rooms": {
+    "title": "Rooms and chairs",
+    "hint": "The calendar will book chairs. Archive what is no longer used instead of deleting it.",
+    "empty": "No rooms yet.",
+    "noChairs": "No chairs in this room.",
+    "add": "Add",
+    "newRoom": "New room name",
+    "newRoomKind": "Kind of the new room",
+    "newChair": "New chair in {{room}}",
+    "roomName": "Room name",
+    "chairName": "Chair name",
+    "rename": "Rename {{name}}",
+    "kindLabel": "Kind of {{name}}",
+    "up": "Move {{name}} up",
+    "down": "Move {{name}} down",
+    "kind": {
+      "Treatment": "Treatment",
+      "Surgery": "Surgery",
+      "XRay": "X-ray",
+      "Other": "Other"
+    }
   }
 }

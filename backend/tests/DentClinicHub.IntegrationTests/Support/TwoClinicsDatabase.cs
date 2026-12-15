@@ -73,6 +73,10 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
             membership.Disable();
             db.IdempotencyRecords.Add(new IdempotencyRecord(TenantA, "key-1", new string('a', 64), DateTimeOffset.UtcNow, TimeSpan.FromHours(24)));
             db.ClosureDays.Add(new ClosureDay(TenantA, null, new DateOnly(2026, 12, 31), "New Year's Eve"));
+            var branchA = await db.Branches.SingleAsync(ct);
+            var roomA = new Room(TenantA, branchA.Id, "Room 1", RoomKind.Treatment, 0);
+            db.Rooms.Add(roomA);
+            db.DentalChairs.Add(new DentalChair(TenantA, branchA.Id, roomA.Id, "Chair 1", 0));
             await db.SaveChangesAsync(ct);
         }
 
@@ -82,6 +86,9 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
             db.IdempotencyRecords.Add(new IdempotencyRecord(TenantB, "key-1", new string('b', 64), DateTimeOffset.UtcNow, TimeSpan.FromHours(24)));
             var branchB = await db.Branches.SingleAsync(ct);
             db.ClosureDays.Add(new ClosureDay(TenantB, branchB.Id, new DateOnly(2026, 12, 31), "Clinic B closed"));
+            var roomB = new Room(TenantB, branchB.Id, "Room B", RoomKind.Surgery, 0);
+            db.Rooms.Add(roomB);
+            db.DentalChairs.Add(new DentalChair(TenantB, branchB.Id, roomB.Id, "Chair B", 0));
             await db.SaveChangesAsync(ct);
         }
     }
