@@ -1,0 +1,72 @@
+# Local development stack. Start: docker compose up -d --build
+# Ports: API 5100, BFF 5200, Keycloak 8080, SQL Server 1433.
+name: dentclinichub
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SQL_SA_PASSWORD:-Local_Dev_Only_123!}
+      MSSQL_PID: Developer
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  keycloak:
+    image: keycloak/keycloak:26.4
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./infrastructure/keycloak/realm-dentclinichub.json:/opt/keycloak/data/import/realm-dentclinichub.json:ro
+    healthcheck:
+      # Health endpoints are on the management port 9000; the image has no curl.
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '\"UP\"' <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+  api:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/backend.Dockerfile
+      args:
+        PROJECT: DentClinicHub.Api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Database: "Server=sqlserver,1433;Database=DentClinicHub;User Id=sa;Password=${SQL_SA_PASSWORD:-Local_Dev_Only_123!};TrustServerCertificate=True;Encrypt=True"
+    ports:
+      - "5100:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+  bff:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/backend.Dockerfile
+      args:
+        PROJECT: DentClinicHub.Bff
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    ports:
+      - "5200:8080"
+    depends_on:
+      - api
+      - keycloak
+
+volumes:
+  sqlserver-data:

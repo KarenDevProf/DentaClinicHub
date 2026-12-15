@@ -1,0 +1,79 @@
+using System.Reflection;
+using DentClinicHub.Application;
+using DentClinicHub.Contracts.System;
+using DentClinicHub.Domain;
+using DentClinicHub.Infrastructure;
+using DentClinicHub.SharedKernel;
+using NetArchTest.Rules;
+
+namespace DentClinicHub.ArchitectureTests;
+
+/// <summary>Dependency rules from docs/spec/04-solution-layers.md.</summary>
+public class LayerDependencyTests
+{
+    private static readonly Assembly SharedKernel = typeof(TenantId).Assembly;
+    private static readonly Assembly Domain = typeof(DomainAssembly).Assembly;
+    private static readonly Assembly Application = typeof(Application.DependencyInjection).Assembly;
+    private static readonly Assembly Contracts = typeof(ApiInfoResponse).Assembly;
+    private static readonly Assembly Infrastructure = typeof(Infrastructure.DependencyInjection).Assembly;
+
+    private const string Ns = "DentClinicHub.";
+
+    [Fact]
+    public void SharedKernel_depends_on_no_other_project_or_framework()
+    {
+        AssertNoDependencies(SharedKernel,
+            Ns + "Domain", Ns + "Application", Ns + "Infrastructure", Ns + "Api", Ns + "Bff", Ns + "Contracts",
+            "Microsoft.EntityFrameworkCore", "Microsoft.AspNetCore");
+    }
+
+    [Fact]
+    public void Domain_does_not_depend_on_outer_layers_or_frameworks()
+    {
+        AssertNoDependencies(Domain,
+            Ns + "Application", Ns + "Infrastructure", Ns + "Api", Ns + "Bff", Ns + "Contracts",
+            "Microsoft.EntityFrameworkCore", "Microsoft.AspNetCore", "Microsoft.Data.SqlClient");
+    }
+
+    [Fact]
+    public void Application_does_not_depend_on_infrastructure_or_web()
+    {
+        AssertNoDependencies(Application,
+            Ns + "Infrastructure", Ns + "Api", Ns + "Bff",
+            "Microsoft.EntityFrameworkCore", "Microsoft.AspNetCore", "Microsoft.Data.SqlClient");
+    }
+
+    [Fact]
+    public void Contracts_are_plain_dtos_without_domain_or_ef()
+    {
+        AssertNoDependencies(Contracts,
+            Ns + "Domain", Ns + "Application", Ns + "Infrastructure", Ns + "Api",
+            "Microsoft.EntityFrameworkCore");
+    }
+
+    [Fact]
+    public void Infrastructure_does_not_depend_on_web_hosts()
+    {
+        AssertNoDependencies(Infrastructure, Ns + "Api", Ns + "Bff");
+    }
+
+    [Fact]
+    public void Infrastructure_implementations_are_not_public_by_default()
+    {
+        var result = Types.InAssembly(Infrastructure)
+            .That().ImplementInterface(typeof(Microsoft.Extensions.Diagnostics.HealthChecks.IHealthCheck))
+            .Should().NotBePublic()
+            .GetResult();
+
+        Assert.True(result.IsSuccessful, Failing(result));
+    }
+
+    private static void AssertNoDependencies(Assembly assembly, params string[] forbidden)
+    {
+        var result = Types.InAssembly(assembly).ShouldNot().HaveDependencyOnAny(forbidden).GetResult();
+        Assert.True(result.IsSuccessful, Failing(result));
+    }
+
+    private static string Failing(NetArchTest.Rules.TestResult result) =>
+        "Violating types: " + string.Join(", ", result.FailingTypeNames ?? []);
+}

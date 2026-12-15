@@ -1,0 +1,12 @@
+{
+  "realm": "dentclinichub",
+  "enabled": true,
+  "displayName": "DentClinicHub",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["hy", "ru", "en"],
+  "defaultLocale": "hy",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "bruteForceProtected": true,
+  "sslRequired": "external"
+}
