@@ -52,4 +52,16 @@ public static class ValidationCodes
 
     /// <summary>A member cannot disable their own access.</summary>
     public const string Self = "self";
+
+    /// <summary>A doctor's work period lies outside the opening hours of its branch.</summary>
+    public const string OutsideOpeningHours = "outsideOpeningHours";
+
+    /// <summary>The doctor is not assigned to this branch (employee profile).</summary>
+    public const string NotAssigned = "notAssigned";
+
+    /// <summary>The operation is only for members with the Doctor role.</summary>
+    public const string NotDoctor = "notDoctor";
+
+    /// <summary>The doctor still has work periods in a branch being removed from the profile.</summary>
+    public const string HasShifts = "hasShifts";
 }

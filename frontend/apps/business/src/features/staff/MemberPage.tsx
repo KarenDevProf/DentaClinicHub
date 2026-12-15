@@ -9,6 +9,8 @@ import { useFieldError } from '../../components/fieldError';
 import { ErrorState, Loading, Notice } from '../../components/States';
 import { Section } from '../../pages/Section';
 import { CheckboxGroup } from './CheckboxGroup';
+import { ExceptionsSection } from './ExceptionsSection';
+import { ShiftsEditor } from './ShiftsEditor';
 import { useRoleOptions } from './useRoleOptions';
 
 function AccessCard({ member }: { member: MemberDetails }) {
@@ -81,7 +83,7 @@ function ProfileForm({ member }: { member: MemberDetails }) {
     calendarColor: p.calendarColor ?? '',
   });
   const fieldError = useFieldError(action.error);
-  const readOnly = !member.canManage;
+  const readOnly = !member.canEditProfile;
   const set = <K extends keyof typeof form>(key: K) => (value: (typeof form)[K]) => {
     setForm((f) => ({ ...f, [key]: value }));
     action.reset();
@@ -183,6 +185,12 @@ function MemberView({ membershipId }: { membershipId: string }) {
       {m.status === 'Disabled' && <Notice>{t('member.disabledNotice')}</Notice>}
       <AccessCard member={m} />
       <ProfileForm member={m} />
+      {m.isDoctor && (
+        <>
+          <ShiftsEditor member={m} />
+          <ExceptionsSection member={m} />
+        </>
+      )}
     </div>
   );
 }

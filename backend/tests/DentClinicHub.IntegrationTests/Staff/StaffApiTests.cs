@@ -77,17 +77,22 @@ public sealed class StaffApiTests(SqlServerFixture sql) : IAsyncLifetime
 
         var demote = await admin.PutAsJsonAsync(Url(_data.TenantA, $"/members/{owner}/roles"), new SetMemberRolesRequest([RoleTemplates.Receptionist]), Ct);
         var disable = await admin.PostAsync(Url(_data.TenantA, $"/members/{owner}/disable"), null, Ct);
-        var profile = await admin.PutAsJsonAsync(Url(_data.TenantA, $"/members/{owner}/profile"), new SaveEmployeeProfileRequest("+374 10 1", null, [], [], null), Ct);
         var escalate = await admin.PutAsJsonAsync(Url(_data.TenantA, $"/members/{receptionist}/roles"), new SetMemberRolesRequest([RoleTemplates.ClinicOwner]), Ct);
 
         Assert.Equal(HttpStatusCode.Forbidden, demote.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, disable.StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, profile.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, escalate.StatusCode);
 
         // A role within the admin's own permissions is fine.
         var ok = await ReadAsync(admin.PutAsJsonAsync(Url(_data.TenantA, $"/members/{receptionist}/roles"), new SetMemberRolesRequest([RoleTemplates.ClinicAdmin]), Ct));
         Assert.Equal([RoleTemplates.ClinicAdmin], ok.Roles);
+
+        // The work profile grants nothing: Employees.Manage is enough, also for a doctor with medical permissions.
+        var doctor = await MemberIdAsync(admin, _data.TenantA, "doctor@ab.test");
+        var profile = await ReadAsync(admin.PutAsJsonAsync(Url(_data.TenantA, $"/members/{doctor}/profile"), new SaveEmployeeProfileRequest("+374 10 1", null, [], ["Surgery"], null), Ct));
+        Assert.False(profile.CanManage);
+        Assert.True(profile.CanEditProfile);
+        Assert.Equal(["Surgery"], profile.Profile.Specializations);
     }
 
     [Fact]

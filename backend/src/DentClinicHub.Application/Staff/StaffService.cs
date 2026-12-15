@@ -9,8 +9,9 @@ namespace DentClinicHub.Application.Staff;
 
 /// <summary>
 /// Clinic members after the invitation (task 2.3): roles, disabling and restoring access, work profile.
-/// Rules: a caller changes only members whose permissions they hold themselves (no escalation, an admin cannot touch
-/// the owner); the clinic always keeps an active owner; nobody disables their own access.
+/// Rules for roles and access: a caller changes only members whose permissions they hold themselves (no escalation, an
+/// admin cannot touch the owner); the clinic always keeps an active owner; nobody disables their own access.
+/// The work profile grants nothing, so Employees.Manage is enough to edit it (an admin sets up doctors).
 /// </summary>
 public sealed class StaffService(IAppDbContext db, ITenantContext tenantContext)
 {
@@ -74,7 +75,6 @@ public sealed class StaffService(IAppDbContext db, ITenantContext tenantContext)
     {
         ArgumentNullException.ThrowIfNull(request);
         var membership = await LoadAsync(membershipId, cancellationToken).ConfigureAwait(false);
-        await EnsureCanManageAsync(membership, cancellationToken).ConfigureAwait(false);
 
         var employee = await db.Employees.Include(e => e.Branches)
             .SingleOrDefaultAsync(e => e.MembershipId == membershipId, cancellationToken).ConfigureAwait(false);
@@ -93,6 +93,12 @@ public sealed class StaffService(IAppDbContext db, ITenantContext tenantContext)
         if (known != branchIds.Count)
         {
             throw new DomainValidationException("branchIds", ValidationCodes.Invalid, "Unknown or archived branch.");
+        }
+
+        var removed = assigned.Where(id => !branchIds.Contains(id)).ToList();
+        if (removed.Count > 0 && await db.DoctorShifts.AnyAsync(s => s.MembershipId == membershipId && removed.Contains(s.BranchId), cancellationToken).ConfigureAwait(false))
+        {
+            throw new DomainValidationException("branchIds", ValidationCodes.HasShifts, "Remove the doctor's work periods in that branch first.");
         }
 
         employee.Update(request.Phone, request.JobTitle, branchIds, request.Specializations ?? [], request.CalendarColor);
@@ -185,6 +191,8 @@ public sealed class StaffService(IAppDbContext db, ITenantContext tenantContext)
             roleCodes.Contains(RoleTemplates.Doctor),
             membership.UserId == tenantContext.UserId,
             await CanManageAsync(membership, cancellationToken).ConfigureAwait(false),
+            tenantContext.HasPermission(Permissions.EmployeesManage),
+            tenantContext.HasPermission(Permissions.EmployeesManage) || membership.UserId == tenantContext.UserId,
             profile);
     }
 }

@@ -20,6 +20,7 @@ public static class DependencyInjection
         services.AddScoped<Clinics.ClinicService>();
         services.AddScoped<Clinics.RoomService>();
         services.AddScoped<Staff.StaffService>();
+        services.AddScoped<Staff.DoctorScheduleService>();
         services.AddScoped<InvitationService>();
         services.AddScoped<IdentityLinkService>();
         return services;

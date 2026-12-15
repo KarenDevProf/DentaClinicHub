@@ -76,6 +76,13 @@ internal static class DevSeed
             var doctor = new Employee(kentron, doctorMembership.Id);
             doctor.Update("+374 10 000001", null, [branch.Id], ["Therapy", "Endodontics"], "#0EA5E9");
             db.Employees.Add(doctor);
+
+            // Weekly shifts (task 2.4): Mon, Wed, Fri 09:00–18:00 in the branch; one external busy block.
+            db.DoctorShifts.AddRange(new[] { DayOfWeek.Monday, DayOfWeek.Wednesday, DayOfWeek.Friday }
+                .Select(day => new DoctorShift(kentron, doctorMembership.Id, branch.Id, day, new TimeOnly(9, 0), new TimeOnly(18, 0))));
+            db.DoctorScheduleExceptions.Add(new DoctorScheduleException(
+                kentron, doctorMembership.Id, ScheduleExceptionKind.ExternalBusy,
+                new DateTimeOffset(2027, 1, 12, 5, 0, 0, TimeSpan.Zero), new DateTimeOffset(2027, 1, 12, 10, 0, 0, TimeSpan.Zero), null));
             await db.SaveChangesAsync(ct);
         }
 

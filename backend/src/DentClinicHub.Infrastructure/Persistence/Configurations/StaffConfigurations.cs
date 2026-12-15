@@ -46,3 +46,41 @@ internal sealed class EmployeeBranchConfiguration : IEntityTypeConfiguration<Emp
             .OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+internal sealed class DoctorShiftConfiguration : IEntityTypeConfiguration<DoctorShift>
+{
+    public void Configure(EntityTypeBuilder<DoctorShift> builder)
+    {
+        builder.ToTable("DoctorShifts");
+        builder.HasKey(s => s.Id);
+        builder.Property(s => s.Id).ValueGeneratedNever();
+        builder.HasIndex(s => new { s.TenantId, s.MembershipId, s.Day });
+
+        // A shift needs the doctor's profile (where branches are assigned) and a branch of the same clinic.
+        builder.HasOne<Employee>().WithMany()
+            .HasForeignKey(s => new { s.TenantId, s.MembershipId })
+            .HasPrincipalKey(e => new { e.TenantId, e.MembershipId })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Branch>().WithMany()
+            .HasForeignKey(s => new { s.TenantId, s.BranchId })
+            .HasPrincipalKey(b => new { b.TenantId, b.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class DoctorScheduleExceptionConfiguration : IEntityTypeConfiguration<DoctorScheduleException>
+{
+    public void Configure(EntityTypeBuilder<DoctorScheduleException> builder)
+    {
+        builder.ToTable("DoctorScheduleExceptions");
+        builder.HasKey(e => e.Id);
+        builder.Property(e => e.Id).ValueGeneratedNever();
+        builder.HasIndex(e => new { e.TenantId, e.MembershipId, e.StartAtUtc });
+        builder.Property(e => e.Kind).HasConversion<string>().HasMaxLength(20);
+        builder.Property(e => e.Note).HasMaxLength(DoctorScheduleException.NoteMaxLength);
+        builder.HasOne<TenantMembership>().WithMany()
+            .HasForeignKey(e => new { e.TenantId, e.MembershipId })
+            .HasPrincipalKey(m => new { m.TenantId, m.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}

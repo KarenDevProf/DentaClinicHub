@@ -90,13 +90,17 @@
     "required": "Required field",
     "tooLong": "Too long",
     "invalid": "Invalid value",
-    "overlap": "Periods of one day overlap",
+    "overlap": "Periods overlap",
     "duplicate": "This day is already marked",
     "lastActiveBranch": "The clinic must keep at least one active branch",
     "archived": "Restore it first: it is archived",
     "hasActiveChairs": "Archive the chairs of this room first",
     "lastOwner": "The clinic must keep at least one active owner",
-    "self": "You cannot disable your own access"
+    "self": "You cannot disable your own access",
+    "outsideOpeningHours": "The period is outside the branch opening hours",
+    "notAssigned": "The doctor does not work in this branch (see profile)",
+    "notDoctor": "Only doctors have a schedule",
+    "hasShifts": "The doctor has working hours in this branch: remove them first"
   },
   "clinic": {
     "tabs": "Clinic sections",
@@ -242,5 +246,35 @@
     "calendarColor": "Calendar colour",
     "noColor": "Remove colour",
     "colorNotSet": "not set"
+  },
+  "schedule": {
+    "title": "Working hours",
+    "hint": "Repeats every week, in branch time. A period must be within the branch opening hours; the calendar takes the branch break into account.",
+    "noBranches": "First tick the branches where the doctor works in the profile.",
+    "dayOff": "not working",
+    "branch": "Branch, {{day}}",
+    "from": "Start, {{day}}",
+    "to": "End, {{day}}",
+    "removePeriod": "Remove period",
+    "addPeriod": "+ period",
+    "save": "Save schedule"
+  },
+  "timeOff": {
+    "title": "Time off",
+    "empty": "Nothing planned.",
+    "add": "Add",
+    "kind": "Type",
+    "start": "From",
+    "end": "To",
+    "note": "Comment",
+    "remove": "Delete",
+    "externalBusyHint": "Work in another clinic: no details, only the time.",
+    "kinds": {
+      "Vacation": "Vacation",
+      "SickLeave": "Sick leave",
+      "ExternalBusy": "External busy",
+      "Training": "Training",
+      "Other": "Other"
+    }
   }
 }
