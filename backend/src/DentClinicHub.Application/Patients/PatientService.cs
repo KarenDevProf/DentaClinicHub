@@ -60,7 +60,7 @@ public sealed class PatientService(
     }
 
     public async Task<PatientResponse> GetAsync(Guid patientId, CancellationToken cancellationToken) =>
-        ToResponse(await LoadAsync(patientId, cancellationToken).ConfigureAwait(false));
+        await ResponseAsync(await LoadAsync(patientId, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
 
     public async Task<PatientResponse> CreateAsync(SavePatientRequest request, CancellationToken cancellationToken)
     {
@@ -75,7 +75,7 @@ public sealed class PatientService(
         var patient = new Patient(tenantId, number, details, today, now);
         db.Patients.Add(patient);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        return ToResponse(patient);
+        return await ResponseAsync(patient, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<PatientResponse> UpdateAsync(Guid patientId, SavePatientRequest request, CancellationToken cancellationToken)
@@ -86,7 +86,7 @@ public sealed class PatientService(
         var (today, now) = await TodayAsync(cancellationToken).ConfigureAwait(false);
         patient.Update(ToDetails(request), today, now);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        return ToResponse(patient);
+        return await ResponseAsync(patient, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<PatientResponse> SetArchivedAsync(Guid patientId, bool archived, CancellationToken cancellationToken)
@@ -102,7 +102,7 @@ public sealed class PatientService(
         }
 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        return ToResponse(patient);
+        return await ResponseAsync(patient, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -175,7 +175,7 @@ public sealed class PatientService(
     }
 
     /// <summary>Today in the clinic's time zone (for the birth date check) and the current UTC time.</summary>
-    private async Task<(DateOnly Today, DateTimeOffset Now)> TodayAsync(CancellationToken cancellationToken)
+    internal async Task<(DateOnly Today, DateTimeOffset Now)> TodayAsync(CancellationToken cancellationToken)
     {
         var tenantId = tenantContext.TenantId;
         var zoneId = await db.Tenants.Where(t => t.Id == tenantId).Select(t => t.TimeZoneId).SingleAsync(cancellationToken).ConfigureAwait(false);
@@ -209,8 +209,14 @@ public sealed class PatientService(
             : throw new DomainValidationException(field, ValidationCodes.Invalid, $"Unknown {field}.");
     }
 
-    private static PatientResponse ToResponse(Patient p) => new(
-        p.Id, p.PatientNumber, p.FirstName, p.LastName, p.MiddleName, p.DateOfBirth, p.Gender?.ToString(), p.Phone, p.Email,
-        p.Address, p.PreferredLanguage, p.EmergencyContact, p.Source?.ToString(), p.PublicServicesNumberEncrypted is not null,
-        p.IsArchived, p.CreatedAtUtc, p.UpdatedAtUtc);
+    private async Task<PatientResponse> ResponseAsync(Patient p, CancellationToken cancellationToken)
+    {
+        var (today, _) = await TodayAsync(cancellationToken).ConfigureAwait(false);
+        var hasConsent = await db.PatientConsents.AnyAsync(
+            c => c.PatientId == p.Id && c.Kind == ConsentKind.PersonalData && c.RevokedAtUtc == null, cancellationToken).ConfigureAwait(false);
+        return new PatientResponse(
+            p.Id, p.PatientNumber, p.FirstName, p.LastName, p.MiddleName, p.DateOfBirth, p.Gender?.ToString(), p.Phone, p.Email,
+            p.Address, p.PreferredLanguage, p.EmergencyContact, p.Source?.ToString(), p.PublicServicesNumberEncrypted is not null,
+            p.IsMinorOn(today), hasConsent, p.IsArchived, p.CreatedAtUtc, p.UpdatedAtUtc);
+    }
 }

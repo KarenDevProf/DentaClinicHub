@@ -124,6 +124,11 @@ public sealed partial class Patient : Entity, ITenantOwned, IAuditable
         UpdatedAtUtc = nowUtc;
     }
 
+    public const int AdultAge = 18;
+
+    /// <summary>Under 18 on the given date; false when the birth date is unknown.</summary>
+    public bool IsMinorOn(DateOnly date) => DateOfBirth is { } dob && dob.AddYears(AdultAge) > date;
+
     public void Archive() => IsArchived = true;
 
     public void Restore() => IsArchived = false;

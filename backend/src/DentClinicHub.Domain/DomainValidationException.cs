@@ -70,4 +70,22 @@ public static class ValidationCodes
 
     /// <summary>A price already in effect is history and cannot be deleted.</summary>
     public const string AlreadyEffective = "alreadyEffective";
+
+    /// <summary>Only a minor patient has representatives.</summary>
+    public const string NotMinor = "notMinor";
+
+    /// <summary>A representative must be an adult.</summary>
+    public const string GuardianMinor = "guardianMinor";
+
+    /// <summary>A representative without confirmed authority cannot sign for the patient.</summary>
+    public const string AuthorityNotConfirmed = "authorityNotConfirmed";
+
+    /// <summary>A minor's consent must be signed by a representative.</summary>
+    public const string GuardianRequired = "guardianRequired";
+
+    /// <summary>Too many items of this kind.</summary>
+    public const string TooMany = "tooMany";
+
+    /// <summary>The record is referenced by history and cannot be removed.</summary>
+    public const string InUse = "inUse";
 }

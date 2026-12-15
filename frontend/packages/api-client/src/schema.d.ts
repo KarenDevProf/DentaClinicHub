@@ -852,6 +852,150 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tenants/{tenantId}/consent-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetConsentTemplates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/patients/{patientId}/guardians": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPatientGuardians"];
+        put?: never;
+        post: operations["AddPatientGuardian"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/patients/{patientId}/guardians/{guardianId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["UpdatePatientGuardian"];
+        post?: never;
+        delete: operations["RemovePatientGuardian"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/patients/{patientId}/guardians/{guardianId}/confirm-authority": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ConfirmPatientGuardianAuthority"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/patients/{patientId}/consents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPatientConsents"];
+        put?: never;
+        post: operations["RecordPatientConsent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/patients/{patientId}/consents/{consentId}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RevokePatientConsent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/patients/{patientId}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPatientNotes"];
+        put?: never;
+        post: operations["AddPatientNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/patients/{patientId}/notes/{noteId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["EditPatientNote"];
+        post?: never;
+        delete: operations["RemovePatientNote"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/patients/{patientId}/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPatientActivity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -931,6 +1075,35 @@ export interface components {
             date: string;
             name: string;
         };
+        ConfirmGuardianAuthorityRequest: {
+            document: string;
+        };
+        ConsentResponse: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            templateVersion: string;
+            isCurrentVersion: boolean;
+            method: string;
+            /** Format: uuid */
+            guardianId: null | string;
+            signedBy: null | string;
+            recordedBy: null | string;
+            /** Format: date-time */
+            givenAtUtc: string;
+            /** Format: date-time */
+            revokedAtUtc: null | string;
+            revokedBy: null | string;
+            isActive: boolean;
+        };
+        ConsentTemplateResponse: {
+            kind: string;
+            version: string;
+            isDraft: boolean;
+            text: {
+                [key: string]: string;
+            };
+        };
         CreateClosureDayRequest: {
             /** Format: uuid */
             branchId: null | string;
@@ -965,6 +1138,21 @@ export interface components {
             branchIds: string[];
             specializations: string[];
             calendarColor: null | string;
+        };
+        GuardianResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            guardianPatientId: null | string;
+            /** Format: int32 */
+            guardianPatientNumber: null | number | string;
+            displayName: string;
+            phone: null | string;
+            relationship: string;
+            authorityDocument: null | string;
+            /** Format: date-time */
+            authorityConfirmedAtUtc: null | string;
+            isAuthorityConfirmed: boolean;
         };
         InvitationResponse: {
             /** Format: uuid */
@@ -1012,6 +1200,18 @@ export interface components {
             name: string;
             roles: string[];
         };
+        NoteResponse: {
+            /** Format: uuid */
+            id: string;
+            text: string;
+            author: null | string;
+            /** Format: date-time */
+            createdAtUtc: string;
+            /** Format: date-time */
+            updatedAtUtc: string;
+            canEdit: boolean;
+            canRemove: boolean;
+        };
         OpeningIntervalDto: {
             /** Format: int32 */
             day: number | string;
@@ -1019,6 +1219,14 @@ export interface components {
             start: string;
             /** Format: time */
             end: string;
+        };
+        PatientActivityResponse: {
+            /** Format: date-time */
+            occurredAtUtc: string;
+            subject: string;
+            action: string;
+            changedFields: string[];
+            user: null | string;
         };
         PatientListItem: {
             /** Format: uuid */
@@ -1049,6 +1257,8 @@ export interface components {
             emergencyContact: null | string;
             source: null | string;
             hasPublicServicesNumber: boolean;
+            isMinor: boolean;
+            hasActiveDataConsent: boolean;
             isArchived: boolean;
             /** Format: date-time */
             createdAtUtc: string;
@@ -1090,6 +1300,12 @@ export interface components {
         };
         PublicServicesNumberResponse: {
             publicServicesNumber: null | string;
+        };
+        RecordConsentRequest: {
+            kind: string;
+            method: string;
+            /** Format: uuid */
+            guardianId: null | string;
         };
         ReorderRequest: {
             ids: string[];
@@ -1135,6 +1351,16 @@ export interface components {
             branchIds: null | string[];
             specializations: null | string[];
             calendarColor: null | string;
+        };
+        SaveGuardianRequest: {
+            /** Format: uuid */
+            guardianPatientId: null | string;
+            name: null | string;
+            phone: null | string;
+            relationship: string;
+        };
+        SaveNoteRequest: {
+            text: string;
         };
         SavePatientRequest: {
             firstName: string;
@@ -2849,6 +3075,353 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicServicesNumberResponse"];
+                };
+            };
+        };
+    };
+    GetConsentTemplates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentTemplateResponse"][];
+                };
+            };
+        };
+    };
+    GetPatientGuardians: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuardianResponse"][];
+                };
+            };
+        };
+    };
+    AddPatientGuardian: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveGuardianRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuardianResponse"];
+                };
+            };
+        };
+    };
+    UpdatePatientGuardian: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                guardianId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveGuardianRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuardianResponse"];
+                };
+            };
+        };
+    };
+    RemovePatientGuardian: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                guardianId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ConfirmPatientGuardianAuthority: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                guardianId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmGuardianAuthorityRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuardianResponse"];
+                };
+            };
+        };
+    };
+    GetPatientConsents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentResponse"][];
+                };
+            };
+        };
+    };
+    RecordPatientConsent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordConsentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentResponse"];
+                };
+            };
+        };
+    };
+    RevokePatientConsent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                consentId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentResponse"];
+                };
+            };
+        };
+    };
+    GetPatientNotes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteResponse"][];
+                };
+            };
+        };
+    };
+    AddPatientNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveNoteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteResponse"];
+                };
+            };
+        };
+    };
+    EditPatientNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                noteId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveNoteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteResponse"];
+                };
+            };
+        };
+    };
+    RemovePatientNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                noteId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetPatientActivity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientActivityResponse"][];
                 };
             };
         };

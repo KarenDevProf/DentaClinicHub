@@ -44,6 +44,12 @@ public interface IAppDbContext
 
     DbSet<Patient> Patients { get; }
 
+    DbSet<PatientGuardian> PatientGuardians { get; }
+
+    DbSet<PatientConsent> PatientConsents { get; }
+
+    DbSet<PatientNote> PatientNotes { get; }
+
     DbSet<AuditLogEntry> AuditLog { get; }
 
     DbSet<OutboxMessage> OutboxMessages { get; }

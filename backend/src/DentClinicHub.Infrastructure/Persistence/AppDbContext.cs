@@ -46,6 +46,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, ITenant
 
     public DbSet<Patient> Patients => Set<Patient>();
 
+    public DbSet<PatientGuardian> PatientGuardians => Set<PatientGuardian>();
+
+    public DbSet<PatientConsent> PatientConsents => Set<PatientConsent>();
+
+    public DbSet<PatientNote> PatientNotes => Set<PatientNote>();
+
     public DbSet<AuditLogEntry> AuditLog => Set<AuditLogEntry>();
 
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
