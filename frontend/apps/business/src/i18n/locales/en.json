@@ -7,7 +7,10 @@
     "loading": "Loading…",
     "retry": "Try again",
     "error": "Something went wrong. Please try again.",
-    "language": "Language"
+    "language": "Language",
+    "save": "Save",
+    "saved": "Saved",
+    "saveFailed": "Could not save. Check the data and try again."
   },
   "auth": {
     "title": "Sign in to the clinic system",
@@ -37,8 +40,8 @@
     "finance": "Finance",
     "reports": "Reports",
     "staff": "Staff",
-    "settings": "Settings",
-    "audit": "Audit log"
+    "audit": "Audit log",
+    "clinic": "Clinic"
   },
   "home": {
     "noSections": "Your role has no sections available yet. Ask the clinic owner to check your permissions."
@@ -70,5 +73,94 @@
     "entity": "Record",
     "changed": "Changed fields",
     "empty": "No entries yet."
+  },
+  "validation": {
+    "required": "Required field",
+    "tooLong": "Too long",
+    "invalid": "Invalid value",
+    "overlap": "Periods of one day overlap",
+    "duplicate": "This day is already marked",
+    "lastActiveBranch": "The clinic must keep at least one active branch"
+  },
+  "clinic": {
+    "tabs": "Clinic sections",
+    "tab": {
+      "details": "Details",
+      "branches": "Branches",
+      "closures": "Non-working days"
+    },
+    "field": {
+      "name": "Clinic name",
+      "legalName": "Legal name",
+      "taxNumber": "Taxpayer number (TIN)",
+      "registrationNumber": "State registration number",
+      "phone": "Phone",
+      "email": "Email",
+      "website": "Website",
+      "address": "Address",
+      "city": "City",
+      "defaultLocale": "Default language of documents"
+    },
+    "hint": {
+      "taxNumber": "8 digits"
+    },
+    "locale": {
+      "hy-AM": "Armenian",
+      "ru-RU": "Russian",
+      "en-US": "English"
+    },
+    "currencyNote": "Currency: {{currency}}. Time zone: {{timeZone}}."
+  },
+  "branch": {
+    "add": "Add branch",
+    "new": "New branch",
+    "archived": "Archived",
+    "archivedNotice": "This branch is archived: it is not offered for new work.",
+    "noAddress": "No address yet",
+    "noHours": "Opening hours are not set",
+    "hours": "Opening hours",
+    "hoursHint": "A break is the gap between two periods of a day. A day without periods is closed.",
+    "closed": "Closed",
+    "open": "Open this day",
+    "addPeriod": "Add period",
+    "opens": "{{day}}: opens",
+    "closes": "{{day}}: closes",
+    "removePeriod": "{{day}}: remove period",
+    "backToList": "All branches",
+    "archive": "Archive",
+    "restore": "Restore",
+    "field": {
+      "name": "Branch name",
+      "phone": "Phone",
+      "address": "Address",
+      "city": "City"
+    }
+  },
+  "closures": {
+    "date": "Date",
+    "name": "Reason",
+    "branch": "Branch",
+    "allBranches": "All branches",
+    "add": "Add",
+    "empty": "No non-working days this year.",
+    "delete": "Delete \"{{name}}\""
+  },
+  "weekday": {
+    "1": "Monday",
+    "2": "Tuesday",
+    "3": "Wednesday",
+    "4": "Thursday",
+    "5": "Friday",
+    "6": "Saturday",
+    "7": "Sunday"
+  },
+  "weekdayShort": {
+    "1": "Mon",
+    "2": "Tue",
+    "3": "Wed",
+    "4": "Thu",
+    "5": "Fri",
+    "6": "Sat",
+    "7": "Sun"
   }
 }

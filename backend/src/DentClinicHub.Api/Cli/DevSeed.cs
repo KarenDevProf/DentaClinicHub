@@ -1,5 +1,6 @@
 using DentClinicHub.Application.Common;
 using DentClinicHub.Application.Tenancy;
+using DentClinicHub.Domain.Clinics;
 using DentClinicHub.Domain.Tenancy;
 using Microsoft.EntityFrameworkCore;
 
@@ -45,6 +46,23 @@ internal static class DevSeed
         }
 
         await db.SaveChangesAsync(ct);
+
+        // Kentron gets a filled-in branch (fictional address) and a holiday; Arabkir stays "from scratch" for setup demos.
+        using (services.GetRequiredService<ITenantContext>().UseTenant(kentron))
+        {
+            var branch = await db.Branches.SingleAsync(ct);
+            var lunch = new[] { (new TimeOnly(9, 0), new TimeOnly(13, 0)), (new TimeOnly(14, 0), new TimeOnly(19, 0)) };
+            branch.Update(
+                new BranchDetails("Demo Dental Kentron", "1 Demo Street", "Yerevan", "+374 10 000000", null),
+                [
+                    .. new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday }
+                        .SelectMany(day => lunch.Select(p => new OpeningInterval(day, p.Item1, p.Item2))),
+                    new OpeningInterval(DayOfWeek.Saturday, new TimeOnly(10, 0), new TimeOnly(15, 0)),
+                ]);
+            db.ClosureDays.Add(new ClosureDay(kentron, null, new DateOnly(2027, 1, 1), "Նոր տարի"));
+            await db.SaveChangesAsync(ct);
+        }
+
         await Console.Out.WriteLineAsync($"Seeded tenants: Kentron {kentron}, Arabkir {arabkir}");
     }
 }

@@ -17,6 +17,7 @@ public static class DependencyInjection
         services.AddScoped<TenantAccessService>();
         services.AddScoped<TenantProvisioningService>();
         services.AddScoped<TenancyQueries>();
+        services.AddScoped<Clinics.ClinicService>();
         services.AddScoped<InvitationService>();
         services.AddScoped<IdentityLinkService>();
         return services;

@@ -1,5 +1,6 @@
 using DentClinicHub.Application.Common;
 using DentClinicHub.Application.Tenancy;
+using DentClinicHub.Domain.Clinics;
 using DentClinicHub.Domain.Platform;
 using DentClinicHub.Domain.Tenancy;
 using DentClinicHub.Infrastructure.Persistence;
@@ -71,6 +72,7 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
             var membership = await db.Memberships.SingleAsync(m => m.UserId == disabledUserId, ct);
             membership.Disable();
             db.IdempotencyRecords.Add(new IdempotencyRecord(TenantA, "key-1", new string('a', 64), DateTimeOffset.UtcNow, TimeSpan.FromHours(24)));
+            db.ClosureDays.Add(new ClosureDay(TenantA, null, new DateOnly(2026, 12, 31), "New Year's Eve"));
             await db.SaveChangesAsync(ct);
         }
 
@@ -78,6 +80,8 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
         {
             // Same key in another clinic is a different record (unique per tenant).
             db.IdempotencyRecords.Add(new IdempotencyRecord(TenantB, "key-1", new string('b', 64), DateTimeOffset.UtcNow, TimeSpan.FromHours(24)));
+            var branchB = await db.Branches.SingleAsync(ct);
+            db.ClosureDays.Add(new ClosureDay(TenantB, branchB.Id, new DateOnly(2026, 12, 31), "Clinic B closed"));
             await db.SaveChangesAsync(ct);
         }
     }

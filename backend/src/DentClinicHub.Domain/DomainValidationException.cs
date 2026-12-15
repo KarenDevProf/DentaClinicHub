@@ -2,7 +2,10 @@ using DentClinicHub.SharedKernel;
 
 namespace DentClinicHub.Domain;
 
-/// <summary>Invalid input for a business operation. Mapped to 400.</summary>
+/// <summary>
+/// Invalid input for a business operation. Mapped to 400. <see cref="Field"/> and <see cref="Code"/> let the UI show a
+/// translated message next to the right field (codes are listed in <see cref="ValidationCodes"/>).
+/// </summary>
 public sealed class DomainValidationException : DomainException
 {
     public DomainValidationException()
@@ -18,4 +21,27 @@ public sealed class DomainValidationException : DomainException
         : base(message, innerException)
     {
     }
+
+    public DomainValidationException(string field, string code, string message)
+        : base(message)
+    {
+        Field = field;
+        Code = code;
+    }
+
+    /// <summary>Request field in camelCase, e.g. "taxNumber" or "openingHours".</summary>
+    public string? Field { get; }
+
+    public string? Code { get; }
+}
+
+/// <summary>Stable validation codes returned to clients as ProblemDetails extensions.</summary>
+public static class ValidationCodes
+{
+    public const string Required = "required";
+    public const string TooLong = "tooLong";
+    public const string Invalid = "invalid";
+    public const string Overlap = "overlap";
+    public const string Duplicate = "duplicate";
+    public const string LastActiveBranch = "lastActiveBranch";
 }

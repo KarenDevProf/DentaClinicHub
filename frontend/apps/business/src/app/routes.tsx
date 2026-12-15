@@ -1,4 +1,9 @@
 import type { RouteObject } from 'react-router';
+import { BranchEditPage } from '../features/clinic/BranchEditPage';
+import { BranchesPage } from '../features/clinic/BranchesPage';
+import { ClinicDetailsPage } from '../features/clinic/ClinicDetailsPage';
+import { ClinicLayout } from '../features/clinic/ClinicLayout';
+import { ClosureDaysPage } from '../features/clinic/ClosureDaysPage';
 import { AuditPage } from '../pages/AuditPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { Section } from '../pages/Section';
@@ -20,7 +25,16 @@ export const routes: RouteObject[] = [
       { path: 'finance', element: <Section section="finance" /> },
       { path: 'reports', element: <Section section="reports" /> },
       { path: 'staff', element: <StaffPage /> },
-      { path: 'settings', element: <Section section="settings" /> },
+      {
+        path: 'clinic',
+        element: <ClinicLayout />,
+        children: [
+          { index: true, element: <ClinicDetailsPage /> },
+          { path: 'branches', element: <BranchesPage /> },
+          { path: 'branches/:branchId', element: <BranchEditPage /> },
+          { path: 'closures', element: <ClosureDaysPage /> },
+        ],
+      },
       { path: 'audit', element: <AuditPage /> },
     ],
   },

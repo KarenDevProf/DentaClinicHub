@@ -11,3 +11,4 @@
 | [0004](0004-tenant-isolation.md) | Изоляция клиник (multi-tenancy) | принято |
 | [0005](0005-web-authentication-bff.md) | Вход персонала: Keycloak, BFF, сессия, CSRF, MFA | принято |
 | [0006](0006-business-frontend.md) | Business-приложение: стек, API-клиент, раздача через BFF | принято |
+| [0007](0007-clinic-branches-hours.md) | Клиника, филиалы и часы работы | принято |

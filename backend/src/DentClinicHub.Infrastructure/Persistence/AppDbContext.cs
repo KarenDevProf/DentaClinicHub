@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Linq.Expressions;
 using DentClinicHub.Application.Common;
+using DentClinicHub.Domain.Clinics;
 using DentClinicHub.Domain.Platform;
 using DentClinicHub.Domain.Tenancy;
 using DentClinicHub.SharedKernel;
@@ -19,6 +20,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, ITenant
     public DbSet<TenantMembership> Memberships => Set<TenantMembership>();
 
     public DbSet<Role> Roles => Set<Role>();
+
+    public DbSet<Branch> Branches => Set<Branch>();
+
+    public DbSet<ClosureDay> ClosureDays => Set<ClosureDay>();
 
     public DbSet<AuditLogEntry> AuditLog => Set<AuditLogEntry>();
 

@@ -1,3 +1,4 @@
+using DentClinicHub.Domain.Clinics;
 using DentClinicHub.Domain.Tenancy;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -15,6 +16,14 @@ internal sealed class TenantConfiguration : IEntityTypeConfiguration<Tenant>
         builder.Property(t => t.DefaultLocale).HasMaxLength(10);
         builder.Property(t => t.TimeZoneId).HasMaxLength(64);
         builder.Property(t => t.Currency).HasMaxLength(3).IsFixedLength();
+        builder.Property(t => t.LegalName).HasMaxLength(Tenant.NameMaxLength);
+        builder.Property(t => t.TaxNumber).HasMaxLength(8);
+        builder.Property(t => t.RegistrationNumber).HasMaxLength(FieldRules.RegistrationNumberMaxLength);
+        builder.Property(t => t.Phone).HasMaxLength(FieldRules.PhoneMaxLength);
+        builder.Property(t => t.Email).HasMaxLength(FieldRules.EmailMaxLength);
+        builder.Property(t => t.Website).HasMaxLength(FieldRules.WebsiteMaxLength);
+        builder.Property(t => t.Address).HasMaxLength(FieldRules.AddressMaxLength);
+        builder.Property(t => t.City).HasMaxLength(FieldRules.CityMaxLength);
         builder.Property<byte[]>("RowVersion").IsRowVersion();
     }
 }
