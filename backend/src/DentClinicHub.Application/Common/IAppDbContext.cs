@@ -2,6 +2,7 @@ using DentClinicHub.Domain.Catalog;
 using DentClinicHub.Domain.Clinics;
 using DentClinicHub.Domain.Patients;
 using DentClinicHub.Domain.Platform;
+using DentClinicHub.Domain.Scheduling;
 using DentClinicHub.Domain.Staff;
 using DentClinicHub.Domain.Tenancy;
 using Microsoft.EntityFrameworkCore;
@@ -49,6 +50,12 @@ public interface IAppDbContext
     DbSet<PatientConsent> PatientConsents { get; }
 
     DbSet<PatientNote> PatientNotes { get; }
+
+    DbSet<Appointment> Appointments { get; }
+
+    DbSet<AppointmentServiceItem> AppointmentServices { get; }
+
+    DbSet<AppointmentStatusChange> AppointmentStatusHistory { get; }
 
     DbSet<AuditLogEntry> AuditLog { get; }
 

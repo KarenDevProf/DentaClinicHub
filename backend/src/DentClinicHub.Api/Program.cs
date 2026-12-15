@@ -84,6 +84,7 @@ api.MapClinicEndpoints();
 api.MapStaffEndpoints();
 api.MapCatalogEndpoints();
 api.MapPatientEndpoints();
+api.MapAppointmentEndpoints();
 
 await app.RunAsync();
 return 0;

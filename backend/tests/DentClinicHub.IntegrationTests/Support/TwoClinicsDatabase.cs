@@ -4,6 +4,7 @@ using DentClinicHub.Domain.Catalog;
 using DentClinicHub.Domain.Clinics;
 using DentClinicHub.Domain.Patients;
 using DentClinicHub.Domain.Platform;
+using DentClinicHub.Domain.Scheduling;
 using DentClinicHub.Domain.Staff;
 using DentClinicHub.Domain.Tenancy;
 using DentClinicHub.Infrastructure.Persistence;
@@ -83,6 +84,7 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
             await AddOwnerProfileAsync(db, TenantA, "owner@a.test", branchA.Id, ct);
             await AddPatientAsync(sp, db, TenantA, "Petrosyan", "Anna", ct);
             await db.SaveChangesAsync(ct);
+            await AddAppointmentAsync(db, TenantA, ct);
         }
 
         using (tenantContext.UseTenant(TenantB))
@@ -97,6 +99,7 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
             await AddOwnerProfileAsync(db, TenantB, "owner@b.test", branchB.Id, ct);
             await AddPatientAsync(sp, db, TenantB, "Petrosyan", "Bella", ct);
             await db.SaveChangesAsync(ct);
+            await AddAppointmentAsync(db, TenantB, ct);
         }
     }
 
@@ -159,6 +162,23 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
         db.PatientGuardians.Add(guardian);
         db.PatientConsents.Add(new PatientConsent(tenantId, child.Id, ConsentTemplates.PersonalData, ConsentMethod.Paper, guardian.Id, null, DateTimeOffset.UtcNow));
         db.PatientNotes.Add(new PatientNote(tenantId, adult.Id, "Prefers mornings", null, DateTimeOffset.UtcNow));
+    }
+
+    /// <summary>A past visit per clinic (doctor who works in both, the clinic's chair and first patient): rows for the scheduling tables.</summary>
+    private static async Task AddAppointmentAsync(AppDbContext db, Guid tenantId, CancellationToken ct)
+    {
+        var doctorUserId = await db.Users.Where(u => u.Email == "doctor@ab.test").Select(u => u.Id).SingleAsync(ct);
+        var doctor = await db.Memberships.SingleAsync(m => m.UserId == doctorUserId, ct);
+        var chair = await db.DentalChairs.FirstAsync(ct);
+        var patient = await db.Patients.OrderBy(p => p.PatientNumber).FirstAsync(ct);
+        var service = await db.Services.FirstAsync(ct);
+        var start = new DateTimeOffset(2026, 12, 1, 6, 0, 0, TimeSpan.Zero);
+        var appointment = new Appointment(tenantId, new AppointmentSlot(chair.BranchId, doctor.Id, chair.Id, start, start.AddMinutes(60)),
+            patient.Id, BookingSource.Phone, "Check-up", null, null, start.AddDays(-7));
+        appointment.AddService(service.Id, 60);
+        db.Appointments.Add(appointment);
+        db.AppointmentStatusHistory.Add(new AppointmentStatusChange(tenantId, appointment.Id, null, appointment.Status, null, null, start.AddDays(-7)));
+        await db.SaveChangesAsync(ct);
     }
 
     private static async Task LinkAsync(AppDbContext db, string email, string subject, CancellationToken ct)

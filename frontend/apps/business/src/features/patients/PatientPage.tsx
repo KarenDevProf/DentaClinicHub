@@ -8,6 +8,7 @@ import { FormError, PrimaryButton, SecondaryButton, SelectField, TextField } fro
 import { useFieldError } from '../../components/fieldError';
 import { ErrorState, Loading, Notice } from '../../components/States';
 import { Section } from '../../pages/Section';
+import { AppointmentsTab } from './PatientAppointments';
 import { ActivityTab, ConsentsTab, GuardiansTab, NotesTab } from './PatientRelations';
 import { usePatientPermissions } from './permissions';
 
@@ -238,7 +239,7 @@ function PublicServicesNumberSection({ patient }: { patient: Patient }) {
   );
 }
 
-const tabs = ['overview', 'guardians', 'consents', 'notes', 'activity'] as const;
+const tabs = ['overview', 'appointments', 'guardians', 'consents', 'notes', 'activity'] as const;
 type Tab = (typeof tabs)[number];
 
 /** Minor and consent status at a glance: the receptionist sees what is missing before the visit. */
@@ -257,11 +258,12 @@ function StatusBadges({ patient }: { patient: Patient }) {
 function PatientView({ patientId }: { patientId: string }) {
   const { t, i18n } = useTranslation();
   const tenant = useCurrentTenant();
-  const { canSeePublicServicesNumber } = usePatientPermissions();
+  const { canSeePublicServicesNumber, canSeeAppointments } = usePatientPermissions();
   const patient = usePatient(tenant.id, patientId);
   const [params, setParams] = useSearchParams();
   const requested = params.get('tab');
-  const tab: Tab = tabs.find((x) => x === requested) ?? 'overview';
+  const shown = tabs.filter((x) => x !== 'appointments' || canSeeAppointments);
+  const tab: Tab = shown.find((x) => x === requested) ?? 'overview';
   if (patient.isPending) return <Loading />;
   if (patient.isError) return <ErrorState onRetry={() => void patient.refetch()} />;
   const data = patient.data;
@@ -275,7 +277,7 @@ function PatientView({ patientId }: { patientId: string }) {
       </h2>
       <StatusBadges patient={data} />
       <div role="tablist" aria-label={t('relations.tabs')} className="flex flex-wrap gap-1 border-b border-slate-200">
-        {tabs.map((x) => (
+        {shown.map((x) => (
           <button
             key={x}
             type="button"
@@ -296,6 +298,7 @@ function PatientView({ patientId }: { patientId: string }) {
             <p className="text-xs text-slate-500">{t('patient.createdAt', { date: formatDateTime(data.createdAtUtc, i18n.language, tenant.timeZoneId) })}</p>
           </>
         )}
+        {tab === 'appointments' && <AppointmentsTab patient={data} />}
         {tab === 'guardians' && <GuardiansTab patient={data} />}
         {tab === 'consents' && <ConsentsTab patient={data} />}
         {tab === 'notes' && <NotesTab patient={data} />}

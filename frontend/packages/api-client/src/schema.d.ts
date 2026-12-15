@@ -996,6 +996,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tenants/{tenantId}/appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListAppointments"];
+        put?: never;
+        post: operations["CreateAppointment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/booking-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetBookingOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/appointments/{appointmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAppointment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1004,6 +1052,42 @@ export interface components {
             name: string;
             version: string;
             environment: string;
+        };
+        AppointmentResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            branchId: string;
+            branchName: string;
+            /** Format: uuid */
+            patientId: null | string;
+            /** Format: int32 */
+            patientNumber: null | number | string;
+            patientName: null | string;
+            /** Format: uuid */
+            doctorId: string;
+            doctorName: string;
+            /** Format: uuid */
+            chairId: string;
+            chairName: string;
+            /** Format: date-time */
+            startAtUtc: string;
+            /** Format: date-time */
+            endAtUtc: string;
+            status: string;
+            source: string;
+            reason: null | string;
+            notes: null | string;
+            services: components["schemas"]["AppointmentServiceDto"][];
+            /** Format: date-time */
+            createdAtUtc: string;
+        };
+        AppointmentServiceDto: {
+            /** Format: uuid */
+            serviceId: string;
+            name: string;
+            /** Format: int32 */
+            durationMinutes: number | string;
         };
         AuditLogEntryResponse: {
             /** Format: int64 */
@@ -1016,6 +1100,30 @@ export interface components {
             entityType: string;
             entityId: null | string;
             changedProperties: null | string;
+        };
+        BookingChairDto: {
+            /** Format: uuid */
+            chairId: string;
+            name: string;
+            roomName: string;
+        };
+        BookingDoctorDto: {
+            /** Format: uuid */
+            doctorId: string;
+            name: string;
+        };
+        BookingOptionsResponse: {
+            doctors: components["schemas"]["BookingDoctorDto"][];
+            chairs: components["schemas"]["BookingChairDto"][];
+            services: components["schemas"]["BookingServiceDto"][];
+        };
+        BookingServiceDto: {
+            /** Format: uuid */
+            serviceId: string;
+            name: string;
+            /** Format: int32 */
+            durationMinutes: number | string;
+            doctorIds: string[];
         };
         BranchPriceDto: {
             /** Format: uuid */
@@ -1103,6 +1211,24 @@ export interface components {
             text: {
                 [key: string]: string;
             };
+        };
+        CreateAppointmentRequest: {
+            /** Format: uuid */
+            branchId: string;
+            /** Format: uuid */
+            patientId: string;
+            /** Format: uuid */
+            doctorId: string;
+            /** Format: uuid */
+            chairId: string;
+            /** Format: date-time */
+            startAtUtc: string;
+            serviceIds: null | string[];
+            /** Format: int32 */
+            durationMinutes: null | number | string;
+            source: null | string;
+            reason: null | string;
+            notes: null | string;
         };
         CreateClosureDayRequest: {
             /** Format: uuid */
@@ -1297,6 +1423,14 @@ export interface components {
             /** Format: date */
             effectiveFrom: string;
             isFuture: boolean;
+        };
+        ProblemDetails: {
+            type?: null | string;
+            title?: null | string;
+            /** Format: int32 */
+            status?: null | number | string;
+            detail?: null | string;
+            instance?: null | string;
         };
         PublicServicesNumberResponse: {
             publicServicesNumber: null | string;
@@ -3422,6 +3556,119 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PatientActivityResponse"][];
+                };
+            };
+        };
+    };
+    ListAppointments: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                branchId?: string;
+                doctorId?: string;
+                chairId?: string;
+                patientId?: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentResponse"][];
+                };
+            };
+        };
+    };
+    CreateAppointment: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAppointmentRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetBookingOptions: {
+        parameters: {
+            query: {
+                branchId: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingOptionsResponse"];
+                };
+            };
+        };
+    };
+    GetAppointment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appointmentId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentResponse"];
                 };
             };
         };

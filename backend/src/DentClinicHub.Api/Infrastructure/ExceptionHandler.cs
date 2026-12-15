@@ -1,4 +1,5 @@
 using DentClinicHub.Application.Common;
+using DentClinicHub.Domain.Scheduling;
 using DentClinicHub.Infrastructure.Persistence;
 using DentClinicHub.SharedKernel;
 using Microsoft.AspNetCore.Diagnostics;
@@ -16,6 +17,7 @@ internal sealed class ApiExceptionHandler(IProblemDetailsService problemDetails)
             TenantIsolationException => (StatusCodes.Status404NotFound, "Not found"),
             ForbiddenException => (StatusCodes.Status403Forbidden, exception.Message),
             DentClinicHub.Domain.DomainValidationException => (StatusCodes.Status400BadRequest, exception.Message),
+            SlotUnavailableException => (StatusCodes.Status409Conflict, "The time slot is not available"),
             DomainException => (StatusCodes.Status409Conflict, exception.Message),
             _ => (0, string.Empty),
         };
@@ -38,6 +40,13 @@ internal sealed class ApiExceptionHandler(IProblemDetailsService problemDetails)
         {
             context.ProblemDetails.Extensions["field"] = field;
             context.ProblemDetails.Extensions["code"] = code;
+        }
+
+        // Booking conflict (spec 13): a stable code and the reason, so the calendar can explain it.
+        if (exception is SlotUnavailableException slot)
+        {
+            context.ProblemDetails.Extensions["code"] = SlotUnavailableException.Code;
+            context.ProblemDetails.Extensions["reason"] = slot.Reason;
         }
 
         return await problemDetails.TryWriteAsync(context).ConfigureAwait(false);

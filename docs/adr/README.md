@@ -17,3 +17,4 @@
 | [0010](0010-service-catalog-prices.md) | Справочник услуг и цены | принято |
 | [0011](0011-patient-card-search-encryption.md) | Карточка пациента: номер, поиск на трёх алфавитах, шифрование ՀԾՀ | принято |
 | [0012](0012-patient-guardians-consents-notes.md) | Представители, согласия и заметки пациента | принято |
+| [0013](0013-booking-engine.md) | Booking Engine: создание записи | принято |

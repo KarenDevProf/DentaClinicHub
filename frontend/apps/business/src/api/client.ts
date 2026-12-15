@@ -32,6 +32,8 @@ export class ApiError extends Error {
     /** From a 400 ProblemDetails: the request field (camelCase) and a stable code, see ValidationCodes on the server. */
     public readonly field?: string,
     public readonly code?: string,
+    /** From a 409 SLOT_UNAVAILABLE: why the time cannot be booked (doctorBusy, chairBusy, outsideShift…). */
+    public readonly reason?: string,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -40,12 +42,13 @@ export class ApiError extends Error {
 
 function toApiError(result: { error?: unknown; response: Response }): ApiError {
   const status = result.response.status;
-  const problem = (typeof result.error === 'object' && result.error !== null ? result.error : {}) as { field?: unknown; code?: unknown };
+  const problem = (typeof result.error === 'object' && result.error !== null ? result.error : {}) as { field?: unknown; code?: unknown; reason?: unknown };
   return new ApiError(
     status,
     `${result.response.url} failed with ${status}`,
     typeof problem.field === 'string' ? problem.field : undefined,
     typeof problem.code === 'string' ? problem.code : undefined,
+    typeof problem.reason === 'string' ? problem.reason : undefined,
   );
 }
 
