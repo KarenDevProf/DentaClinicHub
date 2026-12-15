@@ -1,0 +1,49 @@
+import { expect, test } from '@playwright/test';
+import { resetOtp } from './keycloakAdmin';
+import { totp } from './totp';
+
+// Fictional dev user from infrastructure/keycloak/realm-dentclinichub.json, linked to "Demo Dental Kentron" by seed-dev.
+const owner = { email: 'owner.kentron@demo.dentclinichub.test', password: 'Local-Dev-Password-1' };
+
+test.beforeEach(async () => {
+  await resetOtp(owner.email);
+});
+
+test('clinic owner signs in with OTP, sees the clinic menu, switches language and signs out', async ({ page }) => {
+  // 1. No session: the sign-in page, in Armenian by default.
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'hy');
+  await page.getByRole('link', { name: 'Մուտք' }).click();
+
+  // 2. Keycloak: password, then mandatory OTP setup (the secret is on the page for "unable to scan").
+  await page.locator('#username').fill(owner.email);
+  await page.locator('#password').fill(owner.password);
+  await page.locator('#kc-login').click();
+  const secret = await page.locator('#totpSecret').inputValue();
+  await page.locator('#totp').fill(totp(secret));
+  await page.locator('#userLabel').fill('playwright');
+  await page.locator('#kc-totp-settings-form [type=submit]').first().click();
+
+  // 3. One clinic: the app opens it and the first allowed section.
+  await expect(page.getByTestId('tenant-name')).toHaveText('Demo Dental Kentron');
+  const menu = page.getByRole('navigation');
+  for (const section of ['Օրացույց', 'Պացիենտներ', 'Ֆինանսներ', 'Աշխատակիցներ', 'Գործողությունների մատյան']) {
+    await expect(menu.getByRole('link', { name: section })).toBeVisible();
+  }
+
+  // 4. Real data through BFF → API: the staff list of this clinic only.
+  await menu.getByRole('link', { name: 'Աշխատակիցներ' }).click();
+  await expect(page.getByRole('cell', { name: 'Demo Doctor Kentron' })).toBeVisible();
+  await expect(page.getByText('Demo Doctor Arabkir')).toHaveCount(0);
+
+  // 5. Language switch.
+  await page.getByLabel('Լեզու').selectOption('ru');
+  await expect(menu.getByRole('link', { name: 'Сотрудники' })).toBeVisible();
+  await page.getByLabel('Язык').selectOption('hy');
+
+  // 6. Sign out ends the BFF session.
+  await page.getByRole('button', { name: 'Ելք' }).click();
+  await expect(page.getByRole('link', { name: 'Մուտք' })).toBeVisible();
+  const user = await page.request.get('/bff/user');
+  expect(user.status()).toBe(401);
+});

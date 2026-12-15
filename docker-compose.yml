@@ -1,5 +1,5 @@
 # Local development stack. Start: docker compose up -d --build
-# Ports: API 5100, BFF 5200, Keycloak 8080, SQL Server 1433, Mailpit (dev mail inbox) 8025.
+# Ports: API 5100, BFF + Business app 5200, Keycloak 8080, SQL Server 1433, Mailpit (dev mail inbox) 8025.
 name: dentclinichub
 
 services:
@@ -70,11 +70,10 @@ services:
         condition: service_healthy
 
   bff:
+    # Also serves the Business app (frontend/apps/business) at http://localhost:5200.
     build:
       context: .
-      dockerfile: infrastructure/docker/backend.Dockerfile
-      args:
-        PROJECT: DentClinicHub.Bff
+      dockerfile: infrastructure/docker/bff.Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       Bff__ApiBaseUrl: http://api:8080

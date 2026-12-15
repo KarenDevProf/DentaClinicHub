@@ -6,3 +6,7 @@
 .git/
 .env
 docs/
+**/dist/
+**/.turbo/
+**/playwright-report/
+**/test-results/
