@@ -548,7 +548,8 @@
       "idempotencyKeyReused": "This request was already sent with other data. Reload the page",
       "invalidTransition": "This step is not available now: the visit status has changed. Reload the page",
       "tooEarly": "A no-show can be marked only after the start time",
-      "CONCURRENT_CHANGE": "Someone else has just changed this visit. Reload the page"
+      "CONCURRENT_CHANGE": "Someone else has just changed this visit. Reload the page",
+      "network": "No answer from the server (connection lost). Press again: a repeat is safe and will not create a second visit."
     },
     "action": {
       "confirm": "Confirm",
@@ -602,6 +603,14 @@
     "foundPatients": "Patients found",
     "noPatientsFound": "Nobody found.",
     "quickPatient": "New patient",
-    "createPatient": "Create card"
+    "createPatient": "Create card",
+    "printDay": "Print day",
+    "updatedAt": "Updated at {{time}}",
+    "stale": "Could not refresh: showing the last loaded data. Check the connection.",
+    "month": "Month",
+    "more": "+{{count}} more"
+  },
+  "connection": {
+    "offline": "No internet connection. The screen shows the last loaded data; changes will not be saved until the connection is back."
   }
 }

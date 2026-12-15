@@ -129,6 +129,28 @@ test('clinic owner signs in with OTP, sees the clinic menu, switches language an
   await expect(calendarBooking).toHaveCount(0);
   await expect(page.getByTestId('calendar').getByText('Դեմոյան Աննա').first()).toBeVisible();
 
+  // Calendar actions (task 3.6): drag the visit to the second chair, then confirm it in its card.
+  const firstChair = page.locator('.rbc-day-slot').nth(0);
+  const secondChair = page.locator('.rbc-day-slot').nth(1);
+  const dragged = firstChair.locator('.rbc-event').filter({ hasText: `${booked?.time ?? ''} –` }).filter({ hasText: 'Դեմոյան Աննա' });
+  await dragged.scrollIntoViewIfNeeded();
+  const from = await dragged.boundingBox();
+  const to = await secondChair.boundingBox();
+  await page.mouse.move((from?.x ?? 0) + 20, (from?.y ?? 0) + 3);
+  await page.mouse.down();
+  // Drop a little lower than the grab point: the target slot is the one under the event's new top edge, and an
+  // exact boundary can round to the slot above. 40% of a quarter hour (the visit is 30 min) keeps the same time.
+  await page.mouse.move((to?.x ?? 0) + 40, (from?.y ?? 0) + 3 + ((from?.height ?? 0) / 2) * 0.4, { steps: 12 });
+  await page.mouse.up();
+  const moved = secondChair.locator('.rbc-event').filter({ hasText: `${booked?.time ?? ''} –` });
+  await expect(moved).toBeVisible();
+  await moved.click();
+  const card = page.getByTestId('visit-details');
+  await expect(card).toContainText('Բազկաթոռ 2');
+  await card.getByRole('button', { name: 'Հաստատել' }).click();
+  await expect(card).toContainText('Հաստատված');
+  await expect(page.getByTestId('print-row').filter({ hasText: new RegExp(`^${booked?.time ?? ''}–`) })).toHaveCount(1);
+
   // 5. Clinic settings (task 2.1): save details, see the branch with its opening hours.
   await menu.getByRole('link', { name: 'Կլինիկա' }).click();
   await page.getByLabel('ՀՎՀՀ').fill('01234567');

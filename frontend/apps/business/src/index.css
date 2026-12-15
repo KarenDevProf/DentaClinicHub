@@ -21,3 +21,20 @@
   opacity: 0.5;
   text-decoration: line-through;
 }
+
+/* Printing the day (task 3.6): only the schedule table goes to paper. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .dch-print,
+  .dch-print * {
+    visibility: visible;
+  }
+  .dch-print {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+  }
+}

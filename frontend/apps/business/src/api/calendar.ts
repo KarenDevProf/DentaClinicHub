@@ -8,12 +8,12 @@ export type CalendarGrid = Schemas['CalendarResponse'];
 const live = { refetchInterval: 30_000, refetchOnWindowFocus: true, placeholderData: keepPreviousData } as const;
 
 /** Chairs, doctors, opening hours, shifts, absences and closed days of a branch for local dates [from, to]. */
-export function useCalendarGrid(tenantId: string, branchId: string, from: string, to: string) {
+export function useCalendarGrid(tenantId: string, branchId: string, from: string, to: string, enabled = true) {
   return useQuery({
     queryKey: ['tenants', tenantId, 'calendar', branchId, from, to],
     queryFn: async ({ signal }) =>
       unwrap(await api.GET('/api/v1/tenants/{tenantId}/calendar', { params: { path: { tenantId }, query: { branchId, from, to } }, signal })),
-    enabled: branchId !== '',
+    enabled: enabled && branchId !== '',
     ...live,
   });
 }

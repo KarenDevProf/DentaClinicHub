@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { initI18n } from '../../i18n';
@@ -155,4 +155,75 @@ describe('Calendar', () => {
     expect(await screen.findByTestId('picked-patient')).toHaveTextContent('Grigoryan Lilit');
     expect(created).toMatchObject({ firstName: 'Lilit', lastName: 'Grigoryan', phone: null });
   });
+});
+
+describe('Calendar actions (task 3.6)', () => {
+  it('confirms a visit from its card, prints the day and loads a month without the grid', async () => {
+    let current = { ...visits[0], allowedActions: ['confirm', 'arrive', 'cancel', 'reschedule'] };
+    const print = vi.fn();
+    vi.stubGlobal('print', print);
+    const requests = stubBff({
+      'GET /bff/user': signedInUser,
+      [`GET ${base}`]: tenantWith(['Appointments.Read', 'Appointments.Update', 'Clinics.Read']),
+      [`GET ${base}/branches`]: [branch],
+      [`GET ${base}/calendar`]: grid,
+      [`GET ${base}/appointments`]: () => json([current]),
+      [`POST ${base}/appointments/a1/confirm`]: () => {
+        current = { ...current, status: 'Confirmed', allowedActions: ['arrive', 'cancel', 'reschedule'] };
+        return json(current);
+      },
+    });
+    await renderApp(`/t/${tenantA}/calendar?date=2027-03-01`);
+
+    await userEvent.click(await screen.findByText('Sargsyan Ani · Filling', undefined, { timeout: 10_000 }));
+    const card = await screen.findByTestId('visit-details');
+    await userEvent.click(within(card).getByRole('button', { name: 'Confirm' }));
+    await waitFor(() => expect(within(card).getAllByText('Confirmed').length).toBeGreaterThan(0));
+    expect(within(card).queryByRole('button', { name: 'Confirm' })).not.toBeInTheDocument();
+
+    expect(screen.getAllByTestId('print-row')).toHaveLength(1);
+    expect(screen.getByTestId('print-row')).toHaveTextContent('10:00–11:00');
+    await userEvent.click(screen.getByRole('button', { name: 'Print day' }));
+    expect(print).toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Month' }));
+    await waitFor(() => expect(requests.some((r) => r.url.includes('from=2027-02-28T20%3A00%3A00.000Z&to=2027-03-31T20%3A00%3A00.000Z'))).toBe(true));
+    expect(requests.filter((r) => r.url.includes('/calendar?')).every((r) => !r.url.includes('to=2027-03-31'))).toBe(true);
+  });
+
+  it('tells the user the connection is lost and retries a booking with the same key', async () => {
+    const keys: (string | null)[] = [];
+    stubBff({
+      'GET /bff/user': signedInUser,
+      [`GET ${base}`]: reception,
+      [`GET ${base}/branches`]: [branch],
+      [`GET ${base}/calendar`]: grid,
+      [`GET ${base}/appointments`]: [],
+      [`GET ${base}/booking-options`]: options,
+      [`GET ${base}/patients`]: patients,
+      [`POST ${base}/appointments`]: (request: Request) => {
+        keys.push(request.headers.get('Idempotency-Key'));
+        throw new TypeError('Failed to fetch');
+      },
+    });
+    await renderApp(`/t/${tenantA}/calendar?date=2027-03-01`);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'New visit' }, { timeout: 10_000 }));
+    await userEvent.type(screen.getByLabelText('Find a patient'), 'Pet');
+    await userEvent.click(await screen.findByRole('button', { name: /Petrosyan Anna/ }));
+    await userEvent.click(await screen.findByLabelText('Filling'));
+    await userEvent.click(screen.getByRole('button', { name: 'Book' }));
+
+    expect(await screen.findByRole('alert', {}, { timeout: 8_000 })).toHaveTextContent('No answer from the server');
+    expect(keys).toHaveLength(3);
+    expect(new Set(keys).size).toBe(1);
+
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    window.dispatchEvent(new Event('offline'));
+    expect(await screen.findByTestId('offline-banner')).toHaveTextContent('No internet connection');
+    onLine.mockReturnValue(true);
+    window.dispatchEvent(new Event('online'));
+    await waitFor(() => expect(screen.queryByTestId('offline-banner')).not.toBeInTheDocument());
+    onLine.mockRestore();
+  }, 20_000);
 });

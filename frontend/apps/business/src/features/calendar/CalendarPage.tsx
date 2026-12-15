@@ -1,21 +1,25 @@
 import { DateTime } from 'luxon';
 import { useEffect, useMemo, useState } from 'react';
 import { Calendar, type SlotInfo, type View } from 'react-big-calendar';
+import dragAndDrop, { type EventInteractionArgs } from 'react-big-calendar/lib/addons/dragAndDrop';
+import 'react-big-calendar/lib/addons/dragAndDrop/styles.css';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
-import type { Appointment } from '../../api/appointments';
+import { type Appointment, useAppointmentActions } from '../../api/appointments';
 import { useBranchAppointments, useCalendarGrid, type CalendarGrid } from '../../api/calendar';
 import { useBranches } from '../../api/clinic';
 import { useCurrentTenant } from '../../app/tenantContext';
 import { SecondaryButton, SelectField } from '../../components/Form';
 import { ErrorState, Loading, Notice } from '../../components/States';
 import { Section } from '../../pages/Section';
+import { AppointmentActions, BookingError } from '../appointments/AppointmentActions';
 import { CalendarBooking } from './CalendarBooking';
+import { PrintDay } from './PrintDay';
 import { clinicLocalizer, resetClinicClock } from './clinicClock';
 
 type By = 'chairs' | 'doctors';
-type CalendarView = 'day' | 'week';
+type CalendarView = 'day' | 'week' | 'month';
 
 interface CalendarEvent {
   id: string;
@@ -31,6 +35,11 @@ interface CalendarResource {
   id: string;
   title: string;
 }
+
+/** Drag and drop moves a visit through the same reschedule API as the form (task 3.6). */
+// The addon ships only as CommonJS: the production bundle hands over the module object, the dev server its default.
+const withDragAndDrop = (dragAndDrop as unknown as { default?: typeof dragAndDrop }).default ?? dragAndDrop;
+const DnDCalendar = withDragAndDrop<CalendarEvent, CalendarResource>(Calendar);
 
 const statuses = ['Scheduled', 'Confirmed', 'Arrived', 'InProgress', 'Completed', 'Cancelled', 'NoShow'] as const;
 const inactive = new Set(['Cancelled', 'NoShow']);
@@ -65,13 +74,15 @@ function CalendarScreen() {
   const active = (branches.data ?? []).filter((b) => !b.isArchived);
   const branch = active.find((b) => b.id === params.get('branch')) ?? active[0];
   const zone = branch?.timeZoneId ?? tenant.timeZoneId;
-  const view: CalendarView = params.get('view') === 'week' ? 'week' : 'day';
+  const viewParam = params.get('view');
+  const view: CalendarView = viewParam === 'week' || viewParam === 'month' ? viewParam : 'day';
   const by: By = params.get('by') === 'doctors' ? 'doctors' : 'chairs';
   const status = params.get('status') ?? 'active';
   const today = DateTime.now().setZone(zone).toISODate() ?? '';
   const day = DateTime.fromISO(params.get('date') ?? today, { zone }).startOf('day');
-  const first = view === 'week' ? day.startOf('week') : day;
-  const last = view === 'week' ? first.plus({ days: 6 }) : first;
+  // The month view loads the visits of the month itself (the API reads at most 31 days); no grid shading there.
+  const first = view === 'week' ? day.startOf('week') : view === 'month' ? day.startOf('month') : day;
+  const last = view === 'week' ? first.plus({ days: 6 }) : view === 'month' ? day.endOf('month').startOf('day') : first;
   const set = (patch: Record<string, string>) =>
     setParams((p) => {
       const next = new URLSearchParams(p);
@@ -83,13 +94,18 @@ function CalendarScreen() {
   useEffect(() => resetClinicClock, []);
 
   const branchId = branch?.id ?? '';
-  const grid = useCalendarGrid(tenant.id, branchId, first.toISODate() ?? '', last.toISODate() ?? '');
+  const grid = useCalendarGrid(tenant.id, branchId, first.toISODate() ?? '', last.toISODate() ?? '', view !== 'month');
   const visits = useBranchAppointments(tenant.id, branchId, first.toUTC().toISO() ?? '', last.plus({ days: 1 }).toUTC().toISO() ?? '');
   const [booking, setBooking] = useState<{ start: Date; doctorId?: string; chairId?: string } | null>(null);
-  const [selected, setSelected] = useState<Appointment | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const setSelected = (a: Appointment | null) => setSelectedId(a?.id ?? null);
+  // Always the latest copy, so the card shows the status after an action or a refresh.
+  const selected = visits.data?.find((a) => a.id === selectedId) ?? null;
+  const { reschedule } = useAppointmentActions(tenant.id);
   const rules = useMemo(() => gridRules(grid.data), [grid.data]);
   const granted = new Set(tenant.myPermissions ?? []);
   const canBook = granted.has('Appointments.Create');
+  const canMove = (a: Appointment) => a.allowedActions.includes('reschedule') && granted.has('Appointments.Update');
 
   const resources: CalendarResource[] = useMemo(
     () =>
@@ -154,6 +170,7 @@ function CalendarScreen() {
     dayRangeHeaderFormat: ({ start, end }: { start: Date; end: Date }) => `${fmt({ day: 'numeric', month: 'long' })(start)} – ${fmt({ day: 'numeric', month: 'long', year: 'numeric' })(end)}`,
     dayFormat: fmt({ weekday: 'short', day: 'numeric' }),
     weekdayFormat: fmt({ weekday: 'short' }),
+    monthHeaderFormat: fmt({ month: 'long', year: 'numeric' }),
   };
   const closed = new Map((grid.data?.closedDays ?? []).map((d) => [d.date, d.name]));
 
@@ -209,9 +226,20 @@ function CalendarScreen() {
             {t('calendar.newVisit')}
           </SecondaryButton>
         )}
-        {(grid.isFetching || visits.isFetching) && <span className="text-sm text-slate-500">{t('calendar.refreshing')}</span>}
+        <SecondaryButton onClick={() => window.print()}>{t('calendar.printDay')}</SecondaryButton>
+        <span className="text-sm text-slate-500" data-testid="calendar-updated">
+          {grid.isFetching || visits.isFetching
+            ? t('calendar.refreshing')
+            : visits.dataUpdatedAt > 0 && t('calendar.updatedAt', { time: DateTime.fromMillis(visits.dataUpdatedAt).setLocale(i18n.language).toLocaleString(DateTime.TIME_SIMPLE) })}
+        </span>
       </div>
-      {(grid.isError || visits.isError) && (
+      {(grid.isError || visits.isError) && visits.data && (
+        <p role="alert" className="rounded-md bg-amber-50 p-2 text-sm text-amber-900">
+          {t('calendar.stale')}
+        </p>
+      )}
+      <BookingError error={reschedule.error} />
+      {(grid.isError || visits.isError) && !visits.data && (
         <ErrorState
           onRetry={() => {
             void grid.refetch();
@@ -236,18 +264,18 @@ function CalendarScreen() {
       )}
       {selected && <VisitDetails a={selected} zone={zone} onClose={() => setSelected(null)} />}
       <div className="h-[70vh] rounded-lg bg-white p-2 ring-1 ring-slate-200" data-testid="calendar">
-        <Calendar<CalendarEvent, CalendarResource>
+        <DnDCalendar
           localizer={localizer}
           culture={i18n.language}
           formats={formats}
           date={day.toJSDate()}
           onNavigate={(d) => set({ date: DateTime.fromJSDate(d, { zone }).toISODate() ?? today })}
           view={view}
-          views={['day', 'week']}
-          onView={(v: View) => set({ view: v === 'week' ? 'week' : 'day' })}
+          views={['day', 'week', 'month']}
+          onView={(v: View) => set({ view: v === 'week' || v === 'month' ? v : 'day' })}
           events={events}
           backgroundEvents={absences}
-          resources={resources.length > 0 ? resources : undefined}
+          resources={resources.length > 0 && view !== 'month' ? resources : undefined}
           resourceIdAccessor="id"
           resourceTitleAccessor="title"
           step={15}
@@ -256,6 +284,18 @@ function CalendarScreen() {
           max={maxHour >= 24 ? day.endOf('day').toJSDate() : day.set({ hour: maxHour }).toJSDate()}
           selectable={canBook}
           onSelectSlot={onSelectSlot}
+          resizable={false}
+          draggableAccessor={(e) => !!e.appointment && canMove(e.appointment)}
+          onEventDrop={({ event, start, resourceId }: EventInteractionArgs<CalendarEvent>) => {
+            const a = event.appointment;
+            const at = new Date(start);
+            if (!a || view === 'month' || at.getTime() < Date.now()) return;
+            const resource = typeof resourceId === 'string' ? resourceId : undefined;
+            const doctorId = by === 'doctors' && resource && resource !== a.doctorId ? resource : null;
+            const chairId = by === 'chairs' && resource && resource !== a.chairId ? resource : null;
+            if (at.getTime() === Date.parse(a.startAtUtc) && !doctorId && !chairId) return;
+            reschedule.mutate({ id: a.id, startAtUtc: at.toISOString(), doctorId, chairId });
+          }}
           onSelectEvent={(e) => {
             if (!e.appointment) return;
             setBooking(null);
@@ -281,10 +321,13 @@ function CalendarScreen() {
             next: t('calendar.next'),
             day: t('calendar.day'),
             week: t('calendar.week'),
+            month: t('calendar.month'),
+            showMore: (count: number) => t('calendar.more', { count }),
             noEventsInRange: t('booking.empty'),
           }}
         />
       </div>
+      <PrintDay branchName={branch.name} day={day} zone={zone} visits={(visits.data ?? []).filter((a) => !inactive.has(a.status))} />
     </div>
   );
 }
@@ -312,11 +355,15 @@ function VisitDetails({ a, zone, onClose }: { a: Appointment; zone: string; onCl
         </span>
       </div>
       <p className="mt-1 text-slate-600">{[...a.services.map((s) => s.name), a.reason, a.cancelReason].filter(Boolean).join(' · ')}</p>
+      <AppointmentActions a={a} />
     </section>
   );
 }
 
-/** Task 3.5: the clinic's day and week by chairs or by doctors; booking from a click on a free slot. */
+/**
+ * The clinic's day, week and month by chairs or by doctors (tasks 3.5, 3.6): booking from a click on a free slot,
+ * status steps in the visit card, moving by drag and drop, printing the day.
+ */
 export function CalendarPage() {
   return (
     <Section section="calendar">
