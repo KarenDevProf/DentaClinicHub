@@ -45,9 +45,9 @@ export function TenantLayout() {
   return (
     <div className="flex min-h-screen flex-col">
       <TopBar>
-        <span className="truncate font-medium" data-testid="tenant-name">
+        <Link to={`/t/${tenantId}`} className="truncate font-medium hover:underline" data-testid="tenant-name">
           {tenant.data.name}
-        </span>
+        </Link>
         <Link to="/" className="text-sm text-teal-700 hover:underline">
           {t('tenants.change')}
         </Link>

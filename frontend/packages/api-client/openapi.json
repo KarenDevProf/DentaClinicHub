@@ -352,6 +352,37 @@
         }
       }
     },
+    "/api/v1/tenants/{tenantId}/setup-status": {
+      "get": {
+        "tags": [
+          "Clinic"
+        ],
+        "operationId": "GetSetupStatus",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/tenants/{tenantId}/branches": {
       "get": {
         "tags": [
@@ -3507,6 +3538,39 @@
             "items": {
               "$ref": "#/components/schemas/ServiceDoctorDto"
             }
+          }
+        }
+      },
+      "SetupStatusResponse": {
+        "required": [
+          "isComplete",
+          "steps"
+        ],
+        "type": "object",
+        "properties": {
+          "isComplete": {
+            "type": "boolean"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SetupStepResponse"
+            }
+          }
+        }
+      },
+      "SetupStepResponse": {
+        "required": [
+          "key",
+          "done"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "done": {
+            "type": "boolean"
           }
         }
       },

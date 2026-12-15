@@ -59,13 +59,16 @@ cd frontend
 pnpm install
 pnpm dev                          # http://localhost:5173, запросы /bff и /api идут в BFF на :5200
 pnpm lint typecheck test build    # проверки перед pull request
-pnpm e2e                          # Playwright smoke: нужен docker compose up + seed-dev
+pnpm e2e                          # Playwright: smoke и первая настройка новой клиники; нужен docker compose up + seed-dev
 ```
 
 Для `pnpm dev` нужны Keycloak, API и BFF: `docker compose up -d`, или BFF через `dotnet run`.
 Для `pnpm e2e` один раз: `pnpm --filter @dch/business exec playwright install chromium`
 (или путь к своему Chromium в `PLAYWRIGHT_CHROMIUM_PATH`). Тест сам сбрасывает OTP пользователя
 owner.kentron через admin API локального Keycloak, поэтому его можно запускать повторно.
+Сценарий первой настройки (`e2e/firstSetup.spec.ts`) сам вызывает `docker compose run --rm api tenants create ...`
+из корня репозитория (учитывает `COMPOSE_FILE`) и читает письмо-приглашение из Mailpit (`MAILPIT_URL`,
+по умолчанию http://localhost:8025); каждый запуск создаёт новую вымышленную клинику.
 
 API-клиент генерируется из OpenAPI. После изменения API:
 
