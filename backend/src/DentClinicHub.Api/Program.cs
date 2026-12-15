@@ -24,13 +24,24 @@ builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddScoped<CurrentUser>();
 
-// Access tokens from Keycloak. Full setup (audiences per client, BFF, MFA) is task 1.3.
+// Access tokens from Keycloak, obtained by the BFF (web) or by mobile apps (later) — spec section 06.
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
+        // Authority = Keycloak realm (metadata, signing keys); Audience = dentclinichub-api (added by the BFF client
+        // audience mapper). Issuer, audience, lifetime and signature are all validated.
         builder.Configuration.GetSection("Auth").Bind(options);
         options.MapInboundClaims = false;
         options.TokenValidationParameters.NameClaimType = "name";
+        options.TokenValidationParameters.ValidateIssuer = true;
+        options.TokenValidationParameters.ValidateAudience = true;
+        options.TokenValidationParameters.ValidateLifetime = true;
+        options.TokenValidationParameters.ClockSkew = TimeSpan.FromSeconds(30);
+        var validIssuer = builder.Configuration["Auth:ValidIssuer"];
+        if (!string.IsNullOrEmpty(validIssuer))
+        {
+            options.TokenValidationParameters.ValidIssuer = validIssuer;
+        }
     });
 builder.Services.AddAuthorization();
 

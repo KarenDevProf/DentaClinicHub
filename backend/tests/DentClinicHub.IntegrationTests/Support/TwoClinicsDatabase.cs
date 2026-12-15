@@ -35,6 +35,7 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
     public const string OwnerB = "owner-b";
     public const string SharedDoctor = "doctor-ab";
     public const string DisabledInA = "disabled-a";
+    public const string AdminA = "admin-a";
     public const string UnknownSubject = "nobody";
 
     public async ValueTask InitializeAsync()
@@ -53,6 +54,7 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
         await provisioning.AddMemberAsync(TenantA, "doctor@ab.test", "Doctor AB", [RoleTemplates.Doctor], ct);
         await provisioning.AddMemberAsync(TenantB, "doctor@ab.test", "Doctor AB", [RoleTemplates.Doctor], ct);
         await provisioning.AddMemberAsync(TenantA, "disabled@a.test", "Disabled A", [RoleTemplates.ClinicAdmin], ct);
+        await provisioning.AddMemberAsync(TenantA, "admin@a.test", "Admin A", [RoleTemplates.ClinicAdmin], ct);
 
         var db = sp.GetRequiredService<AppDbContext>();
         await LinkAsync(db, "owner@a.test", OwnerA, ct);
@@ -60,6 +62,7 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
         await LinkAsync(db, "reception@a.test", ReceptionistA, ct);
         await LinkAsync(db, "doctor@ab.test", SharedDoctor, ct);
         await LinkAsync(db, "disabled@a.test", DisabledInA, ct);
+        await LinkAsync(db, "admin@a.test", AdminA, ct);
 
         var tenantContext = sp.GetRequiredService<ITenantContext>();
         using (tenantContext.UseTenant(TenantA))

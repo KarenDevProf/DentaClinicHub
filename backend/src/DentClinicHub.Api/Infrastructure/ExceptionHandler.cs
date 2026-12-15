@@ -14,6 +14,8 @@ internal sealed class ApiExceptionHandler(IProblemDetailsService problemDetails)
         {
             NotFoundException => (StatusCodes.Status404NotFound, "Not found"),
             TenantIsolationException => (StatusCodes.Status404NotFound, "Not found"),
+            ForbiddenException => (StatusCodes.Status403Forbidden, exception.Message),
+            DentClinicHub.Domain.DomainValidationException => (StatusCodes.Status400BadRequest, exception.Message),
             DomainException => (StatusCodes.Status409Conflict, exception.Message),
             _ => (0, string.Empty),
         };

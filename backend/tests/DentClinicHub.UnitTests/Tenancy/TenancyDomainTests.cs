@@ -113,3 +113,32 @@ public class TenancyDomainTests
         Assert.Throws<DomainException>(() => user.LinkIdentity("https://idp", "sub-2"));
     }
 }
+
+public class MembershipInvitationTests
+{
+    private static readonly DateTimeOffset Now = new(2026, 12, 15, 10, 0, 0, TimeSpan.Zero);
+
+    [Fact]
+    public void New_membership_is_an_invitation_that_can_be_accepted_once()
+    {
+        var membership = new TenantMembership(Guid.NewGuid(), Guid.NewGuid(), Now);
+
+        membership.Accept();
+
+        Assert.Equal(MembershipStatus.Active, membership.Status);
+        Assert.Throws<DomainException>(membership.Accept);
+    }
+
+    [Fact]
+    public void Active_member_cannot_be_invited_again_but_disabled_member_can()
+    {
+        var membership = new TenantMembership(Guid.NewGuid(), Guid.NewGuid(), Now);
+        membership.Accept();
+
+        Assert.Throws<DomainException>(membership.Reinvite);
+
+        membership.Disable();
+        membership.Reinvite();
+        Assert.Equal(MembershipStatus.Invited, membership.Status);
+    }
+}

@@ -2,7 +2,38 @@
 
 ## Текущее состояние
 
-Фаза 1, задача **1.2 «Tenancy и данные»** — выполнена, ждёт проверки человеком. Следующая — 1.3 «Аутентификация».
+Фаза 1, задача **1.3 «Аутентификация»** — выполнена, ждёт проверки человеком. Следующая — 1.4 «Business-оболочка».
+
+## 1.3 Аутентификация (15.12.2026)
+
+Сделано:
+- Keycloak realm: клиенты BFF / API (audience) / admin-api (приглашения), обязательная MFA (flow `browser-mfa`:
+  пароль + OTP), политика паролей, защита от перебора, refresh rotation, SMTP на Mailpit, 5 тестовых пользователей.
+- API: проверка JWT (подпись, issuer, audience `dentclinichub-api`, срок).
+- BFF: `/bff/login`, `/bff/user` (+ CSRF-токен), `/bff/logout` (RP-initiated logout); серверная сессия;
+  обновление токенов; CSRF (Origin + antiforgery); прокси `/api/v1/**` с ограничениями; security-заголовки.
+- Приглашения: `POST /tenants/{id}/members/invitations`, `GET /me/invitations`, `POST /me/invitations/{id}/accept`;
+  аккаунт создаётся в Keycloak, письмо с настройкой пароля и OTP; нельзя выдать права, которых нет у себя.
+- CLI `tenants create` создаёт владельцу аккаунт в Keycloak и шлёт письмо.
+- docker-compose: Mailpit, `KC_HOSTNAME` для единого issuer, переменные для API/BFF.
+- ADR 0005.
+
+Фактические проверки:
+- `dotnet build` — без ошибок и предупреждений.
+- `dotnet test` — 62 из 62: unit 16, architecture 6, integration 40 (SQL Server и Keycloak 26.4 в Testcontainers).
+  Новое: 7 тестов приглашений; 3 end-to-end теста с настоящим Keycloak — вход паролем и OTP через BFF, вызов API
+  через прокси, отказ без CSRF и с чужим Origin, logout; API отклоняет токен без подписи и с чужим audience;
+  Keycloak admin-клиент создаёт и находит аккаунты.
+- Вручную в `docker compose`: вход owner.kentron с настройкой OTP → `/bff/user` 200 → `/api/v1/me/tenants`
+  через BFF 200; приглашение ассистента → аккаунт создан, письмо «Update Your Account» пришло в Mailpit.
+
+Не сделано (по плану):
+- Вход клиентов по SMS-коду — фаза 7.
+- Страница входа и интерфейс — задача 1.4 (сейчас после выхода BFF ведёт на `/`, где пока ничего нет).
+
+Риски:
+- Сессии BFF в памяти: при перезапуске BFF пользователи входят заново; для нескольких экземпляров нужен общий кеш.
+- Шаблоны писем Keycloak пока стандартные (англ.); армянские тексты — вместе с интерфейсом.
 
 ## 1.2 Tenancy и данные (15.12.2026)
 
@@ -71,5 +102,6 @@
 
 ## Как продолжить
 
-«Изучи PROGRESS.md, ROADMAP.md и нужные разделы docs/spec/. Выполни задачу 1.3: Keycloak realm, BFF, API,
-permissions, tests. Запусти проверки, обнови документацию и остановись.»
+«Изучи PROGRESS.md, ROADMAP.md и нужные разделы docs/spec/. Выполни задачу 1.4: frontend monorepo,
+apps/business, API client из OpenAPI, i18n, вход через BFF, выбор клиники, Playwright smoke test.
+Запусти проверки, обнови документацию и остановись.»

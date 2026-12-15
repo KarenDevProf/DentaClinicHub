@@ -1,4 +1,5 @@
 using DentClinicHub.Application.Common;
+using DentClinicHub.Application.Identity;
 using DentClinicHub.Application.Tenancy;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -16,6 +17,8 @@ public static class DependencyInjection
         services.AddScoped<TenantAccessService>();
         services.AddScoped<TenantProvisioningService>();
         services.AddScoped<TenancyQueries>();
+        services.AddScoped<InvitationService>();
+        services.AddScoped<IdentityLinkService>();
         return services;
     }
 }

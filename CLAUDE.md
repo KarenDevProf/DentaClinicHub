@@ -28,7 +28,10 @@
   `Contracts` — только DTO, без EF entities. Application может использовать абстракции EF Core (`DbSet`, LINQ)
   через `IAppDbContext`, но не SqlServer-провайдер и не ASP.NET. Правила проверяются в `tests/DentClinicHub.ArchitectureTests` —
   если тест падает, исправляй код, а не тест.
-- Один BFF (`DentClinicHub.Bff`) для всех веб-приложений: OIDC + cookie + CSRF (задача 1.3). Токены в браузере не храним.
+- Один BFF (`DentClinicHub.Bff`) для всех веб-приложений (ADR 0005): OIDC + серверная сессия + CSRF. Токены в браузере
+  не храним. Frontend ходит только в `/bff/*` и `/api/v1/*` того же origin; на изменяющие запросы шлёт `X-CSRF-TOKEN`
+  из `/bff/user`. Realm Keycloak меняем только через `infrastructure/keycloak/realm-dentclinichub.json` —
+  тест `KeycloakEndToEndTests` импортирует именно его.
 - Multi-tenancy (ADR 0004): каждая таблица с данными клиники реализует `ITenantOwned` (фильтр и защита при
   сохранении включаются автоматически); ссылки между записями клиники — составной FK `(TenantId, Id)`;
   приватные endpoints — только под группой `/api/v1/tenants/{tenantId}` с `RequirePermission(...)`.
