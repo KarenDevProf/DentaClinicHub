@@ -410,5 +410,92 @@
     "WalkIn": "Walked in",
     "Marketplace": "DentClinicHub",
     "Other": "Other"
+  },
+  "relations": {
+    "tabs": "Card sections",
+    "tab": {
+      "overview": "Overview",
+      "guardians": "Representatives",
+      "consents": "Consents",
+      "notes": "Notes",
+      "activity": "Activity"
+    },
+    "minor": "Minor",
+    "consentOk": "Data consent on file",
+    "consentMissing": "No data consent",
+    "guardiansMinor": "The patient is a minor: a representative with confirmed authority signs consents.",
+    "guardiansAdult": "Only minor patients have representatives.",
+    "guardiansEmpty": "No representatives yet.",
+    "guardianAdd": "Add a representative",
+    "mode": {
+      "card": "Has a card in this clinic",
+      "name": "Without a card"
+    },
+    "findCard": "Find a card",
+    "findCardHint": "Last name, first name, phone or card number",
+    "change": "Choose another",
+    "guardianName": "Full name",
+    "relationship": "Relationship",
+    "guardianSave": "Add",
+    "authorityDocument": "Document checked",
+    "authorityHint": "For example, a birth certificate",
+    "confirmAuthority": "Confirm authority",
+    "authorityConfirmed": "Authority confirmed: {{document}}, {{date}}",
+    "authorityMissing": "Authority not confirmed: check a document.",
+    "remove": "Remove",
+    "edit": "Edit",
+    "consentPersonalData": "Consent to personal data processing",
+    "templateDraft": "Draft text: a lawyer must approve it. Until then, use the clinic paper form.",
+    "templateText": "Consent text (version {{version}})",
+    "consentPaperHint": "The patient or representative signs a paper form; here we record that the signature was received.",
+    "consentNeedsGuardian": "First add a representative and confirm their authority.",
+    "signedBy": "Signed by",
+    "recordConsent": "Record signed consent",
+    "consentsEmpty": "No consents yet.",
+    "consentActive": "Active",
+    "consentRevoked": "Revoked",
+    "templateVersion": "version {{version}}",
+    "oldVersion": "old text version",
+    "revoke": "Revoke",
+    "signedByGuardian": "Signed by {{name}}",
+    "signedByPatient": "Signed by the patient",
+    "recordedBy": "recorded by {{name}}",
+    "revokedAt": "revoked {{date}}, {{name}}",
+    "notesHint": "Administrative notes (not a medical record): visible to all staff with access to patients.",
+    "noteNew": "New note",
+    "noteText": "Note text",
+    "noteAdd": "Add note",
+    "notesEmpty": "No notes yet.",
+    "edited": "edited",
+    "user": "Staff member",
+    "subject": {
+      "Patient": "Card",
+      "PatientGuardian": "Representative",
+      "PatientConsent": "Consent",
+      "PatientNote": "Note"
+    },
+    "action": {
+      "Created": "Created",
+      "Updated": "Changed",
+      "Deleted": "Deleted"
+    },
+    "error": {
+      "notMinor": "Only minors have representatives",
+      "self": "A patient cannot represent themselves",
+      "duplicate": "This person is already added",
+      "guardianMinor": "A representative must be an adult",
+      "tooMany": "At most four representatives",
+      "inUse": "This representative signed a consent and cannot be removed",
+      "guardianRequired": "A representative signs for a minor",
+      "authorityNotConfirmed": "Confirm the representative's authority first",
+      "archived": "The consent is already revoked"
+    }
+  },
+  "relationship": {
+    "Mother": "Mother",
+    "Father": "Father",
+    "LegalGuardian": "Legal guardian",
+    "Grandparent": "Grandparent",
+    "Other": "Other"
   }
 }
