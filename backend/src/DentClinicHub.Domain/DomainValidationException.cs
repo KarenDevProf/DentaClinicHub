@@ -64,4 +64,10 @@ public static class ValidationCodes
 
     /// <summary>The doctor still has work periods in a branch being removed from the profile.</summary>
     public const string HasShifts = "hasShifts";
+
+    /// <summary>A category still has active services.</summary>
+    public const string HasActiveServices = "hasActiveServices";
+
+    /// <summary>A price already in effect is history and cannot be deleted.</summary>
+    public const string AlreadyEffective = "alreadyEffective";
 }

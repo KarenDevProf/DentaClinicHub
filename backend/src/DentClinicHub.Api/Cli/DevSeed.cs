@@ -1,5 +1,6 @@
 using DentClinicHub.Application.Common;
 using DentClinicHub.Application.Tenancy;
+using DentClinicHub.Domain.Catalog;
 using DentClinicHub.Domain.Clinics;
 using DentClinicHub.Domain.Staff;
 using DentClinicHub.Domain.Tenancy;
@@ -83,6 +84,27 @@ internal static class DevSeed
             db.DoctorScheduleExceptions.Add(new DoctorScheduleException(
                 kentron, doctorMembership.Id, ScheduleExceptionKind.ExternalBusy,
                 new DateTimeOffset(2027, 1, 12, 5, 0, 0, TimeSpan.Zero), new DateTimeOffset(2027, 1, 12, 10, 0, 0, TimeSpan.Zero), null));
+
+            // Services and prices (task 2.5); fictional prices in AMD.
+            var categories = await db.ServiceCategories.ToDictionaryAsync(c => c.Code ?? string.Empty, ct);
+            var now = DateTimeOffset.UtcNow;
+            foreach (var (code, name, minutes, price, byDoctor) in new[]
+            {
+                ("Consultation", "Կոնսուլտացիա", 30, 5000m, true),
+                ("Therapy", "Լուսային պլոմբ", 60, 20000m, true),
+                ("Surgery", "Ատամի հեռացում", 30, 15000m, false),
+            })
+            {
+                var service = new DentalService(kentron, new ServiceDetails(categories[code].Id, name, null, minutes, null, null));
+                if (byDoctor)
+                {
+                    service.SetDoctors([(doctorMembership.Id, null)]);
+                }
+
+                db.Services.Add(service);
+                db.ServicePrices.Add(new ServicePrice(kentron, service.Id, null, price, now, now));
+            }
+
             await db.SaveChangesAsync(ct);
         }
 

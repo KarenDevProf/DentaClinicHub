@@ -100,14 +100,17 @@
     "outsideOpeningHours": "The period is outside the branch opening hours",
     "notAssigned": "The doctor does not work in this branch (see profile)",
     "notDoctor": "Only doctors have a schedule",
-    "hasShifts": "The doctor has working hours in this branch: remove them first"
+    "hasShifts": "The doctor has working hours in this branch: remove them first",
+    "hasActiveServices": "The category has active services: move or archive them first",
+    "alreadyEffective": "A price in effect stays in the history and cannot be deleted"
   },
   "clinic": {
     "tabs": "Clinic sections",
     "tab": {
       "details": "Details",
       "branches": "Branches",
-      "closures": "Non-working days"
+      "closures": "Non-working days",
+      "services": "Services and prices"
     },
     "field": {
       "name": "Clinic name",
@@ -276,5 +279,63 @@
       "Training": "Training",
       "Other": "Other"
     }
+  },
+  "category": {
+    "Consultation": "Consultations",
+    "Diagnostics": "Diagnostics",
+    "Therapy": "Restorative dentistry",
+    "Endodontics": "Endodontics",
+    "Surgery": "Oral surgery",
+    "Implantology": "Implants",
+    "Orthodontics": "Orthodontics",
+    "Prosthodontics": "Prosthodontics",
+    "Pediatric": "Pediatric dentistry",
+    "HygieneAesthetics": "Hygiene and aesthetics"
+  },
+  "services": {
+    "add": "Add service",
+    "new": "New service",
+    "empty": "No services yet.",
+    "name": "Name",
+    "duration": "Duration",
+    "durationMinutes": "Duration, min",
+    "durationHint": "5 to 480 minutes, in steps of 5",
+    "minutes": "{{count}} min",
+    "price": "Price",
+    "doctors": "Doctors",
+    "category": "Category",
+    "description": "Description",
+    "classificationCode": "Classification code",
+    "healthServiceCode": "E-health service code",
+    "receiptHint": "Needed for itemized fiscal receipts from 2027",
+    "firstPrice": "Price for the whole clinic, AMD",
+    "amdHint": "Whole drams only",
+    "backToList": "All services",
+    "archived": "Archived",
+    "archivedNotice": "The service is archived: it cannot be chosen for new appointments.",
+    "archive": "Archive",
+    "restore": "Restore",
+    "categories": "Categories",
+    "newCategory": "Own category",
+    "addCategory": "Add",
+    "doctorsTitle": "Who provides the service",
+    "noDoctors": "The clinic has no doctors yet.",
+    "ownDuration": "own duration, min",
+    "ownDurationFor": "Duration for {{name}}, min",
+    "saveDoctors": "Save doctors"
+  },
+  "prices": {
+    "title": "Prices",
+    "wholeClinic": "Whole clinic",
+    "fromClinic": "clinic price",
+    "new": "New price",
+    "scope": "For",
+    "amount": "Price, AMD",
+    "from": "From date (optional)",
+    "set": "Set price",
+    "hint": "Without a date the price applies now. Old prices stay in the history; a planned one can be deleted before it starts.",
+    "history": "Price history",
+    "planned": "planned",
+    "delete": "Delete"
   }
 }

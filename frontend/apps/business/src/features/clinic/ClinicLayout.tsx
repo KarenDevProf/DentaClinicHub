@@ -7,9 +7,10 @@ const tabs = [
   { to: '.', key: 'details', end: true },
   { to: 'branches', key: 'branches', end: false },
   { to: 'closures', key: 'closures', end: false },
+  { to: 'services', key: 'services', end: false },
 ] as const;
 
-/** "Clinic" section: details, branches with opening hours, non-working days (task 2.1). */
+/** "Clinic" section: details, branches with opening hours, non-working days (task 2.1), services and prices (task 2.5). */
 export function ClinicLayout() {
   const { t } = useTranslation();
   const tenant = useCurrentTenant();

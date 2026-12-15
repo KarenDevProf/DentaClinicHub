@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Linq.Expressions;
 using DentClinicHub.Application.Common;
+using DentClinicHub.Domain.Catalog;
 using DentClinicHub.Domain.Clinics;
 using DentClinicHub.Domain.Platform;
 using DentClinicHub.Domain.Staff;
@@ -35,6 +36,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, ITenant
     public DbSet<DoctorShift> DoctorShifts => Set<DoctorShift>();
 
     public DbSet<DoctorScheduleException> DoctorScheduleExceptions => Set<DoctorScheduleException>();
+
+    public DbSet<ServiceCategory> ServiceCategories => Set<ServiceCategory>();
+
+    public DbSet<DentalService> Services => Set<DentalService>();
+
+    public DbSet<ServicePrice> ServicePrices => Set<ServicePrice>();
 
     public DbSet<AuditLogEntry> AuditLog => Set<AuditLogEntry>();
 

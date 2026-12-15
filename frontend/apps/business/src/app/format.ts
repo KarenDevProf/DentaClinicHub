@@ -6,3 +6,8 @@ export function formatDateTime(isoUtc: string, language: string, timeZone?: stri
 export function formatDate(isoUtc: string, language: string): string {
   return new Intl.DateTimeFormat(language, { dateStyle: 'medium' }).format(new Date(isoUtc));
 }
+
+/** Prices are whole drams (AMD only, v2.1 §3.4). */
+export function formatAmd(amount: number, language: string): string {
+  return new Intl.NumberFormat(language, { style: 'currency', currency: 'AMD', maximumFractionDigits: 0 }).format(amount);
+}
