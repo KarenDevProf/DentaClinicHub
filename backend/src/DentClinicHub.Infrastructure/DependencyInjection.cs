@@ -3,6 +3,7 @@ using DentClinicHub.Application.Identity;
 using DentClinicHub.Infrastructure.Identity;
 using DentClinicHub.Infrastructure.HealthChecks;
 using DentClinicHub.Infrastructure.Persistence;
+using DentClinicHub.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -28,9 +29,13 @@ public static class DependencyInjection
             sql => sql.EnableRetryOnFailure(3)));
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
         services.AddScoped<DatabaseMigrator>();
+        services.AddScoped<ITenantCounters, TenantCounters>();
 
         services.Configure<KeycloakAdminOptions>(configuration.GetSection(KeycloakAdminOptions.Section));
         services.AddHttpClient<IIdentityProviderAdmin, KeycloakAdminClient>(c => c.Timeout = TimeSpan.FromSeconds(15));
+
+        services.Configure<PatientDataProtectionOptions>(configuration.GetSection(PatientDataProtectionOptions.Section));
+        services.AddSingleton<IPatientDataProtector, AesGcmPatientDataProtector>();
 
         services.AddHealthChecks()
             .Add(new HealthCheckRegistration(

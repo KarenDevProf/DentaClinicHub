@@ -21,7 +21,7 @@ public static class RoleTemplates
         new(ClinicAdmin, "Администратор клиники",
         [
             ClinicsRead, ClinicsManage, EmployeesRead, EmployeesManage,
-            PatientsRead, PatientsCreate, PatientsUpdate, PatientsArchive,
+            PatientsRead, PatientsCreate, PatientsUpdate, PatientsArchive, PatientsReadPublicServicesNumber,
             AppointmentsRead, AppointmentsCreate, AppointmentsUpdate, AppointmentsCancel,
             TreatmentsRead, FinanceRead, ReportsRead, SettingsManage, AuditRead, MarketplaceManage,
         ]),
@@ -39,12 +39,12 @@ public static class RoleTemplates
         ]),
         new(Receptionist, "Регистратор",
         [
-            ClinicsRead, EmployeesRead, PatientsRead, PatientsCreate, PatientsUpdate,
+            ClinicsRead, EmployeesRead, PatientsRead, PatientsCreate, PatientsUpdate, PatientsReadPublicServicesNumber,
             AppointmentsRead, AppointmentsCreate, AppointmentsUpdate, AppointmentsCancel,
         ]),
         new(Accountant, "Бухгалтер",
         [
-            ClinicsRead, PatientsRead,
+            ClinicsRead, PatientsRead, PatientsReadPublicServicesNumber,
             FinanceRead, FinanceCreateInvoice, FinanceRegisterPayment, FinanceRefund, ReportsRead,
         ]),
     ];

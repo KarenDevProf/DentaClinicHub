@@ -353,5 +353,62 @@
       "doctorSchedules": "A doctor's work schedule",
       "servicePrices": "Services with prices"
     }
+  },
+  "patients": {
+    "search": "Search patients",
+    "searchHint": "Name in any language, phone or card number",
+    "includeArchived": "Show archived",
+    "add": "Add patient",
+    "empty": "No patients yet.",
+    "notFound": "Nobody found. Check the spelling or search by phone.",
+    "number": "Card",
+    "name": "Name",
+    "dateOfBirth": "Date of birth",
+    "phone": "Phone",
+    "total": "Found: {{count}}",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {{page}} of {{pages}}"
+  },
+  "patient": {
+    "backToList": "All patients",
+    "new": "New patient",
+    "lastName": "Last name",
+    "firstName": "First name",
+    "middleName": "Patronymic",
+    "dateOfBirth": "Date of birth",
+    "gender": "Sex",
+    "preferredLanguage": "Language for messages",
+    "phone": "Phone",
+    "phoneHint": "A local number gets +374",
+    "email": "Email",
+    "address": "Address",
+    "emergencyContact": "Emergency contact",
+    "source": "How they found us",
+    "archive": "Archive card",
+    "restore": "Restore card",
+    "archived": "archived",
+    "archivedNotice": "The card is archived: it is not offered in search. Restore it to edit.",
+    "duplicates": "This person may already have a card:",
+    "psn": "Public services number (ՀԾՀ)",
+    "psnHint": "Needed for fiscal receipts. Stored encrypted; seen only by roles with this permission.",
+    "psnRecorded": "Recorded",
+    "psnMissing": "Not recorded",
+    "psnShow": "Show",
+    "psnAdd": "Add",
+    "createdAt": "Card created {{date}}"
+  },
+  "gender": {
+    "Female": "Female",
+    "Male": "Male"
+  },
+  "source": {
+    "Referral": "Recommendation",
+    "Internet": "Internet search",
+    "SocialMedia": "Social media",
+    "Advertising": "Advertising",
+    "WalkIn": "Walked in",
+    "Marketplace": "DentClinicHub",
+    "Other": "Other"
   }
 }

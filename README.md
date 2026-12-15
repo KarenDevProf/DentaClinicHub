@@ -91,6 +91,10 @@ dotnet run --project backend/src/DentClinicHub.Api -- seed-dev                  
 
 В Docker: `docker compose run --rm api <команда>`. В production миграции — отдельный шаг деплоя, не при старте.
 
+Ключ шифрования данных пациентов (ՀԾՀ, ADR 0011): `PatientData__EncryptionKey` — 32 байта в base64. В
+`appsettings.Development.json` лежит значение только для разработки; в production ключ берётся из Key Vault,
+без него API не обслуживает запросы к пациентам. Новый ключ: `openssl rand -base64 32`.
+
 Новая миграция:
 
 ```bash

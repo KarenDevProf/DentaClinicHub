@@ -1,5 +1,6 @@
 using DentClinicHub.Domain.Catalog;
 using DentClinicHub.Domain.Clinics;
+using DentClinicHub.Domain.Patients;
 using DentClinicHub.Domain.Platform;
 using DentClinicHub.Domain.Staff;
 using DentClinicHub.Domain.Tenancy;
@@ -40,6 +41,8 @@ public interface IAppDbContext
     DbSet<DentalService> Services { get; }
 
     DbSet<ServicePrice> ServicePrices { get; }
+
+    DbSet<Patient> Patients { get; }
 
     DbSet<AuditLogEntry> AuditLog { get; }
 
