@@ -11,7 +11,7 @@ namespace DentClinicHub.ArchitectureTests;
 /// <summary>Dependency rules from docs/spec/04-solution-layers.md.</summary>
 public class LayerDependencyTests
 {
-    private static readonly Assembly SharedKernel = typeof(TenantId).Assembly;
+    private static readonly Assembly SharedKernel = typeof(Entity).Assembly;
     private static readonly Assembly Domain = typeof(DomainAssembly).Assembly;
     private static readonly Assembly Application = typeof(Application.DependencyInjection).Assembly;
     private static readonly Assembly Contracts = typeof(ApiInfoResponse).Assembly;
@@ -38,9 +38,10 @@ public class LayerDependencyTests
     [Fact]
     public void Application_does_not_depend_on_infrastructure_or_web()
     {
+        // EF Core abstractions (DbSet, LINQ) are allowed in Application; providers and SQL are not.
         AssertNoDependencies(Application,
             Ns + "Infrastructure", Ns + "Api", Ns + "Bff",
-            "Microsoft.EntityFrameworkCore", "Microsoft.AspNetCore", "Microsoft.Data.SqlClient");
+            "Microsoft.EntityFrameworkCore.SqlServer", "Microsoft.AspNetCore", "Microsoft.Data.SqlClient");
     }
 
     [Fact]

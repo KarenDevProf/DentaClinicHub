@@ -1,0 +1,28 @@
+using DentClinicHub.Domain.Platform;
+using DentClinicHub.Domain.Tenancy;
+using Microsoft.EntityFrameworkCore;
+
+namespace DentClinicHub.Application.Common;
+
+/// <summary>
+/// Data access for application services. Tenant-owned sets are filtered to <see cref="ITenantContext.TenantId"/>.
+/// Do not call IgnoreQueryFilters outside the few documented places (membership lookup across tenants).
+/// </summary>
+public interface IAppDbContext
+{
+    DbSet<Tenant> Tenants { get; }
+
+    DbSet<User> Users { get; }
+
+    DbSet<TenantMembership> Memberships { get; }
+
+    DbSet<Role> Roles { get; }
+
+    DbSet<AuditLogEntry> AuditLog { get; }
+
+    DbSet<OutboxMessage> OutboxMessages { get; }
+
+    DbSet<IdempotencyRecord> IdempotencyRecords { get; }
+
+    Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+}

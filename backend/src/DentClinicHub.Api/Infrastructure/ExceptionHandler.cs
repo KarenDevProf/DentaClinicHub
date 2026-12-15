@@ -1,0 +1,34 @@
+using DentClinicHub.Application.Common;
+using DentClinicHub.Infrastructure.Persistence;
+using DentClinicHub.SharedKernel;
+using Microsoft.AspNetCore.Diagnostics;
+
+namespace DentClinicHub.Api.Infrastructure;
+
+/// <summary>Maps known exceptions to Problem Details. No stack traces, SQL or personal data in responses.</summary>
+internal sealed class ApiExceptionHandler(IProblemDetailsService problemDetails) : IExceptionHandler
+{
+    public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
+    {
+        var (status, title) = exception switch
+        {
+            NotFoundException => (StatusCodes.Status404NotFound, "Not found"),
+            TenantIsolationException => (StatusCodes.Status404NotFound, "Not found"),
+            DomainException => (StatusCodes.Status409Conflict, exception.Message),
+            _ => (0, string.Empty),
+        };
+
+        if (status == 0)
+        {
+            return false;
+        }
+
+        httpContext.Response.StatusCode = status;
+        return await problemDetails.TryWriteAsync(new ProblemDetailsContext
+        {
+            HttpContext = httpContext,
+            Exception = exception,
+            ProblemDetails = { Status = status, Title = title },
+        }).ConfigureAwait(false);
+    }
+}

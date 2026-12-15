@@ -1,7 +1,12 @@
 using DentClinicHub.Api;
+using DentClinicHub.Api.Cli;
+using DentClinicHub.Api.Endpoints;
+using DentClinicHub.Api.Infrastructure;
 using DentClinicHub.Application;
 using DentClinicHub.Contracts.System;
 using DentClinicHub.Infrastructure;
+using DentClinicHub.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,15 +17,42 @@ builder.Services.AddSerilog((services, configuration) => configuration
     .Enrich.FromLogContext());
 
 builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddOpenApi();
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddScoped<CurrentUser>();
+
+// Access tokens from Keycloak. Full setup (audiences per client, BFF, MFA) is task 1.3.
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        builder.Configuration.GetSection("Auth").Bind(options);
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters.NameClaimType = "name";
+    });
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
+
+if (AdminCommands.IsCommand(args))
+{
+    return await AdminCommands.RunAsync(app, args);
+}
+
+if (app.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup"))
+{
+    // Local development only. Production runs "migrate" as a separate deployment step (spec section 18).
+    using var scope = app.Services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<DatabaseMigrator>().MigrateAsync(app.Lifetime.ApplicationStopping);
+}
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseSerilogRequestLogging();
+app.UseAuthentication();
+app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())
 {
@@ -32,8 +64,10 @@ app.MapHealthEndpoints();
 var api = app.MapGroup("/api/v1");
 api.MapGet("/info", (IHostEnvironment env) => new ApiInfoResponse(
         "DentClinicHub API",
-        typeof(Program).Assembly.GetName().Version?.ToString() ?? "0.0.0",
+        typeof(ApiMarker).Assembly.GetName().Version?.ToString() ?? "0.0.0",
         env.EnvironmentName))
     .WithName("GetApiInfo");
+api.MapTenancyEndpoints();
 
 await app.RunAsync();
+return 0;

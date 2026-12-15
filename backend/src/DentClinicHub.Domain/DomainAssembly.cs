@@ -1,4 +1,4 @@
 namespace DentClinicHub.Domain;
 
-/// <summary>Assembly marker. Domain modules (Tenancy, Clinics, Patients...) are added from task 1.2.</summary>
+/// <summary>Assembly marker.</summary>
 public static class DomainAssembly;

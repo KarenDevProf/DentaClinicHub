@@ -9,8 +9,8 @@
 
 | Задача | Состав | Статус |
 |---|---|---|
-| 1.1 Документы и каркас | ТЗ в `docs/spec/` по разделам; CLAUDE.md, ROADMAP.md, PROGRESS.md; backend solution со слоями и architecture tests; Docker Compose с SQL Server и Keycloak; health checks; CI с build и test | готово, на проверке |
-| 1.2 Tenancy и данные | Tenant, Membership, Users, Roles, Permissions, AuditLog, OutboxMessages, IdempotencyRecords; EF миграции, global query filters, TenantContext; integration tests изоляции двух клиник на Testcontainers | не начата |
+| 1.1 Документы и каркас | ТЗ в `docs/spec/` по разделам; CLAUDE.md, ROADMAP.md, PROGRESS.md; backend solution со слоями и architecture tests; Docker Compose с SQL Server и Keycloak; health checks; CI с build и test | готово |
+| 1.2 Tenancy и данные | Tenant, Membership, Users, Roles, Permissions, AuditLog, OutboxMessages, IdempotencyRecords; EF миграции, global query filters, TenantContext; integration tests изоляции двух клиник на Testcontainers | готово, на проверке |
 | 1.3 Аутентификация | Keycloak realm, BFF с cookie-сессией и CSRF, проверка токенов в API, приглашение сотрудника, MFA для персонала (вход по SMS-коду — фаза 7) | не начата |
 | 1.4 Business-оболочка | pnpm/Turborepo monorepo, `apps/business` (Vite + React), API client из OpenAPI, i18n hy/ru/en, layout, вход, выбор клиники, пустые экраны по правам; Playwright smoke test | не начата |
 

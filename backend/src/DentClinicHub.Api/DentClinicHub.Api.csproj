@@ -1,11 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Serilog.AspNetCore" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\DentClinicHub.Application\DentClinicHub.Application.csproj" />
     <ProjectReference Include="..\DentClinicHub.Infrastructure\DentClinicHub.Infrastructure.csproj" />
     <ProjectReference Include="..\DentClinicHub.Contracts\DentClinicHub.Contracts.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="DentClinicHub.IntegrationTests" />
   </ItemGroup>
 </Project>
