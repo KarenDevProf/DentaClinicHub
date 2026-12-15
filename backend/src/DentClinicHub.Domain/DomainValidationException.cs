@@ -46,4 +46,10 @@ public static class ValidationCodes
     public const string LastActiveBranch = "lastActiveBranch";
     public const string Archived = "archived";
     public const string HasActiveChairs = "hasActiveChairs";
+
+    /// <summary>The change would leave the clinic without an active owner.</summary>
+    public const string LastOwner = "lastOwner";
+
+    /// <summary>A member cannot disable their own access.</summary>
+    public const string Self = "self";
 }

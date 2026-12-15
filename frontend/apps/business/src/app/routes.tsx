@@ -4,10 +4,11 @@ import { BranchesPage } from '../features/clinic/BranchesPage';
 import { ClinicDetailsPage } from '../features/clinic/ClinicDetailsPage';
 import { ClinicLayout } from '../features/clinic/ClinicLayout';
 import { ClosureDaysPage } from '../features/clinic/ClosureDaysPage';
+import { MemberPage } from '../features/staff/MemberPage';
+import { StaffPage } from '../features/staff/StaffPage';
 import { AuditPage } from '../pages/AuditPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { Section } from '../pages/Section';
-import { StaffPage } from '../pages/StaffPage';
 import { TenantHome } from '../pages/TenantHome';
 import { TenantSelectPage } from '../pages/TenantSelectPage';
 import { TenantLayout } from './TenantLayout';
@@ -24,7 +25,13 @@ export const routes: RouteObject[] = [
       { path: 'patients', element: <Section section="patients" /> },
       { path: 'finance', element: <Section section="finance" /> },
       { path: 'reports', element: <Section section="reports" /> },
-      { path: 'staff', element: <StaffPage /> },
+      {
+        path: 'staff',
+        children: [
+          { index: true, element: <StaffPage /> },
+          { path: ':membershipId', element: <MemberPage /> },
+        ],
+      },
       {
         path: 'clinic',
         element: <ClinicLayout />,

@@ -1,5 +1,6 @@
 using DentClinicHub.Domain.Clinics;
 using DentClinicHub.Domain.Platform;
+using DentClinicHub.Domain.Staff;
 using DentClinicHub.Domain.Tenancy;
 using Microsoft.EntityFrameworkCore;
 
@@ -26,6 +27,8 @@ public interface IAppDbContext
     DbSet<Room> Rooms { get; }
 
     DbSet<DentalChair> DentalChairs { get; }
+
+    DbSet<Employee> Employees { get; }
 
     DbSet<AuditLogEntry> AuditLog { get; }
 

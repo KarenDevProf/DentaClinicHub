@@ -61,7 +61,18 @@
     "email": "Email",
     "roles": "Roles",
     "status": "Status",
-    "empty": "No staff yet."
+    "empty": "No staff yet.",
+    "invite": {
+      "button": "Invite staff member",
+      "title": "Invite a staff member",
+      "email": "Sign-in email",
+      "name": "Full name",
+      "send": "Send invitation",
+      "sent": "Invitation sent. The person will get an email to set up sign-in.",
+      "sentExistingAccount": "Invitation created. The person already has an account and will see the invitation after signing in.",
+      "alreadyMember": "This person already works in the clinic.",
+      "forbiddenRole": "You cannot give a role with permissions you do not have."
+    }
   },
   "status": {
     "Active": "Active",
@@ -83,7 +94,9 @@
     "duplicate": "This day is already marked",
     "lastActiveBranch": "The clinic must keep at least one active branch",
     "archived": "Restore it first: it is archived",
-    "hasActiveChairs": "Archive the chairs of this room first"
+    "hasActiveChairs": "Archive the chairs of this room first",
+    "lastOwner": "The clinic must keep at least one active owner",
+    "self": "You cannot disable your own access"
   },
   "clinic": {
     "tabs": "Clinic sections",
@@ -187,5 +200,47 @@
       "XRay": "X-ray",
       "Other": "Other"
     }
+  },
+  "role": {
+    "ClinicOwner": "Clinic owner",
+    "ClinicAdmin": "Clinic administrator",
+    "Doctor": "Doctor",
+    "DentalAssistant": "Dental assistant",
+    "Receptionist": "Receptionist",
+    "Accountant": "Accountant"
+  },
+  "specialization": {
+    "General": "General dentistry",
+    "Therapy": "Restorative dentistry",
+    "Endodontics": "Endodontics",
+    "Periodontics": "Periodontics",
+    "Surgery": "Oral surgery",
+    "Implantology": "Implantology",
+    "Orthodontics": "Orthodontics",
+    "Prosthodontics": "Prosthodontics",
+    "Pediatric": "Pediatric dentistry",
+    "Hygiene": "Dental hygiene",
+    "Radiology": "Dental radiology"
+  },
+  "member": {
+    "backToList": "All staff",
+    "access": "Access and roles",
+    "saveRoles": "Save roles",
+    "disable": "Disable access",
+    "enable": "Restore access",
+    "cancelInvitation": "Cancel invitation",
+    "readOnly": "Only someone who has all of this person's permissions can change them.",
+    "selfNote": "You cannot disable your own access.",
+    "disabledNotice": "Access is disabled: this person cannot sign in to this clinic.",
+    "profile": "Profile",
+    "phone": "Work phone",
+    "jobTitle": "Job title",
+    "branches": "Branches",
+    "archived": "archived",
+    "doctor": "Doctor profile",
+    "specializations": "Specializations",
+    "calendarColor": "Calendar colour",
+    "noColor": "Remove colour",
+    "colorNotSet": "not set"
   }
 }
