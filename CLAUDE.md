@@ -46,7 +46,19 @@
 dotnet build backend/DentClinicHub.sln
 dotnet test --solution backend/DentClinicHub.sln   # нужен Docker (Testcontainers)
 docker compose up -d --build
+
+cd frontend && pnpm install && pnpm lint typecheck test build
+pnpm api:generate        # после изменения API: сначала Debug-сборка DentClinicHub.Api (пишет openapi.json)
+pnpm e2e                 # Playwright, нужен запущенный docker compose + seed-dev
 ```
+
+## Frontend (ADR 0006)
+
+- Типы API только из `packages/api-client` (генерация из OpenAPI), руками не пишем. Изменил API — пересобери и
+  закоммить `openapi.json` и `schema.d.ts`, иначе CI упадёт.
+- Экран клиники — под `/t/:tenantId/...`; раздел скрывается по `myPermissions`, но сервер проверяет права сам.
+- Все тексты через i18next, ключи во всех трёх файлах `hy`/`ru`/`en` (тест это проверяет). По умолчанию `hy`.
+- В браузере не храним токены и данные пациентов (localStorage — только язык интерфейса).
 
 ## Перед pull request
 

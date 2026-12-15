@@ -104,8 +104,22 @@ app.Use(async (context, next) =>
     var headers = context.Response.Headers;
     headers.XContentTypeOptions = "nosniff";
     headers.XFrameOptions = "DENY";
-    headers["Referrer-Policy"] = "no-referrer";
+    // "same-origin", not "no-referrer": with no-referrer browsers send "Origin: null" on same-origin POSTs, and the
+    // CSRF Origin check would reject logout and every mutation. Nothing is sent to other sites.
+    headers["Referrer-Policy"] = "same-origin";
+
+    // The Business app is built without inline scripts or styles, so a strict policy fits (spec section 32).
+    headers.ContentSecurityPolicy =
+        "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'";
     await next(context);
+});
+
+// The built Business app (frontend/apps/business, copied to wwwroot by bff.Dockerfile). Hashed assets are cached
+// for a year; index.html is always revalidated so a deploy is picked up.
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl =
+        ctx.Context.Request.Path.StartsWithSegments("/assets") ? "public, max-age=31536000, immutable" : "no-cache",
 });
 
 app.UseAuthentication();
@@ -116,5 +130,13 @@ app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => fa
 app.MapHealthChecks("/health/ready");
 app.MapBffEndpoints();
 app.MapReverseProxy();
+
+// Client-side routes (/t/{tenantId}/...) get index.html. Unknown /bff and /api paths stay 404 for API callers.
+app.MapFallback("/bff/{**rest}", () => Results.NotFound());
+app.MapFallback("/api/{**rest}", () => Results.NotFound());
+app.MapFallbackToFile("index.html", new StaticFileOptions
+{
+    OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "no-cache",
+});
 
 await app.RunAsync();

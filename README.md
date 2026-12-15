@@ -10,19 +10,19 @@
 
 - .NET SDK 10 (версия закреплена в `global.json`)
 - Docker с Docker Compose
-- Node.js LTS и pnpm — понадобятся с задачи 1.4 (frontend)
+- Node.js 22.12+ и pnpm 10 (`corepack enable`) — для frontend
 
 ## Запуск локально
 
 ```bash
 cp .env.example .env          # локальные пароли только для Docker
-docker compose up -d --build  # SQL Server, Keycloak, API, BFF
+docker compose up -d --build  # SQL Server, Keycloak, API, BFF с приложением клиники
 ```
 
 | Сервис | Адрес | Проверка |
 |---|---|---|
 | API | http://localhost:5100 | `/health/live`, `/health/ready`, `/api/v1/info`, `/openapi/v1.json` (Development) |
-| BFF | http://localhost:5200 | `/health/live`, `/health/ready` |
+| Приложение клиники (BFF) | http://localhost:5200 | интерфейс; `/health/live`, `/health/ready` |
 | Keycloak | http://localhost:8080 | realm `dentclinichub`, консоль admin/admin |
 | Mailpit | http://localhost:8025 | письма-приглашения из Keycloak (только для разработки) |
 | SQL Server | localhost,1433 | пользователь `sa`, пароль из `.env` |
@@ -37,8 +37,8 @@ docker compose run --rm api seed-dev
 
 ## Вход (персонал)
 
-После `seed-dev` откройте http://localhost:5200/bff/login?returnUrl=/bff/user и войдите одним из тестовых
-пользователей (пароль `Local-Dev-Password-1`, только для локальной разработки):
+После `seed-dev` откройте http://localhost:5200 и нажмите «Մուտք» (Войти). Тестовые
+пользователи (пароль `Local-Dev-Password-1`, только для локальной разработки):
 
 | Пользователь | Клиника и роль |
 |---|---|
@@ -49,8 +49,32 @@ docker compose run --rm api seed-dev
 | doctor.arabkir@demo.dentclinichub.test | Demo Dental Arabkir, врач |
 
 При первом входе Keycloak попросит настроить OTP (Google Authenticator, Microsoft Authenticator и т. п.):
-MFA обязательна для персонала. После входа запросы идут через BFF: http://localhost:5200/api/v1/me/tenants.
-Как устроено — ADR 0005.
+MFA обязательна для персонала. После входа откроется клиника (или список клиник и приглашений), меню
+показывает только разделы, на которые у роли есть права. Как устроено — ADR 0005 и 0006.
+
+## Frontend
+
+```bash
+cd frontend
+pnpm install
+pnpm dev                          # http://localhost:5173, запросы /bff и /api идут в BFF на :5200
+pnpm lint typecheck test build    # проверки перед pull request
+pnpm e2e                          # Playwright smoke: нужен docker compose up + seed-dev
+```
+
+Для `pnpm dev` нужны Keycloak, API и BFF: `docker compose up -d`, или BFF через `dotnet run`.
+Для `pnpm e2e` один раз: `pnpm --filter @dch/business exec playwright install chromium`
+(или путь к своему Chromium в `PLAYWRIGHT_CHROMIUM_PATH`). Тест сам сбрасывает OTP пользователя
+owner.kentron через admin API локального Keycloak, поэтому его можно запускать повторно.
+
+API-клиент генерируется из OpenAPI. После изменения API:
+
+```bash
+dotnet build backend/src/DentClinicHub.Api   # Debug-сборка пишет frontend/packages/api-client/openapi.json
+cd frontend && pnpm api:generate             # обновляет src/schema.d.ts
+```
+
+CI проверяет, что оба файла закоммичены и совпадают с API.
 
 ## Команды оператора
 
@@ -94,8 +118,9 @@ Integration tests поднимают настоящий SQL Server через Te
 backend/
   src/   Api · Application · Domain · Infrastructure · Contracts · SharedKernel · Bff
   tests/ UnitTests · IntegrationTests · ArchitectureTests
+frontend/
+  apps/business         приложение клиники (Vite + React)
+  packages/api-client   типизированный клиент API из OpenAPI
 infrastructure/  Dockerfile, realm Keycloak
 docs/            spec/ (ТЗ), adr/ (решения)
 ```
-
-`frontend/` (pnpm + Turborepo, `apps/business`) появится в задаче 1.4.

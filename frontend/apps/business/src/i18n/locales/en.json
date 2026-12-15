@@ -1,0 +1,74 @@
+{
+  "app": {
+    "name": "DentClinicHub",
+    "tagline": "Dental clinic management"
+  },
+  "common": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "error": "Something went wrong. Please try again.",
+    "language": "Language"
+  },
+  "auth": {
+    "title": "Sign in to the clinic system",
+    "description": "Use your work account. You will be asked for a one-time code from the authenticator app.",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "sessionExpired": "Your session has ended. Please sign in again."
+  },
+  "tenants": {
+    "title": "Choose a clinic",
+    "empty": "You do not have access to any clinic yet. Ask the clinic owner to invite you.",
+    "change": "Change clinic",
+    "roles": "Roles: {{roles}}",
+    "notFound": "Clinic not found or you do not have access to it.",
+    "backToList": "Back to the clinic list"
+  },
+  "invitations": {
+    "title": "Invitations",
+    "invitedAt": "Invited on {{date}}",
+    "accept": "Accept",
+    "accepting": "Accepting…"
+  },
+  "nav": {
+    "label": "Main menu",
+    "calendar": "Calendar",
+    "patients": "Patients",
+    "finance": "Finance",
+    "reports": "Reports",
+    "staff": "Staff",
+    "settings": "Settings",
+    "audit": "Audit log"
+  },
+  "home": {
+    "noSections": "Your role has no sections available yet. Ask the clinic owner to check your permissions."
+  },
+  "comingSoon": {
+    "title": "This section is being built",
+    "description": "It will appear in phase {{phase}} of the project."
+  },
+  "forbidden": "You do not have permission to open this section.",
+  "notFound": {
+    "title": "Page not found",
+    "home": "Go to the start page"
+  },
+  "staff": {
+    "name": "Name",
+    "email": "Email",
+    "roles": "Roles",
+    "status": "Status",
+    "empty": "No staff yet."
+  },
+  "status": {
+    "Active": "Active",
+    "Invited": "Invited",
+    "Disabled": "Disabled"
+  },
+  "audit": {
+    "time": "Time",
+    "action": "Action",
+    "entity": "Record",
+    "changed": "Changed fields",
+    "empty": "No entries yet."
+  }
+}

@@ -1,3 +1,4 @@
+using DentClinicHub.Api.OpenApi;
 using DentClinicHub.Api;
 using DentClinicHub.Api.Cli;
 using DentClinicHub.Api.Endpoints;
@@ -18,7 +19,7 @@ builder.Services.AddSerilog((services, configuration) => configuration
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(o => o.AddOperationTransformer<RouteParameterTransformer>());
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);

@@ -19,11 +19,12 @@ public static class DependencyInjection
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
 
-        var connectionString = configuration.GetConnectionString("Database")
+        // Read lazily: build-time tools (OpenAPI document generation) build the host without a database.
+        string ConnectionString() => configuration.GetConnectionString("Database")
             ?? throw new InvalidOperationException("Connection string 'Database' is not configured.");
 
         services.AddDbContext<AppDbContext>(options => options.UseSqlServer(
-            connectionString,
+            ConnectionString(),
             sql => sql.EnableRetryOnFailure(3)));
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
         services.AddScoped<DatabaseMigrator>();
@@ -34,7 +35,7 @@ public static class DependencyInjection
         services.AddHealthChecks()
             .Add(new HealthCheckRegistration(
                 "sqlserver",
-                _ => new SqlServerHealthCheck(connectionString),
+                _ => new SqlServerHealthCheck(ConnectionString()),
                 HealthStatus.Unhealthy,
                 [ReadyTag],
                 TimeSpan.FromSeconds(5)))

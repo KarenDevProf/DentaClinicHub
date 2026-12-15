@@ -1,4 +1,4 @@
-# Builds one backend host (API or BFF). Usage:
+# Builds a backend host without the web app (the API; the BFF with the Business app uses bff.Dockerfile). Usage:
 #   docker build -f infrastructure/docker/backend.Dockerfile --build-arg PROJECT=DentClinicHub.Api .
 ARG PROJECT=DentClinicHub.Api
 
