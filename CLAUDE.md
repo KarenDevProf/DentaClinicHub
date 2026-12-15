@@ -25,10 +25,15 @@
 
 - Модульный монолит, ASP.NET Core / .NET 10, SQL Server, EF Core (с задачи 1.2).
 - Зависимости: `SharedKernel` ← `Domain` ← `Application` ← `Infrastructure`; `Api` — composition root.
-  `Contracts` — только DTO, без EF entities. Правила проверяются в `tests/DentClinicHub.ArchitectureTests` —
+  `Contracts` — только DTO, без EF entities. Application может использовать абстракции EF Core (`DbSet`, LINQ)
+  через `IAppDbContext`, но не SqlServer-провайдер и не ASP.NET. Правила проверяются в `tests/DentClinicHub.ArchitectureTests` —
   если тест падает, исправляй код, а не тест.
 - Один BFF (`DentClinicHub.Bff`) для всех веб-приложений: OIDC + cookie + CSRF (задача 1.3). Токены в браузере не храним.
-- Multi-tenancy: shared schema + `TenantId`, global query filters, проверки членства (раздел 05, задача 1.2).
+- Multi-tenancy (ADR 0004): каждая таблица с данными клиники реализует `ITenantOwned` (фильтр и защита при
+  сохранении включаются автоматически); ссылки между записями клиники — составной FK `(TenantId, Id)`;
+  приватные endpoints — только под группой `/api/v1/tenants/{tenantId}` с `RequirePermission(...)`.
+  `IgnoreQueryFilters` не добавлять без явной причины в ревью. Чужая клиника = 404.
+- Изменил модель — добавь миграцию (`dotnet ef migrations add`, см. README); тест `Migrations_match_the_model` это проверяет.
 - Время — UTC (`...AtUtc`), интервалы полуоткрытые `[start, end)`. Валюта — только AMD.
 - Async + `CancellationToken` везде, nullable включён, предупреждения = ошибки.
 

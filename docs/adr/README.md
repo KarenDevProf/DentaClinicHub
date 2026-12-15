@@ -8,3 +8,4 @@
 | [0001](0001-spec-in-repository.md) | ТЗ хранится в репозитории по разделам | принято |
 | [0002](0002-ci-github-actions.md) | CI на GitHub Actions | принято |
 | [0003](0003-hosting-region.md) | Регион хостинга | предложено |
+| [0004](0004-tenant-isolation.md) | Изоляция клиник (multi-tenancy) | принято |

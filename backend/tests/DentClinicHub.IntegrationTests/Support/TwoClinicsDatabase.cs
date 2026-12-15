@@ -1,0 +1,106 @@
+using DentClinicHub.Application.Common;
+using DentClinicHub.Application.Tenancy;
+using DentClinicHub.Domain.Platform;
+using DentClinicHub.Domain.Tenancy;
+using DentClinicHub.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace DentClinicHub.IntegrationTests.Support;
+
+/// <summary>
+/// A migrated database with two fictional clinics, A and B, plus one doctor who works in both.
+/// Created once per test class through the real API composition root.
+/// </summary>
+public sealed class TwoClinicsDatabase : IAsyncLifetime
+{
+    private readonly SqlServerFixture _sql;
+
+    public TwoClinicsDatabase(SqlServerFixture sql)
+    {
+        _sql = sql;
+        ConnectionString = sql.DatabaseConnectionString("dch_" + Guid.NewGuid().ToString("N")[..12]);
+    }
+
+    public string ConnectionString { get; }
+
+    internal ApiFactory Factory { get; private set; } = null!;
+
+    public Guid TenantA { get; private set; }
+
+    public Guid TenantB { get; private set; }
+
+    public const string OwnerA = "owner-a";
+    public const string ReceptionistA = "reception-a";
+    public const string OwnerB = "owner-b";
+    public const string SharedDoctor = "doctor-ab";
+    public const string DisabledInA = "disabled-a";
+    public const string UnknownSubject = "nobody";
+
+    public async ValueTask InitializeAsync()
+    {
+        Factory = new ApiFactory(ConnectionString);
+        await using var scope = Factory.Services.CreateAsyncScope();
+        var sp = scope.ServiceProvider;
+        var ct = TestContext.Current.CancellationToken;
+
+        await sp.GetRequiredService<DatabaseMigrator>().MigrateAsync(ct);
+
+        var provisioning = sp.GetRequiredService<TenantProvisioningService>();
+        TenantA = await provisioning.CreateTenantAsync("Test Clinic A", "owner@a.test", "Owner A", true, ct);
+        TenantB = await provisioning.CreateTenantAsync("Test Clinic B", "owner@b.test", "Owner B", true, ct);
+        await provisioning.AddMemberAsync(TenantA, "reception@a.test", "Receptionist A", [RoleTemplates.Receptionist], ct);
+        await provisioning.AddMemberAsync(TenantA, "doctor@ab.test", "Doctor AB", [RoleTemplates.Doctor], ct);
+        await provisioning.AddMemberAsync(TenantB, "doctor@ab.test", "Doctor AB", [RoleTemplates.Doctor], ct);
+        await provisioning.AddMemberAsync(TenantA, "disabled@a.test", "Disabled A", [RoleTemplates.ClinicAdmin], ct);
+
+        var db = sp.GetRequiredService<AppDbContext>();
+        await LinkAsync(db, "owner@a.test", OwnerA, ct);
+        await LinkAsync(db, "owner@b.test", OwnerB, ct);
+        await LinkAsync(db, "reception@a.test", ReceptionistA, ct);
+        await LinkAsync(db, "doctor@ab.test", SharedDoctor, ct);
+        await LinkAsync(db, "disabled@a.test", DisabledInA, ct);
+
+        var tenantContext = sp.GetRequiredService<ITenantContext>();
+        using (tenantContext.UseTenant(TenantA))
+        {
+            var disabledUserId = await db.Users.Where(u => u.Email == "disabled@a.test").Select(u => u.Id).SingleAsync(ct);
+            var membership = await db.Memberships.SingleAsync(m => m.UserId == disabledUserId, ct);
+            membership.Disable();
+            db.IdempotencyRecords.Add(new IdempotencyRecord(TenantA, "key-1", new string('a', 64), DateTimeOffset.UtcNow, TimeSpan.FromHours(24)));
+            await db.SaveChangesAsync(ct);
+        }
+
+        using (tenantContext.UseTenant(TenantB))
+        {
+            // Same key in another clinic is a different record (unique per tenant).
+            db.IdempotencyRecords.Add(new IdempotencyRecord(TenantB, "key-1", new string('b', 64), DateTimeOffset.UtcNow, TimeSpan.FromHours(24)));
+            await db.SaveChangesAsync(ct);
+        }
+    }
+
+    /// <summary>A new DI scope with the tenant context set to the given tenant (or none).</summary>
+    internal AsyncServiceScope CreateScope(Guid? tenantId, out AppDbContext db)
+    {
+        var scope = Factory.Services.CreateAsyncScope();
+        if (tenantId is { } id)
+        {
+            scope.ServiceProvider.GetRequiredService<ITenantContext>().SetRequestContext(id, Guid.CreateVersion7(), new HashSet<string>());
+        }
+
+        db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        return scope;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await Factory.DisposeAsync();
+    }
+
+    private static async Task LinkAsync(AppDbContext db, string email, string subject, CancellationToken ct)
+    {
+        var user = await db.Users.SingleAsync(u => u.Email == email, ct);
+        user.LinkIdentity(TestAuthHandler.Issuer, subject);
+        await db.SaveChangesAsync(ct);
+    }
+}

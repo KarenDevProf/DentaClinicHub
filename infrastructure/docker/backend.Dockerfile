@@ -19,4 +19,5 @@ WORKDIR /app
 COPY --from=build /app/publish .
 USER $APP_UID
 EXPOSE 8080
-ENTRYPOINT ["sh", "-c", "exec dotnet \"$APP_DLL\""]
+# Extra arguments are passed to the app, e.g. `docker compose run --rm api migrate`.
+ENTRYPOINT ["sh", "-c", "exec dotnet \"$APP_DLL\" \"$@\"", "--"]

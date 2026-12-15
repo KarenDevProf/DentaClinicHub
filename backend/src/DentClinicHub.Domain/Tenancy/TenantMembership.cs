@@ -1,0 +1,97 @@
+using DentClinicHub.SharedKernel;
+
+namespace DentClinicHub.Domain.Tenancy;
+
+/// <summary>A user's membership in one tenant. Permissions come from the roles assigned to the membership.</summary>
+public sealed class TenantMembership : Entity, ITenantOwned, IAuditable
+{
+    private readonly List<MembershipRole> _roles = [];
+
+    private TenantMembership()
+    {
+    }
+
+    public TenantMembership(Guid tenantId, Guid userId, DateTimeOffset nowUtc)
+    {
+        if (tenantId == Guid.Empty || userId == Guid.Empty)
+        {
+            throw new DomainException("Tenant and user are required.");
+        }
+
+        TenantId = tenantId;
+        UserId = userId;
+        Status = MembershipStatus.Invited;
+        CreatedAtUtc = nowUtc;
+    }
+
+    public Guid TenantId { get; private set; }
+
+    public Guid UserId { get; private set; }
+
+    public MembershipStatus Status { get; private set; }
+
+    public DateTimeOffset CreatedAtUtc { get; private set; }
+
+    public IReadOnlyCollection<MembershipRole> Roles => _roles;
+
+    public bool IsActive => Status == MembershipStatus.Active;
+
+    public void Activate()
+    {
+        if (Status == MembershipStatus.Disabled)
+        {
+            throw new DomainException("A disabled membership cannot be activated; invite the user again.");
+        }
+
+        Status = MembershipStatus.Active;
+    }
+
+    public void Disable() => Status = MembershipStatus.Disabled;
+
+    public void AssignRole(Role role)
+    {
+        ArgumentNullException.ThrowIfNull(role);
+
+        if (role.TenantId != TenantId)
+        {
+            throw new DomainException("Role belongs to another tenant.");
+        }
+
+        if (_roles.Exists(r => r.RoleId == role.Id))
+        {
+            return;
+        }
+
+        _roles.Add(new MembershipRole(TenantId, Id, role.Id));
+    }
+
+    public void RemoveRole(Guid roleId) => _roles.RemoveAll(r => r.RoleId == roleId);
+}
+
+public enum MembershipStatus
+{
+    Invited = 0,
+    Active = 1,
+    Disabled = 2,
+}
+
+/// <summary>Role assigned to a membership (table UserRoles in spec section 18).</summary>
+public sealed class MembershipRole : ITenantOwned
+{
+    private MembershipRole()
+    {
+    }
+
+    internal MembershipRole(Guid tenantId, Guid membershipId, Guid roleId)
+    {
+        TenantId = tenantId;
+        MembershipId = membershipId;
+        RoleId = roleId;
+    }
+
+    public Guid TenantId { get; private set; }
+
+    public Guid MembershipId { get; private set; }
+
+    public Guid RoleId { get; private set; }
+}

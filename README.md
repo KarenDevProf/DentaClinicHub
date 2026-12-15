@@ -26,7 +26,32 @@ docker compose up -d --build  # SQL Server, Keycloak, API, BFF
 | Keycloak | http://localhost:8080 | realm `dentclinichub`, консоль admin/admin |
 | SQL Server | localhost,1433 | пользователь `sa`, пароль из `.env` |
 
-`/health/live` — процесс жив. `/health/ready` — доступны зависимости (SQL Server), иначе 503.
+`/health/live` — процесс жив. `/health/ready` — доступны SQL Server и база приложения, иначе 503.
+
+В Development API сам применяет миграции при старте. Тестовые данные (две вымышленные клиники):
+
+```bash
+docker compose run --rm api seed-dev
+```
+
+## Команды оператора
+
+Запускаются тем же бинарником API вместо веб-сервера:
+
+```bash
+dotnet run --project backend/src/DentClinicHub.Api -- migrate                      # применить миграции
+dotnet run --project backend/src/DentClinicHub.Api -- tenants create "Название" owner@mail "Имя владельца"
+dotnet run --project backend/src/DentClinicHub.Api -- seed-dev                     # только Development
+```
+
+В Docker: `docker compose run --rm api <команда>`. В production миграции — отдельный шаг деплоя, не при старте.
+
+Новая миграция:
+
+```bash
+dotnet tool restore
+dotnet ef migrations add <Name> -p backend/src/DentClinicHub.Infrastructure -s backend/src/DentClinicHub.Infrastructure -o Persistence/Migrations
+```
 
 Запуск API без Docker (нужен SQL Server из compose):
 

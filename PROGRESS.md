@@ -2,7 +2,38 @@
 
 ## Текущее состояние
 
-Фаза 1, задача **1.1 «Документы и каркас»** — выполнена, ждёт проверки человеком. Следующая — 1.2 «Tenancy и данные».
+Фаза 1, задача **1.2 «Tenancy и данные»** — выполнена, ждёт проверки человеком. Следующая — 1.3 «Аутентификация».
+
+## 1.2 Tenancy и данные (15.12.2026)
+
+Сделано:
+- Domain: `Tenant`, `User` (глобальный, связь с IdP по issuer+sub), `TenantMembership`, `Role`, `RolePermission`,
+  `MembershipRole` (таблица UserRoles), каталог `Permissions` (раздел 06 без Inventory.*), шаблоны ролей
+  `RoleTemplates` (владелец, администратор, врач, ассистент, регистратор, бухгалтер).
+- Platform: `AuditLogEntry` (append-only, без значений полей), `OutboxMessage`, `IdempotencyRecord` (уникален в клинике).
+- EF Core 10 + SQL Server: `AppDbContext`, миграция `InitialTenancy`, global query filters для всех `ITenantOwned`,
+  защита при сохранении, автоматический аудит, составные FK `(TenantId, Id)`, RowVersion.
+- `TenantContext`, `TenantAccessService`, `TenantProvisioningService` (клиника + роли + владелец + outbox-событие).
+- API: JWT Bearer (настройка Keycloak — в 1.3), `/api/v1/me/tenants`, `/api/v1/tenants/{id}`, `/members`, `/roles`,
+  `/audit-log`; чужая клиника = 404, нет права = 403; Problem Details для ошибок.
+- CLI в бинарнике API: `migrate`, `tenants create`, `seed-dev` (две вымышленные клиники).
+- ADR 0004 «Изоляция клиник».
+
+Фактические проверки:
+- `dotnet build` — без ошибок и предупреждений.
+- `dotnet test` — 50 из 50: unit 14, architecture 6, integration 30 (SQL Server 2022 в Testcontainers).
+  Изоляция проверена на двух клиниках: API (404 на все маршруты чужой клиники, 401/403, отключённое членство,
+  врач в двух клиниках), данные (фильтры для каждой таблицы, без контекста — пусто, запрет записи в чужую клинику,
+  FK в базе отвергает роль чужой клиники, аудит только на добавление), миграции совпадают с моделью.
+- `docker compose up`: API применил миграцию, `/health/ready` 200; `seed-dev` создал две клиники, в AuditLogs 24 записи.
+
+Не сделано в этой задаче (по плану):
+- Вход через Keycloak, BFF, приглашения, MFA — задача 1.3. Пока API принимает JWT, но клиентов в realm нет,
+  поэтому вручную вызвать API можно только из тестов.
+- Обработка Outbox (Worker) и middleware Idempotency-Key — фаза 3; таблицы уже есть.
+
+Риски:
+- Хранить ли данные вне Армении — ждёт юриста (ADR 0003).
 
 ## 1.1 Документы и каркас (15.12.2026)
 
@@ -40,5 +71,5 @@
 
 ## Как продолжить
 
-«Изучи PROGRESS.md, ROADMAP.md и нужные разделы docs/spec/. Выполни задачу 1.2: database, domain, application,
-API, permissions, tests. Запусти проверки, обнови документацию и остановись.»
+«Изучи PROGRESS.md, ROADMAP.md и нужные разделы docs/spec/. Выполни задачу 1.3: Keycloak realm, BFF, API,
+permissions, tests. Запусти проверки, обнови документацию и остановись.»
