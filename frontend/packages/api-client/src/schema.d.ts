@@ -164,6 +164,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tenants/{tenantId}/setup-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetSetupStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tenants/{tenantId}/branches": {
         parameters: {
             query?: never;
@@ -1042,6 +1058,14 @@ export interface components {
         SetServiceDoctorsRequest: {
             doctors: null | components["schemas"]["ServiceDoctorDto"][];
         };
+        SetupStatusResponse: {
+            isComplete: boolean;
+            steps: components["schemas"]["SetupStepResponse"][];
+        };
+        SetupStepResponse: {
+            key: string;
+            done: boolean;
+        };
         TenantResponse: {
             /** Format: uuid */
             id: string;
@@ -1313,6 +1337,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClinicResponse"];
+                };
+            };
+        };
+    };
+    GetSetupStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetupStatusResponse"];
                 };
             };
         };

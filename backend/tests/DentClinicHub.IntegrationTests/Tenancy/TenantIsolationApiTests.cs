@@ -62,6 +62,7 @@ public sealed class TenantIsolationApiTests(SqlServerFixture sql) : IAsyncLifeti
     [InlineData("/specializations")]
     [InlineData("/service-categories")]
     [InlineData("/services")]
+    [InlineData("/setup-status")]
     public async Task Owner_of_A_gets_404_for_every_route_of_B(string path)
     {
         using var client = _data.Factory.CreateClientAs(TwoClinicsDatabase.OwnerA);

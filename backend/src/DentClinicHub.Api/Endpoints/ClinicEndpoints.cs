@@ -5,7 +5,7 @@ using DentClinicHub.Domain.Tenancy;
 
 namespace DentClinicHub.Api.Endpoints;
 
-/// <summary>Clinic details, branches, non-working days (task 2.1), rooms and chairs (task 2.2). Read: Clinics.Read; change: Clinics.Manage.</summary>
+/// <summary>Clinic details, branches, non-working days (task 2.1), rooms and chairs (task 2.2), setup checklist (task 2.6). Read: Clinics.Read; change: Clinics.Manage.</summary>
 internal static class ClinicEndpoints
 {
     public static void MapClinicEndpoints(this RouteGroupBuilder api)
@@ -15,6 +15,11 @@ internal static class ClinicEndpoints
         clinic.MapGet("/clinic", (ClinicService s, CancellationToken ct) => s.GetClinicAsync(ct))
             .RequirePermission(Permissions.ClinicsRead)
             .WithName("GetClinic");
+
+        // First-setup checklist on the clinic home page (task 2.6).
+        clinic.MapGet("/setup-status", (SetupStatusService s, CancellationToken ct) => s.GetAsync(ct))
+            .RequirePermission(Permissions.ClinicsRead)
+            .WithName("GetSetupStatus");
 
         clinic.MapPut("/clinic", (UpdateClinicRequest request, ClinicService s, CancellationToken ct) => s.UpdateClinicAsync(request, ct))
             .RequirePermission(Permissions.ClinicsManage)

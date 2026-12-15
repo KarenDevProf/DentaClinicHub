@@ -337,5 +337,21 @@
     "history": "Price history",
     "planned": "planned",
     "delete": "Delete"
+  },
+  "setup": {
+    "title": "First clinic setup",
+    "progress": "{{done}} of {{total}} done",
+    "open": "Fill in",
+    "skip": "Go to work",
+    "done": "(done)",
+    "todo": "(not filled in)",
+    "step": {
+      "clinicDetails": "Clinic legal name and tax number (ՀՎՀՀ)",
+      "branchHours": "Branch opening hours",
+      "chairs": "A room with a dental chair",
+      "doctors": "At least one doctor",
+      "doctorSchedules": "A doctor's work schedule",
+      "servicePrices": "Services with prices"
+    }
   }
 }

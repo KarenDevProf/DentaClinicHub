@@ -53,10 +53,10 @@ test('clinic owner signs in with OTP, sees the clinic menu, switches language an
   await page.getByRole('button', { name: 'Պահպանել' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Պահպանված է' })).toBeVisible();
   await page.getByRole('link', { name: 'Մասնաճյուղեր' }).click();
-  await expect(page.getByRole('link', { name: /Demo Dental Kentron/ })).toContainText('09:00–13:00');
+  await expect(page.getByRole('main').getByRole('link', { name: /Demo Dental Kentron/ })).toContainText('09:00–13:00');
 
   // Rooms and chairs of the branch (task 2.2).
-  await page.getByRole('link', { name: /Demo Dental Kentron/ }).click();
+  await page.getByRole('main').getByRole('link', { name: /Demo Dental Kentron/ }).click();
   await expect(page.getByTestId('room').first()).toContainText('Բազկաթոռ 1');
 
   // Services and prices (task 2.5): the seeded catalog with prices in AMD.

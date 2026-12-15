@@ -115,7 +115,7 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm --filter @dch/business exec playwright install --with-deps chromium
-      - name: Smoke test
+      - name: Playwright (smoke + first clinic setup)
         working-directory: frontend
         run: pnpm e2e
       - name: Logs on failure
