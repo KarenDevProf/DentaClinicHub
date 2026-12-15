@@ -73,4 +73,61 @@ public class BookingDomainTests
         Assert.DoesNotContain(AppointmentStatus.Cancelled, Appointment.BlockingStatuses);
         Assert.DoesNotContain(AppointmentStatus.NoShow, Appointment.BlockingStatuses);
     }
+
+    private static Appointment NewVisit(Guid? patientId = null) =>
+        new(Guid.CreateVersion7(), new AppointmentSlot(Guid.CreateVersion7(), Guid.CreateVersion7(), Guid.CreateVersion7(), Start, Start.AddMinutes(60)),
+            patientId ?? Guid.CreateVersion7(), BookingSource.Reception, null, null, null, Start.AddDays(-1));
+
+    [Theory]
+    [InlineData(AppointmentStatus.Confirmed)]
+    [InlineData(AppointmentStatus.Arrived)]
+    [InlineData(AppointmentStatus.NoShow)]
+    public void A_scheduled_visit_can_be_confirmed_arrive_or_be_a_no_show(AppointmentStatus to)
+    {
+        var visit = NewVisit();
+        var change = visit.ChangeStatus(to, null, null, Start.AddMinutes(1));
+
+        Assert.Equal(to, visit.Status);
+        Assert.Equal((AppointmentStatus?)AppointmentStatus.Scheduled, change.FromStatus);
+        Assert.Equal(to, change.ToStatus);
+    }
+
+    [Fact]
+    public void Clinical_steps_follow_the_arrival_and_finished_visits_do_not_change()
+    {
+        var visit = NewVisit();
+        Assert.Equal(ValidationCodes.InvalidTransition, Assert.Throws<DomainValidationException>(() => visit.ChangeStatus(AppointmentStatus.InProgress, null, null, Start)).Code);
+        visit.ChangeStatus(AppointmentStatus.Arrived, null, null, Start);
+        visit.ChangeStatus(AppointmentStatus.InProgress, null, null, Start);
+        Assert.Equal(ValidationCodes.InvalidTransition, Assert.Throws<DomainValidationException>(() => visit.ChangeStatus(AppointmentStatus.Cancelled, "x", null, Start)).Code);
+        visit.ChangeStatus(AppointmentStatus.Completed, null, null, Start);
+        Assert.All(Enum.GetValues<AppointmentStatus>(), to =>
+            Assert.Throws<DomainValidationException>(() => visit.ChangeStatus(to, "x", null, Start)));
+        Assert.Throws<DomainValidationException>(() => visit.MoveTo(new AppointmentSlot(visit.BranchId, visit.DoctorId, visit.ChairId, Start, Start.AddMinutes(30))));
+    }
+
+    [Fact]
+    public void A_cancellation_needs_a_reason_and_a_no_show_waits_for_the_start()
+    {
+        var visit = NewVisit();
+        Assert.Equal(ValidationCodes.TooEarly, Assert.Throws<DomainValidationException>(() => visit.ChangeStatus(AppointmentStatus.NoShow, null, null, Start.AddMinutes(-1))).Code);
+        Assert.Equal(ValidationCodes.Required, Assert.Throws<DomainValidationException>(() => visit.ChangeStatus(AppointmentStatus.Cancelled, " ", null, Start)).Code);
+
+        var change = visit.ChangeStatus(AppointmentStatus.Cancelled, " Ill ", null, Start);
+
+        Assert.Equal("Ill", visit.CancelReason);
+        Assert.Equal("Ill", change.Reason);
+        Assert.DoesNotContain(visit.Status, Appointment.BlockingStatuses);
+    }
+
+    [Fact]
+    public void A_visit_moves_only_within_its_branch()
+    {
+        var visit = NewVisit();
+        var doctor = Guid.CreateVersion7();
+        visit.MoveTo(new AppointmentSlot(visit.BranchId, doctor, visit.ChairId, Start.AddHours(2), Start.AddHours(3)));
+
+        Assert.Equal((doctor, Start.AddHours(2)), (visit.DoctorId, visit.StartAtUtc));
+        Assert.Throws<DomainValidationException>(() => visit.MoveTo(new AppointmentSlot(Guid.CreateVersion7(), doctor, visit.ChairId, Start, Start.AddHours(1))));
+    }
 }

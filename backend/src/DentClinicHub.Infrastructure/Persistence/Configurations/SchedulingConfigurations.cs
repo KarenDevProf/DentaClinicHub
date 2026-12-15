@@ -19,6 +19,7 @@ internal sealed class AppointmentConfiguration : IEntityTypeConfiguration<Appoin
         builder.Property(a => a.Status).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
         builder.Property(a => a.Source).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
         builder.Property(a => a.Reason).HasMaxLength(Appointment.ReasonMaxLength);
+        builder.Property(a => a.CancelReason).HasMaxLength(AppointmentStatusChange.ReasonMaxLength);
         builder.Property(a => a.Notes).HasMaxLength(Appointment.NotesMaxLength);
         builder.ToTable(t => t.HasCheckConstraint("CK_Appointments_Interval", "[StartAtUtc] < [EndAtUtc]"));
 

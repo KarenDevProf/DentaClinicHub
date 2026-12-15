@@ -97,4 +97,10 @@ public static class ValidationCodes
 
     /// <summary>The same Idempotency-Key was used for a different request.</summary>
     public const string IdempotencyKeyReused = "idempotencyKeyReused";
+
+    /// <summary>The status change is not allowed from the current status.</summary>
+    public const string InvalidTransition = "invalidTransition";
+
+    /// <summary>The action is allowed only later (e.g. a no-show after the start time).</summary>
+    public const string TooEarly = "tooEarly";
 }

@@ -1,6 +1,7 @@
 using DentClinicHub.Api.Infrastructure;
 using DentClinicHub.Application.Scheduling;
 using DentClinicHub.Contracts.Scheduling;
+using DentClinicHub.Domain.Scheduling;
 using DentClinicHub.Domain.Tenancy;
 using Microsoft.AspNetCore.Mvc;
 
@@ -41,5 +42,33 @@ internal static class AppointmentEndpoints
             .RequirePermission(Permissions.AppointmentsCreate)
             .ProducesProblem(StatusCodes.Status409Conflict)
             .WithName("CreateAppointment");
+        appointments.MapGet("/appointments/{appointmentId:guid}/history", (Guid appointmentId, BookingService s, CancellationToken ct) =>
+                s.GetHistoryAsync(appointmentId, ct))
+            .RequirePermission(Permissions.AppointmentsRead)
+            .WithName("GetAppointmentHistory");
+
+        appointments.MapPost("/appointments/{appointmentId:guid}/reschedule", (Guid appointmentId, RescheduleAppointmentRequest request, BookingService s, CancellationToken ct) =>
+                s.RescheduleAsync(appointmentId, request, ct))
+            .RequirePermission(Permissions.AppointmentsUpdate)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .WithName("RescheduleAppointment");
+
+        appointments.MapPost("/appointments/{appointmentId:guid}/cancel", (Guid appointmentId, CancelAppointmentRequest request, BookingService s, CancellationToken ct) =>
+                s.ChangeStatusAsync(appointmentId, AppointmentStatus.Cancelled, request.Reason, ct))
+            .RequirePermission(Permissions.AppointmentsCancel)
+            .WithName("CancelAppointment");
+
+        // Front desk steps: Appointments.Update. Clinical steps (start, complete) also need MedicalRecords.Create.
+        MapStep(appointments, "confirm", AppointmentStatus.Confirmed, "ConfirmAppointment");
+        MapStep(appointments, "arrive", AppointmentStatus.Arrived, "MarkAppointmentArrived");
+        MapStep(appointments, "no-show", AppointmentStatus.NoShow, "MarkAppointmentNoShow");
+        MapStep(appointments, "start", AppointmentStatus.InProgress, "StartAppointment").RequirePermission(Permissions.MedicalRecordsCreate);
+        MapStep(appointments, "complete", AppointmentStatus.Completed, "CompleteAppointment").RequirePermission(Permissions.MedicalRecordsCreate);
     }
+
+    private static RouteHandlerBuilder MapStep(RouteGroupBuilder group, string action, AppointmentStatus to, string name) =>
+        group.MapPost($"/appointments/{{appointmentId:guid}}/{action}", (Guid appointmentId, BookingService s, CancellationToken ct) =>
+                s.ChangeStatusAsync(appointmentId, to, null, ct))
+            .RequirePermission(Permissions.AppointmentsUpdate)
+            .WithName(name);
 }

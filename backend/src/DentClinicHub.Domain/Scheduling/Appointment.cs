@@ -6,7 +6,7 @@ namespace DentClinicHub.Domain.Scheduling;
 /// <summary>
 /// A visit in the clinic calendar (spec sections 09, 13; v2.1 §3.1). Time is UTC and half-open [start, end).
 /// Created only by the booking service, which locks the doctor and the chair and re-checks availability in the same
-/// transaction. Status changes (confirm, arrive, cancel…) come with task 3.4.
+/// transaction, also when it is moved. Status changes follow the state machine of spec 09 (task 3.4).
 /// </summary>
 public sealed class Appointment : Entity, ITenantOwned, IAuditable
 {
@@ -79,7 +79,99 @@ public sealed class Appointment : Entity, ITenantOwned, IAuditable
 
     public DateTimeOffset CreatedAtUtc { get; private set; }
 
+    /// <summary>Why the visit was cancelled (also kept in the status history).</summary>
+    public string? CancelReason { get; private set; }
+
     public IReadOnlyCollection<AppointmentServiceItem> Services => _services;
+
+    public bool CanBeMoved => Status is AppointmentStatus.Scheduled or AppointmentStatus.Confirmed;
+
+    /// <summary>Allowed transitions (spec 09). Anything else is a 400 <c>invalidTransition</c>.</summary>
+    public static readonly IReadOnlyDictionary<AppointmentStatus, AppointmentStatus[]> Transitions = new Dictionary<AppointmentStatus, AppointmentStatus[]>
+    {
+        [AppointmentStatus.Scheduled] = [AppointmentStatus.Confirmed, AppointmentStatus.Arrived, AppointmentStatus.Cancelled, AppointmentStatus.NoShow],
+        [AppointmentStatus.Confirmed] = [AppointmentStatus.Arrived, AppointmentStatus.Cancelled, AppointmentStatus.NoShow],
+        [AppointmentStatus.Arrived] = [AppointmentStatus.InProgress, AppointmentStatus.Cancelled],
+        [AppointmentStatus.InProgress] = [AppointmentStatus.Completed],
+        [AppointmentStatus.Completed] = [],
+        [AppointmentStatus.Cancelled] = [],
+        [AppointmentStatus.NoShow] = [],
+    };
+
+    /// <summary>Moves the visit through the state machine and returns the history row to save.</summary>
+    public AppointmentStatusChange ChangeStatus(AppointmentStatus to, string? reason, Guid? userId, DateTimeOffset nowUtc)
+    {
+        if (!Transitions.TryGetValue(Status, out var allowed) || !allowed.Contains(to))
+        {
+            throw new DomainValidationException("status", ValidationCodes.InvalidTransition, $"{Status} cannot become {to}.");
+        }
+
+        switch (to)
+        {
+            case AppointmentStatus.Arrived when PatientId is null:
+                throw new DomainValidationException("patientId", ValidationCodes.Required, "Link a patient card before the arrival (v2.1 §3.2).");
+            case AppointmentStatus.NoShow when nowUtc < StartAtUtc:
+                throw new DomainValidationException("status", ValidationCodes.TooEarly, "A no-show can be marked only after the start time.");
+            case AppointmentStatus.Cancelled:
+                CancelReason = FieldRules.Required("reason", reason, AppointmentStatusChange.ReasonMaxLength);
+                break;
+        }
+
+        var change = new AppointmentStatusChange(TenantId, Id, Status, to, to == AppointmentStatus.Cancelled ? CancelReason : reason, userId, nowUtc);
+        Status = to;
+        return change;
+    }
+
+    /// <summary>The API actions the state machine allows at <paramref name="nowUtc"/>, for the UI's buttons.</summary>
+    public IReadOnlyList<string> AllowedActions(DateTimeOffset nowUtc)
+    {
+        var actions = new List<string>();
+        foreach (var to in Transitions[Status])
+        {
+            if (to == AppointmentStatus.NoShow && nowUtc < StartAtUtc)
+            {
+                continue;
+            }
+
+            actions.Add(to switch
+            {
+                AppointmentStatus.Confirmed => "confirm",
+                AppointmentStatus.Arrived => "arrive",
+                AppointmentStatus.InProgress => "start",
+                AppointmentStatus.Completed => "complete",
+                AppointmentStatus.NoShow => "no-show",
+                _ => "cancel",
+            });
+        }
+
+        if (CanBeMoved)
+        {
+            actions.Add("reschedule");
+        }
+
+        return actions;
+    }
+
+    /// <summary>New time, doctor or chair in the same branch. The booking service has locked and checked the new slot.</summary>
+    public void MoveTo(AppointmentSlot slot)
+    {
+        ArgumentNullException.ThrowIfNull(slot);
+        if (!CanBeMoved)
+        {
+            throw new DomainValidationException("status", ValidationCodes.InvalidTransition, $"A {Status} visit cannot be moved.");
+        }
+
+        if (slot.BranchId != BranchId)
+        {
+            throw new DomainValidationException("branchId", ValidationCodes.Invalid, "A visit is moved within its branch.");
+        }
+
+        Validate(slot.StartAtUtc, slot.EndAtUtc);
+        DoctorId = slot.DoctorId;
+        ChairId = slot.ChairId;
+        StartAtUtc = slot.StartAtUtc;
+        EndAtUtc = slot.EndAtUtc;
+    }
 
     /// <summary>[start, end) overlaps [otherStart, otherEnd).</summary>
     public static bool Overlaps(DateTimeOffset start, DateTimeOffset end, DateTimeOffset otherStart, DateTimeOffset otherEnd) =>

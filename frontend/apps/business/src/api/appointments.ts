@@ -55,3 +55,55 @@ export function useCreateAppointment(tenantId: string) {
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: keys.all(tenantId) }),
   });
 }
+
+export type StatusChange = Schemas['AppointmentStatusChangeDto'];
+export type AppointmentStep = 'confirm' | 'arrive' | 'start' | 'complete' | 'no-show';
+
+/** Status steps, cancellation and moving a visit. Every rule is on the server; the UI only offers the buttons. */
+export function useAppointmentActions(tenantId: string) {
+  const queryClient = useQueryClient();
+  const onSuccess = () => void queryClient.invalidateQueries({ queryKey: keys.all(tenantId) });
+  const path = (appointmentId: string) => ({ params: { path: { tenantId, appointmentId } } });
+  const step = useMutation({
+    mutationFn: async ({ id, action }: { id: string; action: AppointmentStep }) => {
+      switch (action) {
+        case 'confirm':
+          return unwrap(await api.POST('/api/v1/tenants/{tenantId}/appointments/{appointmentId}/confirm', path(id)));
+        case 'arrive':
+          return unwrap(await api.POST('/api/v1/tenants/{tenantId}/appointments/{appointmentId}/arrive', path(id)));
+        case 'start':
+          return unwrap(await api.POST('/api/v1/tenants/{tenantId}/appointments/{appointmentId}/start', path(id)));
+        case 'complete':
+          return unwrap(await api.POST('/api/v1/tenants/{tenantId}/appointments/{appointmentId}/complete', path(id)));
+        case 'no-show':
+          return unwrap(await api.POST('/api/v1/tenants/{tenantId}/appointments/{appointmentId}/no-show', path(id)));
+      }
+    },
+    onSuccess,
+  });
+  const cancel = useMutation({
+    mutationFn: async ({ id, reason }: { id: string; reason: string }) =>
+      unwrap(await api.POST('/api/v1/tenants/{tenantId}/appointments/{appointmentId}/cancel', { ...path(id), body: { reason } })),
+    onSuccess,
+  });
+  const reschedule = useMutation({
+    mutationFn: async ({ id, startAtUtc }: { id: string; startAtUtc: string }) =>
+      unwrap(
+        await api.POST('/api/v1/tenants/{tenantId}/appointments/{appointmentId}/reschedule', {
+          ...path(id),
+          body: { startAtUtc, doctorId: null, chairId: null, durationMinutes: null },
+        }),
+      ),
+    onSuccess,
+  });
+  return { step, cancel, reschedule };
+}
+
+export function useAppointmentHistory(tenantId: string, appointmentId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: [...keys.all(tenantId), appointmentId, 'history'],
+    queryFn: async ({ signal }) =>
+      unwrap(await api.GET('/api/v1/tenants/{tenantId}/appointments/{appointmentId}/history', { params: { path: { tenantId, appointmentId } }, signal })),
+    enabled,
+  });
+}
