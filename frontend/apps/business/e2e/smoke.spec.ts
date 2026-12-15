@@ -67,6 +67,38 @@ test('clinic owner signs in with OTP, sees the clinic menu, switches language an
   await page.getByRole('tab', { name: 'Գործողություններ' }).click();
   await expect(page.getByTestId('activity-row').first()).toContainText('Նշում');
 
+  // Booking (task 3.3): the first free half hour of the doctor's Mon/Wed/Fri mornings; the same time again is refused.
+  await page.getByRole('tab', { name: 'Այցեր' }).click();
+  const booking = page.getByRole('form', { name: 'Գրանցել այցի' });
+  await expect(booking.getByLabel('Բժիշկ')).not.toHaveValue('');
+  await booking.getByLabel(/^Տևողություն/).fill('30');
+  const yerevanToday = new Date(Date.now() + 4 * 3600_000);
+  const workDays = Array.from({ length: 30 }, (_, i) => new Date(yerevanToday.getTime() + (i + 1) * 86_400_000))
+    .filter((d) => [1, 3, 5].includes(d.getUTCDay()))
+    .map((d) => d.toISOString().slice(0, 10));
+  let booked: { date: string; time: string } | undefined;
+  for (const date of workDays) {
+    for (const time of ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30']) {
+      await booking.getByLabel(/^Ամսաթիվ/).fill(date);
+      await booking.getByLabel(/^Ժամ/).fill(time);
+      await booking.getByLabel(/^Տևողություն/).fill('30');
+      await booking.getByRole('button', { name: 'Գրանցել' }).click();
+      const outcome = page.getByRole('status').filter({ hasText: 'Գրանցված է' }).or(booking.getByRole('alert'));
+      await expect(outcome).toBeVisible();
+      if (await page.getByRole('status').filter({ hasText: 'Գրանցված է' }).isVisible()) {
+        booked = { date, time };
+        break;
+      }
+    }
+    if (booked) break;
+  }
+  expect(booked).toBeDefined();
+  await expect(page.getByTestId('appointment').first()).toBeVisible();
+  await booking.getByLabel(/^Ժամ/).fill(booked?.time ?? '');
+  await booking.getByLabel(/^Տևողություն/).fill('30');
+  await booking.getByRole('button', { name: 'Գրանցել' }).click();
+  await expect(booking.getByRole('alert')).toContainText('արդեն զբաղված է');
+
   // 5. Clinic settings (task 2.1): save details, see the branch with its opening hours.
   await menu.getByRole('link', { name: 'Կլինիկա' }).click();
   await page.getByLabel('ՀՎՀՀ').fill('01234567');

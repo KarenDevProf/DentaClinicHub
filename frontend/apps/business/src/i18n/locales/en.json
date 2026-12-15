@@ -418,7 +418,8 @@
       "guardians": "Representatives",
       "consents": "Consents",
       "notes": "Notes",
-      "activity": "Activity"
+      "activity": "Activity",
+      "appointments": "Appointments"
     },
     "minor": "Minor",
     "consentOk": "Data consent on file",
@@ -497,5 +498,54 @@
     "LegalGuardian": "Legal guardian",
     "Grandparent": "Grandparent",
     "Other": "Other"
+  },
+  "booking": {
+    "title": "Book a visit",
+    "branch": "Branch",
+    "doctor": "Doctor",
+    "chair": "Chair",
+    "date": "Date",
+    "time": "Time",
+    "source": "Booked via",
+    "sources": {
+      "Reception": "Front desk",
+      "Phone": "Phone",
+      "WalkIn": "Walk-in"
+    },
+    "services": "Services",
+    "duration": "Duration, min",
+    "durationHint": "Leave empty to use the services and the doctor",
+    "reason": "Reason for visit",
+    "submit": "Book",
+    "done": "Booked for {{date}}",
+    "empty": "No appointments.",
+    "minutes": "{{count}} min",
+    "status": {
+      "Scheduled": "Scheduled",
+      "Confirmed": "Confirmed",
+      "Arrived": "Arrived",
+      "InProgress": "In progress",
+      "Completed": "Completed",
+      "Cancelled": "Cancelled",
+      "NoShow": "No-show"
+    },
+    "unavailable": {
+      "doctorBusy": "The doctor is already busy at this time",
+      "chairBusy": "The chair is already taken at this time",
+      "doctorAbsent": "The doctor is on leave or busy elsewhere at this time",
+      "outsideShift": "The doctor does not work at this time",
+      "outsideOpeningHours": "The branch is closed at this time (or the visit spans a break)",
+      "closedDay": "The clinic is closed on this day",
+      "busy": "This time is being booked in another window. Try again"
+    },
+    "error": {
+      "inPast": "This time has already passed",
+      "notProvided": "The doctor does not provide this service",
+      "notAssigned": "The doctor does not work in this branch",
+      "notDoctor": "Choose a doctor",
+      "required": "Choose a service or enter the duration",
+      "duplicate": "A service is chosen twice",
+      "idempotencyKeyReused": "This request was already sent with other data. Reload the page"
+    }
   }
 }

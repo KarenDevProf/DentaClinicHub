@@ -81,6 +81,8 @@ internal sealed class DentalChairConfiguration : IEntityTypeConfiguration<Dental
         builder.HasKey(c => c.Id);
         builder.Property(c => c.Id).ValueGeneratedNever();
         builder.HasAlternateKey(c => new { c.TenantId, c.Id });
+        // Appointments reference the chair together with its branch, so a visit cannot sit in another branch's chair.
+        builder.HasAlternateKey(c => new { c.TenantId, c.BranchId, c.Id });
         builder.Property(c => c.Name).HasMaxLength(FieldRules.ResourceNameMaxLength);
         builder.HasIndex(c => new { c.TenantId, c.BranchId, c.Name }).IsUnique();
         builder.HasOne<Room>().WithMany()

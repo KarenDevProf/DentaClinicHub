@@ -5,6 +5,7 @@ using DentClinicHub.Domain.Catalog;
 using DentClinicHub.Domain.Clinics;
 using DentClinicHub.Domain.Patients;
 using DentClinicHub.Domain.Platform;
+using DentClinicHub.Domain.Scheduling;
 using DentClinicHub.Domain.Staff;
 using DentClinicHub.Domain.Tenancy;
 using DentClinicHub.SharedKernel;
@@ -51,6 +52,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, ITenant
     public DbSet<PatientConsent> PatientConsents => Set<PatientConsent>();
 
     public DbSet<PatientNote> PatientNotes => Set<PatientNote>();
+
+    public DbSet<Appointment> Appointments => Set<Appointment>();
+
+    public DbSet<AppointmentServiceItem> AppointmentServices => Set<AppointmentServiceItem>();
+
+    public DbSet<AppointmentStatusChange> AppointmentStatusHistory => Set<AppointmentStatusChange>();
 
     public DbSet<AuditLogEntry> AuditLog => Set<AuditLogEntry>();
 

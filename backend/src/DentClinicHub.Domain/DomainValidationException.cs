@@ -88,4 +88,13 @@ public static class ValidationCodes
 
     /// <summary>The record is referenced by history and cannot be removed.</summary>
     public const string InUse = "inUse";
+
+    /// <summary>The time is already in the past.</summary>
+    public const string InPast = "inPast";
+
+    /// <summary>The doctor does not provide this service (see the service's doctors).</summary>
+    public const string NotProvided = "notProvided";
+
+    /// <summary>The same Idempotency-Key was used for a different request.</summary>
+    public const string IdempotencyKeyReused = "idempotencyKeyReused";
 }

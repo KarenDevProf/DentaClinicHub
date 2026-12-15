@@ -8,5 +8,7 @@ export function usePatientPermissions() {
     canUpdate: granted.has('Patients.Update'),
     canArchive: granted.has('Patients.Archive'),
     canSeePublicServicesNumber: granted.has('Patients.ReadPublicServicesNumber'),
+    canSeeAppointments: granted.has('Appointments.Read'),
+    canBook: granted.has('Appointments.Create'),
   };
 }
