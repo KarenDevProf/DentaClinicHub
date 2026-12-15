@@ -354,6 +354,111 @@ namespace DentClinicHub.Infrastructure.Persistence.Migrations
                     b.ToTable("Rooms", "dbo");
                 });
 
+            modelBuilder.Entity("DentClinicHub.Domain.Patients.Patient", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateOnly?>("DateOfBirth")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(254)
+                        .HasColumnType("nvarchar(254)");
+
+                    b.Property<string>("EmergencyContact")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Gender")
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("MiddleName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("PatientNumber")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<string>("PhoneDigits")
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<string>("PreferredLanguage")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(8)");
+
+                    b.Property<string>("PublicServicesNumberEncrypted")
+                        .HasMaxLength(200)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("SearchKey")
+                        .IsRequired()
+                        .HasMaxLength(302)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(302)");
+
+                    b.Property<string>("Source")
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("TenantId", "Id");
+
+                    b.HasIndex("TenantId", "PatientNumber")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId", "PhoneDigits");
+
+                    b.HasIndex("TenantId", "SearchKey");
+
+                    b.ToTable("Patients", "dbo");
+                });
+
             modelBuilder.Entity("DentClinicHub.Domain.Platform.AuditLogEntry", b =>
                 {
                     b.Property<long>("Id")
@@ -480,6 +585,24 @@ namespace DentClinicHub.Infrastructure.Persistence.Migrations
                         .HasFilter("[ProcessedAtUtc] IS NULL");
 
                     b.ToTable("OutboxMessages", "dbo");
+                });
+
+            modelBuilder.Entity("DentClinicHub.Domain.Platform.TenantCounter", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<int>("Value")
+                        .HasColumnType("int");
+
+                    b.HasKey("TenantId", "Name");
+
+                    b.ToTable("TenantCounters", "dbo");
                 });
 
             modelBuilder.Entity("DentClinicHub.Domain.Staff.DoctorScheduleException", b =>
@@ -925,6 +1048,15 @@ namespace DentClinicHub.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("DentClinicHub.Domain.Patients.Patient", b =>
+                {
+                    b.HasOne("DentClinicHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("DentClinicHub.Domain.Platform.AuditLogEntry", b =>
                 {
                     b.HasOne("DentClinicHub.Domain.Tenancy.Tenant", null)
@@ -935,6 +1067,15 @@ namespace DentClinicHub.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("DentClinicHub.Domain.Platform.IdempotencyRecord", b =>
+                {
+                    b.HasOne("DentClinicHub.Domain.Tenancy.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DentClinicHub.Domain.Platform.TenantCounter", b =>
                 {
                     b.HasOne("DentClinicHub.Domain.Tenancy.Tenant", null)
                         .WithMany()

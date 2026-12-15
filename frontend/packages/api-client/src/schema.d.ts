@@ -756,6 +756,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tenants/{tenantId}/patients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SearchPatients"];
+        put?: never;
+        post: operations["CreatePatient"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/patients/duplicates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FindPossibleDuplicatePatients"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/patients/{patientId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPatient"];
+        put: operations["UpdatePatient"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/patients/{patientId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ArchivePatient"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/patients/{patientId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RestorePatient"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/patients/{patientId}/public-services-number": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPatientPublicServicesNumber"];
+        put: operations["SetPatientPublicServicesNumber"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -924,12 +1020,59 @@ export interface components {
             /** Format: time */
             end: string;
         };
+        PatientListItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            patientNumber: number | string;
+            fullName: string;
+            /** Format: date */
+            dateOfBirth: null | string;
+            phone: null | string;
+            isArchived: boolean;
+        };
+        PatientResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            patientNumber: number | string;
+            firstName: string;
+            lastName: string;
+            middleName: null | string;
+            /** Format: date */
+            dateOfBirth: null | string;
+            gender: null | string;
+            phone: null | string;
+            email: null | string;
+            address: null | string;
+            preferredLanguage: string;
+            emergencyContact: null | string;
+            source: null | string;
+            hasPublicServicesNumber: boolean;
+            isArchived: boolean;
+            /** Format: date-time */
+            createdAtUtc: string;
+            /** Format: date-time */
+            updatedAtUtc: string;
+        };
+        PatientSearchResponse: {
+            items: components["schemas"]["PatientListItem"][];
+            /** Format: int32 */
+            total: number | string;
+            /** Format: int32 */
+            page: number | string;
+            /** Format: int32 */
+            pageSize: number | string;
+        };
         PendingInvitationResponse: {
             /** Format: uuid */
             tenantId: string;
             tenantName: string;
             /** Format: date-time */
             invitedAtUtc: string;
+        };
+        PossibleDuplicatesResponse: {
+            items: components["schemas"]["PatientListItem"][];
         };
         PriceResponse: {
             /** Format: uuid */
@@ -944,6 +1087,9 @@ export interface components {
             /** Format: date */
             effectiveFrom: string;
             isFuture: boolean;
+        };
+        PublicServicesNumberResponse: {
+            publicServicesNumber: null | string;
         };
         ReorderRequest: {
             ids: string[];
@@ -989,6 +1135,20 @@ export interface components {
             branchIds: null | string[];
             specializations: null | string[];
             calendarColor: null | string;
+        };
+        SavePatientRequest: {
+            firstName: string;
+            lastName: string;
+            middleName: null | string;
+            /** Format: date */
+            dateOfBirth: null | string;
+            gender: null | string;
+            phone: null | string;
+            email: null | string;
+            address: null | string;
+            preferredLanguage: null | string;
+            emergencyContact: null | string;
+            source: null | string;
         };
         SaveRoomRequest: {
             name: string;
@@ -1054,6 +1214,9 @@ export interface components {
             amount: number | string;
             /** Format: date */
             effectiveFrom: null | string;
+        };
+        SetPublicServicesNumberRequest: {
+            publicServicesNumber: null | string;
         };
         SetServiceDoctorsRequest: {
             doctors: null | components["schemas"]["ServiceDoctorDto"][];
@@ -2460,6 +2623,233 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    SearchPatients: {
+        parameters: {
+            query?: {
+                search?: string;
+                includeArchived?: boolean;
+                page?: number | string;
+                pageSize?: number | string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientSearchResponse"];
+                };
+            };
+        };
+    };
+    CreatePatient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavePatientRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientResponse"];
+                };
+            };
+        };
+    };
+    FindPossibleDuplicatePatients: {
+        parameters: {
+            query?: {
+                firstName?: string;
+                lastName?: string;
+                dateOfBirth?: string;
+                phone?: string;
+                exceptId?: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PossibleDuplicatesResponse"];
+                };
+            };
+        };
+    };
+    GetPatient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientResponse"];
+                };
+            };
+        };
+    };
+    UpdatePatient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavePatientRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientResponse"];
+                };
+            };
+        };
+    };
+    ArchivePatient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientResponse"];
+                };
+            };
+        };
+    };
+    RestorePatient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientResponse"];
+                };
+            };
+        };
+    };
+    GetPatientPublicServicesNumber: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicServicesNumberResponse"];
+                };
+            };
+        };
+    };
+    SetPatientPublicServicesNumber: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetPublicServicesNumberRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicServicesNumberResponse"];
+                };
             };
         };
     };

@@ -2,6 +2,8 @@ using DentClinicHub.Application.Common;
 using DentClinicHub.Application.Tenancy;
 using DentClinicHub.Domain.Catalog;
 using DentClinicHub.Domain.Clinics;
+using DentClinicHub.Domain.Patients;
+using DentClinicHub.Domain.Platform;
 using DentClinicHub.Domain.Staff;
 using DentClinicHub.Domain.Tenancy;
 using Microsoft.EntityFrameworkCore;
@@ -103,6 +105,21 @@ internal static class DevSeed
 
                 db.Services.Add(service);
                 db.ServicePrices.Add(new ServicePrice(kentron, service.Id, null, price, now, now));
+            }
+
+            // Fictional patients (task 3.1): names in Armenian, so search in Latin and Cyrillic can be tried.
+            var counters = services.GetRequiredService<ITenantCounters>();
+            var today = DateOnly.FromDateTime(now.UtcDateTime);
+            foreach (var (first, last, born, phone) in new[]
+            {
+                ("Աննա", "Դեմոյան", new DateOnly(1988, 4, 12), "+374 77 000101"),
+                ("Արամ", "Դեմոյան", new DateOnly(2015, 9, 3), "+374 77 000101"),
+                ("Լիլիթ", "Փորձնական", new DateOnly(1979, 1, 25), "+374 91 000202"),
+            })
+            {
+                var number = await counters.NextAsync(kentron, TenantCounter.PatientNumber, ct);
+                db.Patients.Add(new Patient(kentron, number,
+                    new PatientDetails(first, last, null, born, null, phone, null, null, "hy-AM", null, PatientSource.WalkIn), today, now));
             }
 
             await db.SaveChangesAsync(ct);

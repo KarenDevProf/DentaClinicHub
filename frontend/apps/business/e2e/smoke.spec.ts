@@ -47,6 +47,16 @@ test('clinic owner signs in with OTP, sees the clinic menu, switches language an
   await expect(page.getByTestId('shift-day-2')).toContainText('չի աշխատում');
   await expect(page.getByTestId('time-off').first()).toContainText('Արտաքին զբաղվածություն');
 
+  // Patients (task 3.1): Armenian names are found when typed in Latin or Cyrillic.
+  await menu.getByRole('link', { name: 'Պացիենտներ' }).click();
+  const search = page.getByLabel('Պացիենտների որոնում');
+  await search.fill('Demoyan');
+  await expect(page.getByTestId('patient-row')).toHaveCount(2);
+  await search.fill('Демоян Анна');
+  await expect(page.getByTestId('patient-row')).toHaveCount(1);
+  await page.getByTestId('patient-row').getByRole('link').click();
+  await expect(page.getByTestId('patient-title')).toContainText('Դեմոյան Աննա');
+
   // 5. Clinic settings (task 2.1): save details, see the branch with its opening hours.
   await menu.getByRole('link', { name: 'Կլինիկա' }).click();
   await page.getByLabel('ՀՎՀՀ').fill('01234567');

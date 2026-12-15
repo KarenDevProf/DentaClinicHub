@@ -10,12 +10,16 @@ namespace DentClinicHub.IntegrationTests.Support;
 
 internal sealed class ApiFactory(string connectionString) : WebApplicationFactory<ApiMarker>
 {
+    /// <summary>Test-only AES key for patient data (32 bytes, base64).</summary>
+    public const string PatientDataKey = "dGVzdC1vbmx5LXBhdGllbnQtZGF0YS1rZXktMzJieXQ=";
+
     public FakeIdentityProviderAdmin IdentityProvider { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Database", connectionString);
+        builder.UseSetting("PatientData:EncryptionKey", PatientDataKey);
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IIdentityProviderAdmin>(IdentityProvider);

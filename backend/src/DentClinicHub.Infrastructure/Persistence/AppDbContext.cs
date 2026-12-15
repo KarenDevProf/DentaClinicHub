@@ -3,6 +3,7 @@ using System.Linq.Expressions;
 using DentClinicHub.Application.Common;
 using DentClinicHub.Domain.Catalog;
 using DentClinicHub.Domain.Clinics;
+using DentClinicHub.Domain.Patients;
 using DentClinicHub.Domain.Platform;
 using DentClinicHub.Domain.Staff;
 using DentClinicHub.Domain.Tenancy;
@@ -42,6 +43,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, ITenant
     public DbSet<DentalService> Services => Set<DentalService>();
 
     public DbSet<ServicePrice> ServicePrices => Set<ServicePrice>();
+
+    public DbSet<Patient> Patients => Set<Patient>();
 
     public DbSet<AuditLogEntry> AuditLog => Set<AuditLogEntry>();
 

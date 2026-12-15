@@ -14,6 +14,9 @@ public static class Permissions
     public const string PatientsCreate = "Patients.Create";
     public const string PatientsUpdate = "Patients.Update";
     public const string PatientsArchive = "Patients.Archive";
+
+    /// <summary>See and change the patient's ՀԾՀ (public services number, v2.1 §2.1).</summary>
+    public const string PatientsReadPublicServicesNumber = "Patients.ReadPublicServicesNumber";
     public const string MedicalRecordsRead = "MedicalRecords.Read";
     public const string MedicalRecordsCreate = "MedicalRecords.Create";
     public const string MedicalRecordsFinalize = "MedicalRecords.Finalize";
@@ -40,7 +43,7 @@ public static class Permissions
     public static IReadOnlyList<string> TenantPermissions { get; } =
     [
         ClinicsRead, ClinicsManage, EmployeesRead, EmployeesManage,
-        PatientsRead, PatientsCreate, PatientsUpdate, PatientsArchive,
+        PatientsRead, PatientsCreate, PatientsUpdate, PatientsArchive, PatientsReadPublicServicesNumber,
         MedicalRecordsRead, MedicalRecordsCreate, MedicalRecordsFinalize,
         AppointmentsRead, AppointmentsCreate, AppointmentsUpdate, AppointmentsCancel,
         TreatmentsRead, TreatmentsCreate, TreatmentsUpdate,

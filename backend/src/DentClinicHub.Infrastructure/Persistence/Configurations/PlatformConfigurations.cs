@@ -53,3 +53,14 @@ internal sealed class IdempotencyRecordConfiguration : IEntityTypeConfiguration<
         builder.HasOne<Tenant>().WithMany().HasForeignKey(r => r.TenantId).OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+internal sealed class TenantCounterConfiguration : IEntityTypeConfiguration<TenantCounter>
+{
+    public void Configure(EntityTypeBuilder<TenantCounter> builder)
+    {
+        builder.ToTable("TenantCounters");
+        builder.HasKey(c => new { c.TenantId, c.Name });
+        builder.Property(c => c.Name).HasMaxLength(TenantCounter.NameMaxLength).IsUnicode(false);
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(c => c.TenantId).OnDelete(DeleteBehavior.Restrict);
+    }
+}

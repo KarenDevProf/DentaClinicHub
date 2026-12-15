@@ -4,6 +4,8 @@ import { BranchesPage } from '../features/clinic/BranchesPage';
 import { ClinicDetailsPage } from '../features/clinic/ClinicDetailsPage';
 import { ClinicLayout } from '../features/clinic/ClinicLayout';
 import { ClosureDaysPage } from '../features/clinic/ClosureDaysPage';
+import { PatientPage } from '../features/patients/PatientPage';
+import { PatientsPage } from '../features/patients/PatientsPage';
 import { ServiceEditPage } from '../features/services/ServiceEditPage';
 import { ServicesPage } from '../features/services/ServicesPage';
 import { MemberPage } from '../features/staff/MemberPage';
@@ -24,7 +26,8 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <TenantHome /> },
       { path: 'calendar', element: <Section section="calendar" /> },
-      { path: 'patients', element: <Section section="patients" /> },
+      { path: 'patients', element: <PatientsPage /> },
+      { path: 'patients/:patientId', element: <PatientPage /> },
       { path: 'finance', element: <Section section="finance" /> },
       { path: 'reports', element: <Section section="reports" /> },
       {

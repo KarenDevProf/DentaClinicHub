@@ -2,6 +2,7 @@ using DentClinicHub.Application.Common;
 using DentClinicHub.Application.Tenancy;
 using DentClinicHub.Domain.Catalog;
 using DentClinicHub.Domain.Clinics;
+using DentClinicHub.Domain.Patients;
 using DentClinicHub.Domain.Platform;
 using DentClinicHub.Domain.Staff;
 using DentClinicHub.Domain.Tenancy;
@@ -80,6 +81,7 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
             db.Rooms.Add(roomA);
             db.DentalChairs.Add(new DentalChair(TenantA, branchA.Id, roomA.Id, "Chair 1", 0));
             await AddOwnerProfileAsync(db, TenantA, "owner@a.test", branchA.Id, ct);
+            await AddPatientAsync(sp, db, TenantA, "Petrosyan", "Anna", ct);
             await db.SaveChangesAsync(ct);
         }
 
@@ -93,6 +95,7 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
             db.Rooms.Add(roomB);
             db.DentalChairs.Add(new DentalChair(TenantB, branchB.Id, roomB.Id, "Chair B", 0));
             await AddOwnerProfileAsync(db, TenantB, "owner@b.test", branchB.Id, ct);
+            await AddPatientAsync(sp, db, TenantB, "Petrosyan", "Bella", ct);
             await db.SaveChangesAsync(ct);
         }
     }
@@ -136,6 +139,14 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
 
         db.DoctorScheduleExceptions.Add(new DoctorScheduleException(
             tenantId, membership.Id, ScheduleExceptionKind.Training, new DateTimeOffset(2026, 12, 1, 5, 0, 0, TimeSpan.Zero), new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero), "Course"));
+    }
+
+    /// <summary>A fictional patient per clinic, numbered by the real counter like cards created through the API.</summary>
+    private static async Task AddPatientAsync(IServiceProvider sp, AppDbContext db, Guid tenantId, string lastName, string firstName, CancellationToken ct)
+    {
+        var number = await sp.GetRequiredService<ITenantCounters>().NextAsync(tenantId, TenantCounter.PatientNumber, ct);
+        var details = new PatientDetails(firstName, lastName, null, new DateOnly(1990, 5, 1), null, "+374 10 111111", null, null, "hy-AM", null, null);
+        db.Patients.Add(new Patient(tenantId, number, details, new DateOnly(2026, 12, 15), DateTimeOffset.UtcNow));
     }
 
     private static async Task LinkAsync(AppDbContext db, string email, string subject, CancellationToken ct)
