@@ -121,6 +121,11 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
         var employee = new Employee(tenantId, membership.Id);
         employee.Update("+374 10 000000", "Owner", [branchId], [], null);
         db.Employees.Add(employee);
+
+        // Schedule rows exist in both clinics so the generic isolation tests cover them.
+        db.DoctorShifts.Add(new DoctorShift(tenantId, membership.Id, branchId, DayOfWeek.Monday, new TimeOnly(9, 0), new TimeOnly(13, 0)));
+        db.DoctorScheduleExceptions.Add(new DoctorScheduleException(
+            tenantId, membership.Id, ScheduleExceptionKind.Training, new DateTimeOffset(2026, 12, 1, 5, 0, 0, TimeSpan.Zero), new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero), "Course"));
     }
 
     private static async Task LinkAsync(AppDbContext db, string email, string subject, CancellationToken ct)

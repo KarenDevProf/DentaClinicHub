@@ -145,9 +145,7 @@ public sealed class ClinicService(IAppDbContext db, ITenantContext tenantContext
     private static BranchDetails ToDetails(SaveBranchRequest r) => new(r.Name, r.Address, r.City, r.Phone, r.TimeZoneId);
 
     private static List<OpeningInterval> ToIntervals(IReadOnlyList<OpeningIntervalDto>? hours) =>
-        [.. (hours ?? []).Select(h => h.Day is >= 1 and <= 7
-            ? new OpeningInterval((DayOfWeek)(h.Day % 7), h.Start, h.End)
-            : throw new DomainValidationException("openingHours", ValidationCodes.Invalid, "Day must be 1 (Monday) to 7 (Sunday)."))];
+        [.. (hours ?? []).Select(h => new OpeningInterval(IsoDay.ToDayOfWeek(h.Day, "openingHours"), h.Start, h.End))];
 
     private static ClinicResponse ToResponse(Tenant t) => new(
         t.Id, t.Name, t.LegalName, t.TaxNumber, t.RegistrationNumber, t.Phone, t.Email, t.Website, t.Address, t.City,
@@ -156,8 +154,6 @@ public sealed class ClinicService(IAppDbContext db, ITenantContext tenantContext
     private static BranchResponse ToResponse(Branch b) => new(
         b.Id, b.Name, b.Address, b.City, b.Phone, b.TimeZoneId, b.IsArchived,
         [.. b.OpeningHours
-            .OrderBy(h => IsoDay(h.Day)).ThenBy(h => h.Start)
-            .Select(h => new OpeningIntervalDto(IsoDay(h.Day), h.Start, h.End))]);
-
-    private static int IsoDay(DayOfWeek day) => day == DayOfWeek.Sunday ? 7 : (int)day;
+            .OrderBy(h => IsoDay.From(h.Day)).ThenBy(h => h.Start)
+            .Select(h => new OpeningIntervalDto(IsoDay.From(h.Day), h.Start, h.End))]);
 }

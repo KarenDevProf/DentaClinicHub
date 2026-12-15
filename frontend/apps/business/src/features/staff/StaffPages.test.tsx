@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { initI18n } from '../../i18n';
@@ -35,6 +35,8 @@ const doctor = {
   isDoctor: true,
   isSelf: false,
   canManage: true,
+  canEditProfile: true,
+  canEditTimeOff: true,
   profile: { phone: null, jobTitle: null, branchIds: [], specializations: ['Therapy'], calendarColor: null },
 };
 const branches = [{ id: 'b1', name: 'Kentron', address: null, city: null, phone: null, timeZoneId: 'Asia/Yerevan', isArchived: false, openingHours: [] }];
@@ -77,6 +79,8 @@ describe('Staff section', () => {
       [`GET ${base}/roles`]: roles,
       [`GET ${base}/branches`]: branches,
       [`GET ${base}/specializations`]: ['General', 'Therapy', 'Surgery'],
+      [`GET ${base}/members/m1/schedule`]: { shifts: [] },
+      [`GET ${base}/members/m1/schedule-exceptions`]: [],
       [`PUT ${base}/members/m1/roles`]: () => json({ status: 400, title: 'x', field: 'roles', code: 'lastOwner' }, 400),
       [`PUT ${base}/members/m1/profile`]: async (request: Request) => {
         profile = await request.clone().json();
@@ -103,7 +107,9 @@ describe('Staff section', () => {
       'GET /bff/user': signedInUser,
       [`GET ${base}`]: reader,
       [`GET ${base}/members`]: members,
-      [`GET ${base}/members/m1`]: { ...doctor, canManage: false },
+      [`GET ${base}/members/m1`]: { ...doctor, canManage: false, canEditProfile: false, canEditTimeOff: false },
+      [`GET ${base}/members/m1/schedule`]: { shifts: [] },
+      [`GET ${base}/members/m1/schedule-exceptions`]: [],
       [`GET ${base}/roles`]: roles,
       [`GET ${base}/branches`]: branches,
       [`GET ${base}/specializations`]: ['Therapy'],
@@ -116,5 +122,55 @@ describe('Staff section', () => {
     expect(screen.queryByRole('button', { name: 'Save roles' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Disable access' })).not.toBeInTheDocument();
     expect(await screen.findByRole('checkbox', { name: 'Doctor' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Save schedule' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('form', { name: 'Add' })).not.toBeInTheDocument();
+  });
+
+  it('saves the weekly schedule and adds external busy time without details', async () => {
+    let week: unknown;
+    let added: unknown;
+    const busy = {
+      id: 'x1',
+      kind: 'ExternalBusy',
+      startAtUtc: '2027-03-01T05:00:00Z',
+      endAtUtc: '2027-03-01T09:00:00Z',
+      startLocal: '2027-03-01T09:00:00',
+      endLocal: '2027-03-01T13:00:00',
+      timeZoneId: 'Asia/Yerevan',
+      note: null,
+    };
+    stubBff({
+      'GET /bff/user': signedInUser,
+      [`GET ${base}`]: manager,
+      [`GET ${base}/members/m1`]: { ...doctor, profile: { ...doctor.profile, branchIds: ['b1'] } },
+      [`GET ${base}/roles`]: roles,
+      [`GET ${base}/branches`]: branches,
+      [`GET ${base}/specializations`]: ['Therapy'],
+      [`GET ${base}/members/m1/schedule`]: { shifts: [] },
+      [`GET ${base}/members/m1/schedule-exceptions`]: () => json(added ? [busy] : []),
+      [`PUT ${base}/members/m1/schedule`]: async (request: Request) => {
+        week = await request.clone().json();
+        return json({ shifts: [{ branchId: 'b1', day: 1, start: '09:00:00', end: '18:00:00' }] });
+      },
+      [`POST ${base}/members/m1/schedule-exceptions`]: async (request: Request) => {
+        added = await request.clone().json();
+        return json(busy);
+      },
+    });
+    await renderApp(`/t/${tenantA}/staff/m1`);
+
+    await userEvent.click(within(await screen.findByTestId('shift-day-1')).getByRole('button', { name: '+ period' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save schedule' }));
+    await waitFor(() => expect(week).toEqual({ shifts: [{ branchId: 'b1', day: 1, start: '09:00:00', end: '18:00:00' }] }));
+
+    const form = screen.getByRole('form', { name: 'Add' });
+    await userEvent.selectOptions(within(form).getByLabelText('Type'), 'ExternalBusy');
+    expect(within(form).queryByLabelText('Comment')).not.toBeInTheDocument();
+    fireEvent.change(within(form).getByLabelText('From'), { target: { value: '2027-03-01T09:00' } });
+    fireEvent.change(within(form).getByLabelText('To'), { target: { value: '2027-03-01T13:00' } });
+    await userEvent.click(within(form).getByRole('button', { name: 'Add' }));
+
+    expect(await screen.findByTestId('time-off')).toHaveTextContent('External busy');
+    expect(added).toEqual({ kind: 'ExternalBusy', startLocal: '2027-03-01T09:00:00', endLocal: '2027-03-01T13:00:00', note: null });
   });
 });

@@ -500,6 +500,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tenants/{tenantId}/members/{membershipId}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetDoctorSchedule"];
+        put: operations["SaveDoctorSchedule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/members/{membershipId}/schedule-exceptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetScheduleExceptions"];
+        put?: never;
+        post: operations["CreateScheduleException"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/members/{membershipId}/schedule-exceptions/{exceptionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["DeleteScheduleException"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tenants/{tenantId}/specializations": {
         parameters: {
             query?: never;
@@ -588,6 +636,27 @@ export interface components {
             date: string;
             name: string;
         };
+        CreateScheduleExceptionRequest: {
+            kind: string;
+            /** Format: date-time */
+            startLocal: string;
+            /** Format: date-time */
+            endLocal: string;
+            note: null | string;
+        };
+        DoctorScheduleResponse: {
+            shifts: components["schemas"]["DoctorShiftDto"][];
+        };
+        DoctorShiftDto: {
+            /** Format: uuid */
+            branchId: string;
+            /** Format: int32 */
+            day: number | string;
+            /** Format: time */
+            start: string;
+            /** Format: time */
+            end: string;
+        };
         EmployeeProfileResponse: {
             phone: null | string;
             jobTitle: null | string;
@@ -621,6 +690,8 @@ export interface components {
             isDoctor: boolean;
             isSelf: boolean;
             canManage: boolean;
+            canEditProfile: boolean;
+            canEditTimeOff: boolean;
             profile: components["schemas"]["EmployeeProfileResponse"];
         };
         MemberResponse: {
@@ -686,6 +757,9 @@ export interface components {
         SaveChairRequest: {
             name: string;
         };
+        SaveDoctorScheduleRequest: {
+            shifts: null | components["schemas"]["DoctorShiftDto"][];
+        };
         SaveEmployeeProfileRequest: {
             phone: null | string;
             jobTitle: null | string;
@@ -696,6 +770,21 @@ export interface components {
         SaveRoomRequest: {
             name: string;
             kind: string;
+        };
+        ScheduleExceptionResponse: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            /** Format: date-time */
+            startAtUtc: string;
+            /** Format: date-time */
+            endAtUtc: string;
+            /** Format: date-time */
+            startLocal: string;
+            /** Format: date-time */
+            endLocal: string;
+            timeZoneId: string;
+            note: null | string;
         };
         SetMemberRolesRequest: {
             roles: string[];
@@ -1584,6 +1673,131 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MemberDetailsResponse"];
                 };
+            };
+        };
+    };
+    GetDoctorSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                membershipId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoctorScheduleResponse"];
+                };
+            };
+        };
+    };
+    SaveDoctorSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                membershipId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveDoctorScheduleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoctorScheduleResponse"];
+                };
+            };
+        };
+    };
+    GetScheduleExceptions: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path: {
+                membershipId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleExceptionResponse"][];
+                };
+            };
+        };
+    };
+    CreateScheduleException: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                membershipId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateScheduleExceptionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleExceptionResponse"];
+                };
+            };
+        };
+    };
+    DeleteScheduleException: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                membershipId: string;
+                exceptionId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

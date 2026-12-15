@@ -30,6 +30,10 @@ public interface IAppDbContext
 
     DbSet<Employee> Employees { get; }
 
+    DbSet<DoctorShift> DoctorShifts { get; }
+
+    DbSet<DoctorScheduleException> DoctorScheduleExceptions { get; }
+
     DbSet<AuditLogEntry> AuditLog { get; }
 
     DbSet<OutboxMessage> OutboxMessages { get; }
