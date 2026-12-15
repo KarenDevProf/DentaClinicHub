@@ -25,7 +25,11 @@ export const routes: RouteObject[] = [
     element: <TenantLayout />,
     children: [
       { index: true, element: <TenantHome /> },
-      { path: 'calendar', element: <Section section="calendar" /> },
+      {
+        // The calendar library is large; it loads only when the calendar is opened.
+        path: 'calendar',
+        lazy: async () => ({ Component: (await import('../features/calendar/CalendarPage')).CalendarPage }),
+      },
       { path: 'patients', element: <PatientsPage /> },
       { path: 'patients/:patientId', element: <PatientPage /> },
       { path: 'finance', element: <Section section="finance" /> },

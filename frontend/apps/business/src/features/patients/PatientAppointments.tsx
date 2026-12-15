@@ -23,7 +23,7 @@ const sources = ['Reception', 'Phone', 'WalkIn'] as const;
 const cardClass = 'rounded-lg bg-white p-4 ring-1 ring-slate-200';
 const newKey = () => crypto.randomUUID();
 
-function BookingError({ error }: { error: unknown }) {
+export function BookingError({ error }: { error: unknown }) {
   const { t } = useTranslation();
   if (!error) return null;
   let text = t('common.saveFailed');

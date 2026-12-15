@@ -11,7 +11,7 @@ export interface NavItem {
 }
 
 export const navItems: readonly NavItem[] = [
-  { key: 'calendar', path: 'calendar', permission: 'Appointments.Read', phase: 3 },
+  { key: 'calendar', path: 'calendar', permission: 'Appointments.Read' },
   { key: 'patients', path: 'patients', permission: 'Patients.Read' },
   { key: 'finance', path: 'finance', permission: 'Finance.Read', phase: 5 },
   { key: 'reports', path: 'reports', permission: 'Reports.Read', phase: 5 },

@@ -109,6 +109,26 @@ test('clinic owner signs in with OTP, sees the clinic menu, switches language an
   await confirmedRow.getByRole('button', { name: 'Չեղարկել այցը' }).click();
   await expect(page.getByTestId('appointment').filter({ hasText: 'Պացիենտը հիվանդ է' }).first()).toContainText('Չեղարկված');
 
+  // Calendar (task 3.5): the freed time is booked again from a click on the grid, then shows on the chair's column.
+  await menu.getByRole('link', { name: 'Օրացույց' }).click();
+  await expect(page).toHaveURL(/\/calendar$/);
+  await page.goto(`${page.url()}?date=${booked?.date ?? ''}`);
+  // The events layer covers the slots, so click by position: the last open quarter hour of the first chair
+  // (runs book mornings only, so it is free).
+  const openSlot = page.locator('.rbc-day-slot').first().locator('.rbc-time-slot:not(.dch-slot-closed)').last();
+  await openSlot.scrollIntoViewIfNeeded();
+  const slotBox = await openSlot.boundingBox();
+  await page.mouse.click((slotBox?.x ?? 0) + 10, (slotBox?.y ?? 0) + (slotBox?.height ?? 0) / 2);
+  const calendarBooking = page.getByRole('form', { name: 'Նոր գրանցում' });
+  await expect(calendarBooking.getByLabel(/^Ամսաթիվ/)).toHaveValue(booked?.date ?? '');
+  await calendarBooking.getByLabel('Գտնել պացիենտին').fill('Demoyan Anna');
+  await calendarBooking.getByRole('button', { name: /Դեմոյան Աննա/ }).click();
+  await calendarBooking.getByLabel('Ժամ').fill(booked?.time ?? '');
+  await calendarBooking.getByLabel(/^Տևողություն/).fill('30');
+  await calendarBooking.getByRole('button', { name: 'Գրանցել' }).click();
+  await expect(calendarBooking).toHaveCount(0);
+  await expect(page.getByTestId('calendar').getByText('Դեմոյան Աննա').first()).toBeVisible();
+
   // 5. Clinic settings (task 2.1): save details, see the branch with its opening hours.
   await menu.getByRole('link', { name: 'Կլինիկա' }).click();
   await page.getByLabel('ՀՎՀՀ').fill('01234567');

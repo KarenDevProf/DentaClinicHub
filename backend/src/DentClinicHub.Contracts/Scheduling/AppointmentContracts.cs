@@ -64,3 +64,30 @@ public sealed record CancelAppointmentRequest(string Reason);
 
 /// <summary>One step of the status history: from → to, with who and when.</summary>
 public sealed record AppointmentStatusChangeDto(string? FromStatus, string ToStatus, string? Reason, string? ChangedBy, DateTimeOffset ChangedAtUtc);
+
+/// <param name="Color">The doctor's calendar colour from the profile (#RRGGBB), if set.</param>
+public sealed record CalendarDoctorDto(Guid DoctorId, string Name, string? Color);
+
+/// <summary>A UTC interval [start, end).</summary>
+public sealed record TimeIntervalDto(DateTimeOffset StartAtUtc, DateTimeOffset EndAtUtc);
+
+public sealed record DoctorIntervalDto(Guid DoctorId, DateTimeOffset StartAtUtc, DateTimeOffset EndAtUtc);
+
+/// <param name="Kind">Vacation, SickLeave, ExternalBusy, Training or Other.</param>
+public sealed record DoctorAbsenceDto(Guid DoctorId, DateTimeOffset StartAtUtc, DateTimeOffset EndAtUtc, string Kind);
+
+public sealed record ClosedDayDto(DateOnly Date, string Name);
+
+/// <summary>
+/// Everything the calendar grid of a branch needs besides the visits, for local dates [from, to]. Weekly opening hours
+/// and shifts are already turned into UTC intervals of those dates (closed days left out), so the browser does no
+/// schedule arithmetic.
+/// </summary>
+public sealed record CalendarResponse(
+    string TimeZoneId,
+    IReadOnlyList<BookingChairDto> Chairs,
+    IReadOnlyList<CalendarDoctorDto> Doctors,
+    IReadOnlyList<TimeIntervalDto> OpenHours,
+    IReadOnlyList<DoctorIntervalDto> DoctorHours,
+    IReadOnlyList<DoctorAbsenceDto> Absences,
+    IReadOnlyList<ClosedDayDto> ClosedDays);
