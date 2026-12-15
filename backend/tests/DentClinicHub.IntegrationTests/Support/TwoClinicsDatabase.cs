@@ -1,5 +1,6 @@
 using DentClinicHub.Application.Common;
 using DentClinicHub.Application.Tenancy;
+using DentClinicHub.Domain.Catalog;
 using DentClinicHub.Domain.Clinics;
 using DentClinicHub.Domain.Platform;
 using DentClinicHub.Domain.Staff;
@@ -124,6 +125,15 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
 
         // Schedule rows exist in both clinics so the generic isolation tests cover them.
         db.DoctorShifts.Add(new DoctorShift(tenantId, membership.Id, branchId, DayOfWeek.Monday, new TimeOnly(9, 0), new TimeOnly(13, 0)));
+        // One priced service per clinic, provided by the doctor who works in both clinics.
+        var category = await db.ServiceCategories.FirstAsync(c => c.Code == "Therapy", ct);
+        var service = new DentalService(tenantId, new ServiceDetails(category.Id, "Filling", null, 60, null, null));
+        var doctorUserId = await db.Users.Where(u => u.Email == "doctor@ab.test").Select(u => u.Id).SingleAsync(ct);
+        var doctor = await db.Memberships.SingleAsync(m => m.UserId == doctorUserId, ct);
+        service.SetDoctors([(doctor.Id, null)]);
+        db.Services.Add(service);
+        db.ServicePrices.Add(new ServicePrice(tenantId, service.Id, null, 20000m, DateTimeOffset.UtcNow.AddDays(-10), DateTimeOffset.UtcNow));
+
         db.DoctorScheduleExceptions.Add(new DoctorScheduleException(
             tenantId, membership.Id, ScheduleExceptionKind.Training, new DateTimeOffset(2026, 12, 1, 5, 0, 0, TimeSpan.Zero), new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero), "Course"));
     }

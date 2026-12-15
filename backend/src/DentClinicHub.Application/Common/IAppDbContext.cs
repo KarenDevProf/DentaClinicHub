@@ -1,3 +1,4 @@
+using DentClinicHub.Domain.Catalog;
 using DentClinicHub.Domain.Clinics;
 using DentClinicHub.Domain.Platform;
 using DentClinicHub.Domain.Staff;
@@ -33,6 +34,12 @@ public interface IAppDbContext
     DbSet<DoctorShift> DoctorShifts { get; }
 
     DbSet<DoctorScheduleException> DoctorScheduleExceptions { get; }
+
+    DbSet<ServiceCategory> ServiceCategories { get; }
+
+    DbSet<DentalService> Services { get; }
+
+    DbSet<ServicePrice> ServicePrices { get; }
 
     DbSet<AuditLogEntry> AuditLog { get; }
 

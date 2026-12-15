@@ -1,0 +1,47 @@
+namespace DentClinicHub.Contracts.Catalog;
+
+/// <summary>Standard categories have Code (translated by the UI) and no Name; the clinic's own have Name and no Code.</summary>
+public sealed record CategoryResponse(Guid Id, string? Code, string? Name, bool IsArchived);
+
+public sealed record SaveCategoryRequest(string Name);
+
+/// <param name="Price">Current clinic-wide price in AMD, null when not set.</param>
+/// <param name="BranchPrices">Current price in each active branch: the branch's own or the clinic-wide one.</param>
+public sealed record ServiceResponse(
+    Guid Id,
+    Guid CategoryId,
+    string Name,
+    string? Description,
+    int DurationMinutes,
+    string? ClassificationCode,
+    string? HealthServiceCode,
+    bool IsArchived,
+    decimal? Price,
+    IReadOnlyList<BranchPriceDto> BranchPrices,
+    IReadOnlyList<ServiceDoctorDto> Doctors);
+
+/// <param name="IsBranchPrice">The branch has its own price (otherwise the clinic-wide one applies).</param>
+public sealed record BranchPriceDto(Guid BranchId, decimal? Amount, bool IsBranchPrice);
+
+/// <param name="DurationMinutes">The doctor's own duration; null = the service's.</param>
+public sealed record ServiceDoctorDto(Guid MembershipId, int? DurationMinutes);
+
+/// <param name="Price">Only on create: the first clinic-wide price, in effect at once.</param>
+public sealed record SaveServiceRequest(
+    Guid CategoryId,
+    string Name,
+    string? Description,
+    int DurationMinutes,
+    string? ClassificationCode,
+    string? HealthServiceCode,
+    decimal? Price);
+
+/// <param name="EffectiveFrom">Local date in the clinic's time zone when the price starts.</param>
+/// <param name="IsFuture">Not in effect yet; only such a price can be deleted.</param>
+public sealed record PriceResponse(Guid Id, Guid? BranchId, decimal Amount, string Currency, DateTimeOffset EffectiveFromUtc, DateOnly EffectiveFrom, bool IsFuture);
+
+/// <param name="BranchId">Null: the clinic-wide price.</param>
+/// <param name="EffectiveFrom">Null or today: in effect now. A later date: from the start of that day in the clinic's time zone.</param>
+public sealed record SetPriceRequest(Guid? BranchId, decimal Amount, DateOnly? EffectiveFrom);
+
+public sealed record SetServiceDoctorsRequest(IReadOnlyList<ServiceDoctorDto>? Doctors);

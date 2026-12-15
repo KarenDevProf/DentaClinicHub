@@ -59,6 +59,10 @@ test('clinic owner signs in with OTP, sees the clinic menu, switches language an
   await page.getByRole('link', { name: /Demo Dental Kentron/ }).click();
   await expect(page.getByTestId('room').first()).toContainText('Բազկաթոռ 1');
 
+  // Services and prices (task 2.5): the seeded catalog with prices in AMD.
+  await page.getByRole('link', { name: 'Ծառայություններ և գներ' }).click();
+  await expect(page.getByTestId('service-row').filter({ hasText: 'Լուսային պլոմբ' })).toContainText('20');
+
   // 6. Language switch.
   await page.getByLabel('Լեզու').selectOption('ru');
   await expect(menu.getByRole('link', { name: 'Сотрудники' })).toBeVisible();

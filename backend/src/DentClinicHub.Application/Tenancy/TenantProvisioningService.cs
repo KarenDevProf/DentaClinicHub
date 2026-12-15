@@ -1,5 +1,6 @@
 using System.Text.Json;
 using DentClinicHub.Application.Common;
+using DentClinicHub.Domain.Catalog;
 using DentClinicHub.Domain.Clinics;
 using DentClinicHub.Domain.Platform;
 using DentClinicHub.Domain.Tenancy;
@@ -50,6 +51,9 @@ public sealed class TenantProvisioningService(IAppDbContext db, ITenantContext t
 
             // Every clinic starts with one branch named after it; the owner fills in address and hours (task 2.1).
             db.Branches.Add(new Branch(tenant.Id, new BranchDetails(tenant.Name, null, null, null, null), null, now));
+
+            // The ten standard service categories of spec section 07 (task 2.5).
+            db.ServiceCategories.AddRange(ServiceCategory.CreateStandard(tenant.Id));
 
             db.OutboxMessages.Add(new OutboxMessage(
                 tenant.Id,
