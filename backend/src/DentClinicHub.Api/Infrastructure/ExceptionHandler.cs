@@ -26,11 +26,20 @@ internal sealed class ApiExceptionHandler(IProblemDetailsService problemDetails)
         }
 
         httpContext.Response.StatusCode = status;
-        return await problemDetails.TryWriteAsync(new ProblemDetailsContext
+        var context = new ProblemDetailsContext
         {
             HttpContext = httpContext,
             Exception = exception,
             ProblemDetails = { Status = status, Title = title },
-        }).ConfigureAwait(false);
+        };
+
+        // Field and code let the web app show a translated message next to the field.
+        if (exception is DentClinicHub.Domain.DomainValidationException { Field: { } field, Code: { } code })
+        {
+            context.ProblemDetails.Extensions["field"] = field;
+            context.ProblemDetails.Extensions["code"] = code;
+        }
+
+        return await problemDetails.TryWriteAsync(context).ConfigureAwait(false);
     }
 }

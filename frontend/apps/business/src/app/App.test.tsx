@@ -1,9 +1,9 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { initI18n } from '../i18n';
 import { json, signedInUser, stubBff, tenantA, tenantB } from '../test/fakeBff';
+import { renderApp, tenantWith as tenant } from '../test/renderApp';
 
 beforeAll(async () => {
   await initI18n('en');
@@ -12,28 +12,6 @@ beforeAll(async () => {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.resetModules();
-});
-
-async function renderApp(path: string) {
-  window.history.replaceState(null, '', path);
-  // Imported after fetch is stubbed: the API client captures fetch when it is created.
-  const { App } = await import('./App');
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(
-    <QueryClientProvider client={queryClient}>
-      <App />
-    </QueryClientProvider>,
-  );
-}
-
-const tenant = (permissions: string[]) => ({
-  id: tenantA,
-  name: 'Demo Dental A',
-  status: 'Active',
-  defaultLocale: 'hy',
-  timeZoneId: 'Asia/Yerevan',
-  currency: 'AMD',
-  myPermissions: permissions,
 });
 
 describe('App', () => {

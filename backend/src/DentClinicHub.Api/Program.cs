@@ -80,6 +80,7 @@ api.MapGet("/info", (IHostEnvironment env) => new ApiInfoResponse(
         env.EnvironmentName))
     .WithName("GetApiInfo");
 api.MapTenancyEndpoints();
+api.MapClinicEndpoints();
 
 await app.RunAsync();
 return 0;

@@ -29,17 +29,30 @@ export class ApiError extends Error {
   constructor(
     public readonly status: number,
     message: string,
+    /** From a 400 ProblemDetails: the request field (camelCase) and a stable code, see ValidationCodes on the server. */
+    public readonly field?: string,
+    public readonly code?: string,
   ) {
     super(message);
     this.name = 'ApiError';
   }
 }
 
+function toApiError(result: { error?: unknown; response: Response }): ApiError {
+  const status = result.response.status;
+  const problem = (typeof result.error === 'object' && result.error !== null ? result.error : {}) as { field?: unknown; code?: unknown };
+  return new ApiError(
+    status,
+    `${result.response.url} failed with ${status}`,
+    typeof problem.field === 'string' ? problem.field : undefined,
+    typeof problem.code === 'string' ? problem.code : undefined,
+  );
+}
+
 /** Turns an openapi-fetch result into data or a thrown ApiError (for TanStack Query). */
 export function unwrap<T>(result: { data?: T; error?: unknown; response: Response }): T {
   if (result.data === undefined || result.error !== undefined) {
-    const status = result.response.status;
-    throw new ApiError(status, `${result.response.url} failed with ${status}`);
+    throw toApiError(result);
   }
   return result.data;
 }
@@ -47,6 +60,6 @@ export function unwrap<T>(result: { data?: T; error?: unknown; response: Respons
 /** For endpoints without a response body. */
 export function ensureOk(result: { error?: unknown; response: Response }): void {
   if (!result.response.ok) {
-    throw new ApiError(result.response.status, `${result.response.url} failed with ${result.response.status}`);
+    throw toApiError(result);
   }
 }

@@ -3,7 +3,7 @@
  * (TenantResponse.myPermissions). This only hides menu items; the API enforces every permission itself.
  */
 export interface NavItem {
-  key: 'calendar' | 'patients' | 'finance' | 'reports' | 'staff' | 'settings' | 'audit';
+  key: 'calendar' | 'patients' | 'finance' | 'reports' | 'staff' | 'clinic' | 'audit';
   path: string;
   permission: string;
   /** ROADMAP phase that builds the screen; undefined when the screen already works. */
@@ -16,7 +16,7 @@ export const navItems: readonly NavItem[] = [
   { key: 'finance', path: 'finance', permission: 'Finance.Read', phase: 5 },
   { key: 'reports', path: 'reports', permission: 'Reports.Read', phase: 5 },
   { key: 'staff', path: 'staff', permission: 'Employees.Read' },
-  { key: 'settings', path: 'settings', permission: 'Settings.Manage', phase: 2 },
+  { key: 'clinic', path: 'clinic', permission: 'Clinics.Read' },
   { key: 'audit', path: 'audit', permission: 'Audit.Read' },
 ];
 

@@ -27,7 +27,7 @@ test('clinic owner signs in with OTP, sees the clinic menu, switches language an
   // 3. One clinic: the app opens it and the first allowed section.
   await expect(page.getByTestId('tenant-name')).toHaveText('Demo Dental Kentron');
   const menu = page.getByRole('navigation');
-  for (const section of ['Օրացույց', 'Պացիենտներ', 'Ֆինանսներ', 'Աշխատակիցներ', 'Գործողությունների մատյան']) {
+  for (const section of ['Օրացույց', 'Պացիենտներ', 'Ֆինանսներ', 'Աշխատակիցներ', 'Կլինիկա', 'Գործողությունների մատյան']) {
     await expect(menu.getByRole('link', { name: section })).toBeVisible();
   }
 
@@ -36,12 +36,20 @@ test('clinic owner signs in with OTP, sees the clinic menu, switches language an
   await expect(page.getByRole('cell', { name: 'Demo Doctor Kentron' })).toBeVisible();
   await expect(page.getByText('Demo Doctor Arabkir')).toHaveCount(0);
 
-  // 5. Language switch.
+  // 5. Clinic settings (task 2.1): save details, see the branch with its opening hours.
+  await menu.getByRole('link', { name: 'Կլինիկա' }).click();
+  await page.getByLabel('ՀՎՀՀ').fill('01234567');
+  await page.getByRole('button', { name: 'Պահպանել' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Պահպանված է' })).toBeVisible();
+  await page.getByRole('link', { name: 'Մասնաճյուղեր' }).click();
+  await expect(page.getByRole('link', { name: /Demo Dental Kentron/ })).toContainText('09:00–13:00');
+
+  // 6. Language switch.
   await page.getByLabel('Լեզու').selectOption('ru');
   await expect(menu.getByRole('link', { name: 'Сотрудники' })).toBeVisible();
   await page.getByLabel('Язык').selectOption('hy');
 
-  // 6. Sign out ends the BFF session.
+  // 7. Sign out ends the BFF session.
   await page.getByRole('button', { name: 'Ելք' }).click();
   await expect(page.getByRole('link', { name: 'Մուտք' })).toBeVisible();
   const user = await page.request.get('/bff/user');

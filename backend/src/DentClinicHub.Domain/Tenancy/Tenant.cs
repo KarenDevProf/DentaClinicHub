@@ -1,3 +1,4 @@
+using DentClinicHub.Domain.Clinics;
 using DentClinicHub.SharedKernel;
 
 namespace DentClinicHub.Domain.Tenancy;
@@ -33,7 +34,48 @@ public sealed class Tenant : Entity, IAuditable
 
     public DateTimeOffset CreatedAtUtc { get; private set; }
 
+    /// <summary>Supported interface and document languages (v2.1 §2.7).</summary>
+    public static IReadOnlyList<string> SupportedLocales { get; } = ["hy-AM", "ru-RU", "en-US"];
+
+    // Legal and contact details of the clinic (spec section 07). Optional until the owner fills them in.
+    public string? LegalName { get; private set; }
+
+    /// <summary>Taxpayer number (ՀՎՀՀ), printed on invoices and needed for fiscal receipts.</summary>
+    public string? TaxNumber { get; private set; }
+
+    public string? RegistrationNumber { get; private set; }
+
+    public string? Phone { get; private set; }
+
+    public string? Email { get; private set; }
+
+    public string? Website { get; private set; }
+
+    public string? Address { get; private set; }
+
+    public string? City { get; private set; }
+
     public void Rename(string name) => Name = ValidateName(name);
+
+    public void UpdateDetails(ClinicDetails details)
+    {
+        ArgumentNullException.ThrowIfNull(details);
+        if (!SupportedLocales.Contains(details.DefaultLocale))
+        {
+            throw new DomainValidationException("defaultLocale", ValidationCodes.Invalid, "Unsupported language.");
+        }
+
+        Name = FieldRules.Required("name", details.Name, NameMaxLength);
+        LegalName = FieldRules.Optional("legalName", details.LegalName, NameMaxLength);
+        TaxNumber = FieldRules.TaxNumber("taxNumber", details.TaxNumber);
+        RegistrationNumber = FieldRules.Optional("registrationNumber", details.RegistrationNumber, FieldRules.RegistrationNumberMaxLength);
+        Phone = FieldRules.Phone("phone", details.Phone);
+        Email = FieldRules.Email("email", details.Email);
+        Website = FieldRules.Website("website", details.Website);
+        Address = FieldRules.Optional("address", details.Address, FieldRules.AddressMaxLength);
+        City = FieldRules.Optional("city", details.City, FieldRules.CityMaxLength);
+        DefaultLocale = details.DefaultLocale;
+    }
 
     public void Activate()
     {
@@ -58,6 +100,18 @@ public sealed class Tenant : Entity, IAuditable
         return trimmed;
     }
 }
+
+public sealed record ClinicDetails(
+    string Name,
+    string? LegalName,
+    string? TaxNumber,
+    string? RegistrationNumber,
+    string? Phone,
+    string? Email,
+    string? Website,
+    string? Address,
+    string? City,
+    string DefaultLocale);
 
 public enum TenantStatus
 {

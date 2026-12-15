@@ -1,5 +1,6 @@
 using System.Text.Json;
 using DentClinicHub.Application.Common;
+using DentClinicHub.Domain.Clinics;
 using DentClinicHub.Domain.Platform;
 using DentClinicHub.Domain.Tenancy;
 using Microsoft.EntityFrameworkCore;
@@ -46,6 +47,9 @@ public sealed class TenantProvisioningService(IAppDbContext db, ITenantContext t
             membership.Activate();
             membership.AssignRole(roles.Single(r => r.Code == RoleTemplates.ClinicOwner));
             db.Memberships.Add(membership);
+
+            // Every clinic starts with one branch named after it; the owner fills in address and hours (task 2.1).
+            db.Branches.Add(new Branch(tenant.Id, new BranchDetails(tenant.Name, null, null, null, null), null, now));
 
             db.OutboxMessages.Add(new OutboxMessage(
                 tenant.Id,

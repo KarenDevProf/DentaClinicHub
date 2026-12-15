@@ -1,3 +1,4 @@
+using DentClinicHub.Domain.Clinics;
 using DentClinicHub.Domain.Platform;
 using DentClinicHub.Domain.Tenancy;
 using Microsoft.EntityFrameworkCore;
@@ -17,6 +18,10 @@ public interface IAppDbContext
     DbSet<TenantMembership> Memberships { get; }
 
     DbSet<Role> Roles { get; }
+
+    DbSet<Branch> Branches { get; }
+
+    DbSet<ClosureDay> ClosureDays { get; }
 
     DbSet<AuditLogEntry> AuditLog { get; }
 

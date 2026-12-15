@@ -7,6 +7,15 @@ namespace DentClinicHub.Api.Endpoints;
 
 internal static class TenancyEndpoints
 {
+    /// <summary>
+    /// Every private clinic endpoint lives under this group: authenticated, tenant membership checked by
+    /// <see cref="TenantEndpointFilter"/> (foreign clinic = 404). Add RequirePermission to each endpoint.
+    /// </summary>
+    public static RouteGroupBuilder MapTenantGroup(this RouteGroupBuilder api) =>
+        api.MapGroup("/tenants/{tenantId:guid}")
+            .RequireAuthorization()
+            .AddEndpointFilter<TenantEndpointFilter>();
+
     public static void MapTenancyEndpoints(this RouteGroupBuilder api)
     {
         // Not tenant-scoped: the clinics the caller belongs to (clinic selector).
@@ -46,10 +55,7 @@ internal static class TenancyEndpoints
             .RequireAuthorization()
             .WithName("AcceptInvitation");
 
-        var tenant = api.MapGroup("/tenants/{tenantId:guid}")
-            .RequireAuthorization()
-            .AddEndpointFilter<TenantEndpointFilter>()
-            .WithTags("Tenancy");
+        var tenant = api.MapTenantGroup().WithTags("Tenancy");
 
         tenant.MapGet("/", (TenancyQueries q, CancellationToken ct) => q.GetCurrentTenantAsync(ct))
             .WithName("GetTenant");
