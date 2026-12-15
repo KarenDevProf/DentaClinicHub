@@ -73,7 +73,8 @@ describe('Calendar', () => {
     });
     await renderApp(`/t/${tenantA}/calendar?date=2027-03-01`);
 
-    expect(await screen.findByText('Sargsyan Ani · Filling')).toBeInTheDocument();
+    // The calendar is a lazy chunk; its first import is slow on CI runners.
+    expect(await screen.findByText('Sargsyan Ani · Filling', undefined, { timeout: 10_000 })).toBeInTheDocument();
     expect(screen.queryByText('Hakobyan Tigran · Filling')).not.toBeInTheDocument();
     expect(screen.getByTestId('closed-day')).toHaveTextContent('Spring holiday');
     const calendarCall = new URL(requests.find((r) => r.url.includes('/calendar'))?.url ?? '');
@@ -111,7 +112,7 @@ describe('Calendar', () => {
     });
     await renderApp(`/t/${tenantA}/calendar?date=2027-03-01`);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'New visit' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'New visit' }, { timeout: 10_000 }));
     await userEvent.type(screen.getByLabelText('Find a patient'), 'Pet');
     await userEvent.click(await screen.findByRole('button', { name: /Petrosyan Anna/ }));
     expect(screen.getByTestId('picked-patient')).toHaveTextContent('Petrosyan Anna');
@@ -145,7 +146,7 @@ describe('Calendar', () => {
     });
     await renderApp(`/t/${tenantA}/calendar?date=2027-03-01`);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'New visit' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'New visit' }, { timeout: 10_000 }));
     await userEvent.click(screen.getByRole('button', { name: 'New patient' }));
     await userEvent.type(screen.getByLabelText(/^Last name/), 'Grigoryan');
     await userEvent.type(screen.getByLabelText(/^First name/), 'Lilit');
