@@ -1012,6 +1012,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tenants/{tenantId}/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetCalendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tenants/{tenantId}/booking-options": {
         parameters: {
             query?: never;
@@ -1281,6 +1297,21 @@ export interface components {
             isArchived: boolean;
             openingHours: components["schemas"]["OpeningIntervalDto"][];
         };
+        CalendarDoctorDto: {
+            /** Format: uuid */
+            doctorId: string;
+            name: string;
+            color: null | string;
+        };
+        CalendarResponse: {
+            timeZoneId: string;
+            chairs: components["schemas"]["BookingChairDto"][];
+            doctors: components["schemas"]["CalendarDoctorDto"][];
+            openHours: components["schemas"]["TimeIntervalDto"][];
+            doctorHours: components["schemas"]["DoctorIntervalDto"][];
+            absences: components["schemas"]["DoctorAbsenceDto"][];
+            closedDays: components["schemas"]["ClosedDayDto"][];
+        };
         CancelAppointmentRequest: {
             reason: string;
         };
@@ -1314,6 +1345,11 @@ export interface components {
             defaultLocale: string;
             timeZoneId: string;
             currency: string;
+        };
+        ClosedDayDto: {
+            /** Format: date */
+            date: string;
+            name: string;
         };
         ClosureDayResponse: {
             /** Format: uuid */
@@ -1385,6 +1421,23 @@ export interface components {
             /** Format: date-time */
             endLocal: string;
             note: null | string;
+        };
+        DoctorAbsenceDto: {
+            /** Format: uuid */
+            doctorId: string;
+            /** Format: date-time */
+            startAtUtc: string;
+            /** Format: date-time */
+            endAtUtc: string;
+            kind: string;
+        };
+        DoctorIntervalDto: {
+            /** Format: uuid */
+            doctorId: string;
+            /** Format: date-time */
+            startAtUtc: string;
+            /** Format: date-time */
+            endAtUtc: string;
         };
         DoctorScheduleResponse: {
             shifts: components["schemas"]["DoctorShiftDto"][];
@@ -1749,6 +1802,12 @@ export interface components {
             timeZoneId: string;
             currency: string;
             myPermissions?: string[];
+        };
+        TimeIntervalDto: {
+            /** Format: date-time */
+            startAtUtc: string;
+            /** Format: date-time */
+            endAtUtc: string;
         };
         UpdateClinicRequest: {
             name: string;
@@ -3773,6 +3832,32 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetCalendar: {
+        parameters: {
+            query: {
+                branchId: string;
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarResponse"];
                 };
             };
         };

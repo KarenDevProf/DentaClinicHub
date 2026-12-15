@@ -3,3 +3,21 @@
 @theme {
   --font-sans: "Noto Sans", "Noto Sans Armenian", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
+
+/* Calendar grid (task 3.5): hours when the branch or the doctor does not work, absences, cancelled visits. */
+.rbc-time-slot.dch-slot-closed {
+  background-color: var(--color-slate-100);
+}
+.rbc-time-slot.dch-slot-absent {
+  background: repeating-linear-gradient(45deg, var(--color-amber-50), var(--color-amber-50) 6px, var(--color-amber-100) 6px, var(--color-amber-100) 12px);
+}
+.rbc-background-event.dch-absence {
+  background-color: var(--color-amber-200);
+  border-color: var(--color-amber-300);
+  color: var(--color-amber-900);
+  opacity: 0.8;
+}
+.rbc-event.dch-event-inactive {
+  opacity: 0.5;
+  text-decoration: line-through;
+}

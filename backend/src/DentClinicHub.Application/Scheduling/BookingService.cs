@@ -213,19 +213,9 @@ public sealed class BookingService(IAppDbContext db, ITenantContext tenantContex
             throw new NotFoundException();
         }
 
-        var doctorRoleIds = await db.Roles.Where(r => r.Code == RoleTemplates.Doctor).Select(r => r.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
-        var doctors = await (from m in db.Memberships.AsNoTracking()
-                             join u in db.Users.AsNoTracking() on m.UserId equals u.Id
-                             where m.Status == MembershipStatus.Active
-                                   && m.Roles.Any(r => doctorRoleIds.Contains(r.RoleId))
-                                   && db.Employees.Any(e => e.MembershipId == m.Id && e.Branches.Any(b => b.BranchId == branchId))
-                             orderby u.DisplayName
-                             select new BookingDoctorDto(m.Id, u.DisplayName)).ToListAsync(cancellationToken).ConfigureAwait(false);
-        var chairs = await (from c in db.DentalChairs.AsNoTracking()
-                            join r in db.Rooms.AsNoTracking() on c.RoomId equals r.Id
-                            where c.BranchId == branchId && !c.IsArchived && !r.IsArchived
-                            orderby r.Name, c.SortOrder
-                            select new BookingChairDto(c.Id, c.Name, r.Name)).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var doctors = (await BranchResources.DoctorsAsync(db, branchId, cancellationToken).ConfigureAwait(false))
+            .Select(d => new BookingDoctorDto(d.DoctorId, d.Name)).ToList();
+        var chairs = await BranchResources.ChairsAsync(db, branchId, cancellationToken).ConfigureAwait(false);
         var services = await db.Services.AsNoTracking().Include(s => s.Doctors).Where(s => !s.IsArchived).OrderBy(s => s.Name)
             .ToListAsync(cancellationToken).ConfigureAwait(false);
         return new BookingOptionsResponse(

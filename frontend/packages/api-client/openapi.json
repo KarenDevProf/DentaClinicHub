@@ -3545,6 +3545,64 @@
         }
       }
     },
+    "/api/v1/tenants/{tenantId}/calendar": {
+      "get": {
+        "tags": [
+          "Appointments"
+        ],
+        "operationId": "GetCalendar",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/tenants/{tenantId}/booking-options": {
       "get": {
         "tags": [
@@ -4410,6 +4468,82 @@
           }
         }
       },
+      "CalendarDoctorDto": {
+        "required": [
+          "doctorId",
+          "name",
+          "color"
+        ],
+        "type": "object",
+        "properties": {
+          "doctorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "CalendarResponse": {
+        "required": [
+          "timeZoneId",
+          "chairs",
+          "doctors",
+          "openHours",
+          "doctorHours",
+          "absences",
+          "closedDays"
+        ],
+        "type": "object",
+        "properties": {
+          "timeZoneId": {
+            "type": "string"
+          },
+          "chairs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookingChairDto"
+            }
+          },
+          "doctors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CalendarDoctorDto"
+            }
+          },
+          "openHours": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimeIntervalDto"
+            }
+          },
+          "doctorHours": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DoctorIntervalDto"
+            }
+          },
+          "absences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DoctorAbsenceDto"
+            }
+          },
+          "closedDays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClosedDayDto"
+            }
+          }
+        }
+      },
       "CancelAppointmentRequest": {
         "required": [
           "reason"
@@ -4556,6 +4690,22 @@
             "type": "string"
           },
           "currency": {
+            "type": "string"
+          }
+        }
+      },
+      "ClosedDayDto": {
+        "required": [
+          "date",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "name": {
             "type": "string"
           }
         }
@@ -4823,6 +4973,54 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "DoctorAbsenceDto": {
+        "required": [
+          "doctorId",
+          "startAtUtc",
+          "endAtUtc",
+          "kind"
+        ],
+        "type": "object",
+        "properties": {
+          "doctorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "kind": {
+            "type": "string"
+          }
+        }
+      },
+      "DoctorIntervalDto": {
+        "required": [
+          "doctorId",
+          "startAtUtc",
+          "endAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "doctorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endAtUtc": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -6351,6 +6549,23 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "TimeIntervalDto": {
+        "required": [
+          "startAtUtc",
+          "endAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "startAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endAtUtc": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },

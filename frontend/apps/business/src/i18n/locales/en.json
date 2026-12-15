@@ -566,5 +566,42 @@
     "newDate": "New date",
     "newTime": "New time",
     "cancelledBecause": "Cancelled: {{reason}}"
+  },
+  "calendar": {
+    "by": "Columns",
+    "byOption": {
+      "chairs": "By chairs",
+      "doctors": "By doctors"
+    },
+    "status": "Status",
+    "statusActive": "Active visits",
+    "statusAll": "All visits",
+    "newVisit": "New visit",
+    "refreshing": "Refreshing…",
+    "noBranches": "Add a branch first: the calendar shows one branch at a time.",
+    "closedDay": "{{date}}: the clinic is closed ({{name}})",
+    "noPatient": "No patient",
+    "absence": {
+      "Vacation": "Vacation",
+      "SickLeave": "Sick leave",
+      "Training": "Training",
+      "Other": "Away",
+      "ExternalBusy": "Busy elsewhere"
+    },
+    "today": "Today",
+    "previous": "Back",
+    "next": "Next",
+    "day": "Day",
+    "week": "Week",
+    "visit": "Visit",
+    "close": "Close",
+    "patient": "Patient",
+    "changePatient": "Change",
+    "findPatient": "Find a patient",
+    "findPatientHint": "Name, phone or card number, at least 2 characters",
+    "foundPatients": "Patients found",
+    "noPatientsFound": "Nobody found.",
+    "quickPatient": "New patient",
+    "createPatient": "Create card"
   }
 }

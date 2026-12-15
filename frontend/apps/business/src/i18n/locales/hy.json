@@ -566,5 +566,42 @@
     "newDate": "Նոր ամսաթիվ",
     "newTime": "Նոր ժամ",
     "cancelledBecause": "Չեղարկված է՝ {{reason}}"
+  },
+  "calendar": {
+    "by": "Սյունակներ",
+    "byOption": {
+      "chairs": "Ըստ բազկաթոռների",
+      "doctors": "Ըստ բժիշկների"
+    },
+    "status": "Կարգավիճակ",
+    "statusActive": "Ակտիվ գրանցումներ",
+    "statusAll": "Բոլոր գրանցումները",
+    "newVisit": "Նոր գրանցում",
+    "refreshing": "Թարմացվում է…",
+    "noBranches": "Նախ ավելացրեք մասնաճյուղ. օրացույցը ցույց է տալիս մեկ մասնաճյուղ։",
+    "closedDay": "{{date}}՝ կլինիկան չի աշխատում ({{name}})",
+    "noPatient": "Առանց պացիենտի",
+    "absence": {
+      "Vacation": "Արձակուրդ",
+      "SickLeave": "Հիվանդության արձակուրդ",
+      "Training": "Ուսուցում",
+      "Other": "Բացակա",
+      "ExternalBusy": "Զբաղված է այլ տեղում"
+    },
+    "today": "Այսօր",
+    "previous": "Հետ",
+    "next": "Առաջ",
+    "day": "Օր",
+    "week": "Շաբաթ",
+    "visit": "Գրանցում",
+    "close": "Փակել",
+    "patient": "Պացիենտ",
+    "changePatient": "Փոխել",
+    "findPatient": "Գտնել պացիենտին",
+    "findPatientHint": "Անուն, հեռախոս կամ քարտի համար, առնվազն 2 նիշ",
+    "foundPatients": "Գտնված պացիենտներ",
+    "noPatientsFound": "Ոչ ոք չի գտնվել։",
+    "quickPatient": "Նոր պացիենտ",
+    "createPatient": "Ստեղծել քարտ"
   }
 }

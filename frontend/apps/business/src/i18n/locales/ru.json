@@ -566,5 +566,42 @@
     "newDate": "Новая дата",
     "newTime": "Новое время",
     "cancelledBecause": "Отменено: {{reason}}"
+  },
+  "calendar": {
+    "by": "Колонки",
+    "byOption": {
+      "chairs": "По креслам",
+      "doctors": "По врачам"
+    },
+    "status": "Статус",
+    "statusActive": "Активные записи",
+    "statusAll": "Все записи",
+    "newVisit": "Новая запись",
+    "refreshing": "Обновляется…",
+    "noBranches": "Сначала добавьте филиал: календарь показывает один филиал.",
+    "closedDay": "{{date}}: клиника не работает ({{name}})",
+    "noPatient": "Без пациента",
+    "absence": {
+      "Vacation": "Отпуск",
+      "SickLeave": "Больничный",
+      "Training": "Обучение",
+      "Other": "Нет на месте",
+      "ExternalBusy": "Занят вне клиники"
+    },
+    "today": "Сегодня",
+    "previous": "Назад",
+    "next": "Вперёд",
+    "day": "День",
+    "week": "Неделя",
+    "visit": "Запись",
+    "close": "Закрыть",
+    "patient": "Пациент",
+    "changePatient": "Сменить",
+    "findPatient": "Найти пациента",
+    "findPatientHint": "Имя, телефон или номер карты, не меньше 2 символов",
+    "foundPatients": "Найденные пациенты",
+    "noPatientsFound": "Никого не нашли.",
+    "quickPatient": "Новый пациент",
+    "createPatient": "Создать карту"
   }
 }

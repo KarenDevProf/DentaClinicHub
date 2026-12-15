@@ -19,6 +19,10 @@ internal static class AppointmentEndpoints
             .RequirePermission(Permissions.AppointmentsRead)
             .WithName("ListAppointments");
 
+        appointments.MapGet("/calendar", (Guid branchId, DateOnly from, DateOnly to, CalendarService s, CancellationToken ct) => s.GetAsync(branchId, from, to, ct))
+            .RequirePermission(Permissions.AppointmentsRead)
+            .WithName("GetCalendar");
+
         appointments.MapGet("/booking-options", (Guid branchId, BookingService s, CancellationToken ct) => s.GetOptionsAsync(branchId, ct))
             .RequirePermission(Permissions.AppointmentsCreate)
             .WithName("GetBookingOptions");
