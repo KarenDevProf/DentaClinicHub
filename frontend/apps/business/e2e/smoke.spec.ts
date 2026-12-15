@@ -44,6 +44,10 @@ test('clinic owner signs in with OTP, sees the clinic menu, switches language an
   await page.getByRole('link', { name: 'Մասնաճյուղեր' }).click();
   await expect(page.getByRole('link', { name: /Demo Dental Kentron/ })).toContainText('09:00–13:00');
 
+  // Rooms and chairs of the branch (task 2.2).
+  await page.getByRole('link', { name: /Demo Dental Kentron/ }).click();
+  await expect(page.getByTestId('room').first()).toContainText('Բազկաթոռ 1');
+
   // 6. Language switch.
   await page.getByLabel('Լեզու').selectOption('ru');
   await expect(menu.getByRole('link', { name: 'Сотрудники' })).toBeVisible();

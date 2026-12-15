@@ -51,3 +51,42 @@ internal sealed class ClosureDayConfiguration : IEntityTypeConfiguration<Closure
         builder.HasIndex(c => new { c.TenantId, c.Date }).IsUnique().HasFilter("[BranchId] IS NULL").HasDatabaseName("IX_ClosureDays_TenantId_Date_AllBranches");
     }
 }
+
+internal sealed class RoomConfiguration : IEntityTypeConfiguration<Room>
+{
+    public void Configure(EntityTypeBuilder<Room> builder)
+    {
+        builder.ToTable("Rooms");
+        builder.HasKey(r => r.Id);
+        builder.Property(r => r.Id).ValueGeneratedNever();
+        builder.HasAlternateKey(r => new { r.TenantId, r.Id });
+
+        // Target for chairs: (TenantId, BranchId, Id) makes the chair's branch equal to its room's branch.
+        builder.HasAlternateKey(r => new { r.TenantId, r.BranchId, r.Id });
+        builder.Property(r => r.Name).HasMaxLength(FieldRules.ResourceNameMaxLength);
+        builder.HasIndex(r => new { r.TenantId, r.BranchId, r.Name }).IsUnique();
+        builder.HasOne<Branch>().WithMany()
+            .HasForeignKey(r => new { r.TenantId, r.BranchId })
+            .HasPrincipalKey(b => new { b.TenantId, b.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.Property<byte[]>("RowVersion").IsRowVersion();
+    }
+}
+
+internal sealed class DentalChairConfiguration : IEntityTypeConfiguration<DentalChair>
+{
+    public void Configure(EntityTypeBuilder<DentalChair> builder)
+    {
+        builder.ToTable("DentalChairs");
+        builder.HasKey(c => c.Id);
+        builder.Property(c => c.Id).ValueGeneratedNever();
+        builder.HasAlternateKey(c => new { c.TenantId, c.Id });
+        builder.Property(c => c.Name).HasMaxLength(FieldRules.ResourceNameMaxLength);
+        builder.HasIndex(c => new { c.TenantId, c.BranchId, c.Name }).IsUnique();
+        builder.HasOne<Room>().WithMany()
+            .HasForeignKey(c => new { c.TenantId, c.BranchId, c.RoomId })
+            .HasPrincipalKey(r => new { r.TenantId, r.BranchId, r.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.Property<byte[]>("RowVersion").IsRowVersion();
+    }
+}

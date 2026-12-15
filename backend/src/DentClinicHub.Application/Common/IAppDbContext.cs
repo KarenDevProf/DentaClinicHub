@@ -23,6 +23,10 @@ public interface IAppDbContext
 
     DbSet<ClosureDay> ClosureDays { get; }
 
+    DbSet<Room> Rooms { get; }
+
+    DbSet<DentalChair> DentalChairs { get; }
+
     DbSet<AuditLogEntry> AuditLog { get; }
 
     DbSet<OutboxMessage> OutboxMessages { get; }
