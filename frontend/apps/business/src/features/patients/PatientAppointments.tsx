@@ -1,12 +1,20 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { type Appointment, useBookingOptions, useCreateAppointment, usePatientAppointments } from '../../api/appointments';
+import {
+  type Appointment,
+  type StatusChange,
+  useAppointmentActions,
+  useAppointmentHistory,
+  useBookingOptions,
+  useCreateAppointment,
+  usePatientAppointments,
+} from '../../api/appointments';
 import { useBranches } from '../../api/clinic';
 import { ApiError } from '../../api/client';
 import type { Patient } from '../../api/patients';
 import { formatDateTime, zonedTimeToUtc } from '../../app/format';
 import { useCurrentTenant } from '../../app/tenantContext';
-import { PrimaryButton, SelectField, TextField } from '../../components/Form';
+import { PrimaryButton, SecondaryButton, SelectField, TextField } from '../../components/Form';
 import { useFieldError } from '../../components/fieldError';
 import { ErrorState, Loading } from '../../components/States';
 import { usePatientPermissions } from './permissions';
@@ -197,6 +205,105 @@ function BookingForm({ patient, branches }: { patient: Patient; branches: { id: 
   );
 }
 
+const steps = ['confirm', 'arrive', 'start', 'complete', 'no-show'] as const;
+
+/** Buttons come from the server's allowed actions, filtered by the user's permissions (the server checks both again). */
+function AppointmentActions({ a }: { a: Appointment }) {
+  const { t } = useTranslation();
+  const tenant = useCurrentTenant();
+  const granted = new Set(tenant.myPermissions ?? []);
+  const { step, cancel, reschedule } = useAppointmentActions(tenant.id);
+  const [mode, setMode] = useState<'none' | 'cancel' | 'move' | 'history'>('none');
+  const [reason, setReason] = useState('');
+  const [date, setDate] = useState('');
+  const [time, setTime] = useState('');
+  const history = useAppointmentHistory(tenant.id, a.id, mode === 'history');
+  const can = (action: string) => {
+    if (!a.allowedActions.includes(action)) return false;
+    if (action === 'cancel') return granted.has('Appointments.Cancel');
+    if (action === 'start' || action === 'complete') return granted.has('Appointments.Update') && granted.has('MedicalRecords.Create');
+    return granted.has('Appointments.Update');
+  };
+  const error = step.error ?? cancel.error ?? reschedule.error;
+
+  return (
+    <div className="mt-2 space-y-2">
+      <div className="flex flex-wrap gap-2">
+        {steps.filter(can).map((action) => (
+          <SecondaryButton key={action} disabled={step.isPending} onClick={() => step.mutate({ id: a.id, action })}>
+            {t(`booking.action.${action}`)}
+          </SecondaryButton>
+        ))}
+        {can('reschedule') && <SecondaryButton onClick={() => setMode(mode === 'move' ? 'none' : 'move')}>{t('booking.action.reschedule')}</SecondaryButton>}
+        {can('cancel') && <SecondaryButton onClick={() => setMode(mode === 'cancel' ? 'none' : 'cancel')}>{t('booking.action.cancel')}</SecondaryButton>}
+        <SecondaryButton onClick={() => setMode(mode === 'history' ? 'none' : 'history')}>{t('booking.action.history')}</SecondaryButton>
+      </div>
+      {mode === 'cancel' && (
+        <form
+          className="flex flex-wrap items-end gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            cancel.mutate({ id: a.id, reason }, { onSuccess: () => setMode('none') });
+          }}
+        >
+          <div className="w-72">
+            <TextField label={t('booking.cancelReason')} name={`cancel-${a.id}`} value={reason} onChange={setReason} required />
+          </div>
+          <PrimaryButton disabled={cancel.isPending}>{t('booking.action.cancelConfirm')}</PrimaryButton>
+        </form>
+      )}
+      {mode === 'move' && (
+        <form
+          className="flex flex-wrap items-end gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            reschedule.mutate({ id: a.id, startAtUtc: zonedTimeToUtc(date, time, tenant.timeZoneId) }, { onSuccess: () => setMode('none') });
+          }}
+        >
+          <TextField label={t('booking.newDate')} name={`move-date-${a.id}`} type="date" value={date} onChange={setDate} required />
+          <div>
+            <label htmlFor={`field-move-time-${a.id}`} className="block text-sm font-medium text-slate-700">
+              {t('booking.newTime')}
+            </label>
+            <input
+              id={`field-move-time-${a.id}`}
+              type="time"
+              step={300}
+              required
+              value={time}
+              onChange={(e) => setTime(e.target.value)}
+              className="mt-1 block rounded-md border border-slate-300 px-3 py-2 text-sm"
+            />
+          </div>
+          <PrimaryButton disabled={reschedule.isPending}>{t('booking.action.move')}</PrimaryButton>
+        </form>
+      )}
+      {mode === 'history' && history.data && (
+        <ol className="space-y-1 text-xs text-slate-600" data-testid="appointment-history">
+          {history.data.map((h, i) => (
+            <li key={i}>
+              <HistoryLine h={h} />
+            </li>
+          ))}
+        </ol>
+      )}
+      <BookingError error={error} />
+    </div>
+  );
+}
+
+function HistoryLine({ h }: { h: StatusChange }) {
+  const { t, i18n } = useTranslation();
+  const tenant = useCurrentTenant();
+  return (
+    <>
+      {formatDateTime(h.changedAtUtc, i18n.language, tenant.timeZoneId)} · {t(`booking.status.${h.toStatus}`, { defaultValue: h.toStatus })}
+      {h.changedBy && ` · ${h.changedBy}`}
+      {h.reason && ` · ${h.reason}`}
+    </>
+  );
+}
+
 function AppointmentRow({ a }: { a: Appointment }) {
   const { t, i18n } = useTranslation();
   const tenant = useCurrentTenant();
@@ -204,7 +311,9 @@ function AppointmentRow({ a }: { a: Appointment }) {
     <li className={`${cardClass} text-sm`} data-testid="appointment">
       <div className="flex flex-wrap items-center gap-3">
         <span className="font-medium">{formatDateTime(a.startAtUtc, i18n.language, tenant.timeZoneId)}</span>
-        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs">{t(`booking.status.${a.status}`, { defaultValue: a.status })}</span>
+        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs" data-testid="appointment-status">
+          {t(`booking.status.${a.status}`, { defaultValue: a.status })}
+        </span>
         <span>{a.doctorName}</span>
         <span className="text-slate-600">{a.chairName}</span>
       </div>
@@ -213,6 +322,8 @@ function AppointmentRow({ a }: { a: Appointment }) {
           .filter(Boolean)
           .join(' · ')}
       </p>
+      {a.cancelReason && <p className="mt-1 text-slate-600">{t('booking.cancelledBecause', { reason: a.cancelReason })}</p>}
+      <AppointmentActions a={a} />
     </li>
   );
 }

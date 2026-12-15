@@ -99,6 +99,16 @@ test('clinic owner signs in with OTP, sees the clinic menu, switches language an
   await booking.getByRole('button', { name: 'Գրանցել' }).click();
   await expect(booking.getByRole('alert')).toContainText('արդեն զբաղված է');
 
+  // Lifecycle (task 3.4): confirm, then cancel with a reason; the time becomes free again for the next run.
+  const visitRow = page.getByTestId('appointment').filter({ hasText: booked?.time ?? '' }).filter({ hasText: 'Նախատեսված' }).first();
+  await visitRow.getByRole('button', { name: 'Հաստատել' }).click();
+  const confirmedRow = page.getByTestId('appointment').filter({ hasText: booked?.time ?? '' }).filter({ hasText: 'Հաստատված' }).first();
+  await expect(confirmedRow).toBeVisible();
+  await confirmedRow.getByRole('button', { name: 'Չեղարկել', exact: true }).click();
+  await confirmedRow.getByLabel(/^Չեղարկման պատճառ/).fill('Պացիենտը հիվանդ է');
+  await confirmedRow.getByRole('button', { name: 'Չեղարկել այցը' }).click();
+  await expect(page.getByTestId('appointment').filter({ hasText: 'Պացիենտը հիվանդ է' }).first()).toContainText('Չեղարկված');
+
   // 5. Clinic settings (task 2.1): save details, see the branch with its opening hours.
   await menu.getByRole('link', { name: 'Կլինիկա' }).click();
   await page.getByLabel('ՀՎՀՀ').fill('01234567');

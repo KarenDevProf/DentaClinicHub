@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { zonedTimeToUtc } from '../../app/format';
@@ -66,6 +66,8 @@ const visit = {
   notes: null,
   services: [{ serviceId: 's1', name: 'Filling', durationMinutes: 60 }],
   createdAtUtc: '2026-12-15T08:00:00Z',
+  cancelReason: null as string | null,
+  allowedActions: ['confirm', 'arrive', 'cancel', 'reschedule'],
 };
 
 describe('Patient appointments', () => {
@@ -111,6 +113,46 @@ describe('Patient appointments', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('The doctor is already busy at this time');
     await waitFor(() => expect(posted).toHaveLength(2));
     expect(posted[1]?.key).not.toBe(posted[0]?.key);
+  });
+
+  it('offers the allowed steps, cancels with a reason and explains a refused move', async () => {
+    const calls: { url: string; body: unknown }[] = [];
+    let current = visit;
+    stubBff({
+      'GET /bff/user': signedInUser,
+      [`GET ${base}`]: tenantWith(['Patients.Read', 'Appointments.Read', 'Appointments.Update', 'Appointments.Cancel']),
+      [`GET ${base}/patients/p1`]: card,
+      [`GET ${base}/appointments`]: () => json([current]),
+      [`POST ${base}/appointments/a1/reschedule`]: async (request: Request) => {
+        calls.push({ url: 'reschedule', body: await request.clone().json() });
+        return json({ code: 'SLOT_UNAVAILABLE', reason: 'chairBusy' }, 409);
+      },
+      [`POST ${base}/appointments/a1/cancel`]: async (request: Request) => {
+        calls.push({ url: 'cancel', body: await request.clone().json() });
+        current = { ...visit, status: 'Cancelled', cancelReason: 'Ill', allowedActions: [] };
+        return json(current);
+      },
+    });
+    await renderApp(`/t/${tenantA}/patients/p1?tab=appointments`);
+
+    const row = await screen.findByTestId('appointment');
+    expect(within(row).getByRole('button', { name: 'Confirm' })).toBeInTheDocument();
+    expect(within(row).queryByRole('button', { name: 'Start visit' })).not.toBeInTheDocument(); // not allowed yet
+    expect(within(row).queryByRole('button', { name: 'No-show' })).not.toBeInTheDocument();
+
+    await userEvent.click(within(row).getByRole('button', { name: 'Reschedule' }));
+    await userEvent.type(within(row).getByLabelText(/^New date/), '2027-03-03');
+    await userEvent.type(within(row).getByLabelText('New time'), '11:00');
+    await userEvent.click(within(row).getByRole('button', { name: 'Move here' }));
+    expect(await within(row).findByRole('alert')).toHaveTextContent('The chair is already taken at this time');
+    expect(calls[0]).toEqual({ url: 'reschedule', body: { startAtUtc: '2027-03-03T07:00:00.000Z', doctorId: null, chairId: null, durationMinutes: null } });
+
+    await userEvent.click(within(row).getByRole('button', { name: 'Cancel' }));
+    await userEvent.type(within(row).getByLabelText(/^Reason for cancelling/), 'Ill');
+    await userEvent.click(within(row).getByRole('button', { name: 'Cancel the visit' }));
+    await waitFor(() => expect(screen.getByTestId('appointment-status')).toHaveTextContent('Cancelled'));
+    expect(screen.getByTestId('appointment')).toHaveTextContent('Cancelled: Ill');
+    expect(within(screen.getByTestId('appointment')).queryByRole('button', { name: 'Confirm' })).not.toBeInTheDocument();
   });
 
   it('hides the tab without the appointments permission', async () => {

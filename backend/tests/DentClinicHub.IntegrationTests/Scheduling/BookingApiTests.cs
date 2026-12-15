@@ -14,7 +14,7 @@ namespace DentClinicHub.IntegrationTests.Scheduling;
 
 /// <summary>Task 3.3: the booking service on a real SQL Server (locks, re-checks in the transaction, idempotency).</summary>
 [Collection(DatabaseTestGroup.Name)]
-public sealed class BookingApiTests(SqlServerFixture sql) : IAsyncLifetime
+public sealed partial class BookingApiTests(SqlServerFixture sql) : IAsyncLifetime
 {
     private static readonly TimeZoneInfo Yerevan = TimeZoneInfo.FindSystemTimeZoneById("Asia/Yerevan");
 

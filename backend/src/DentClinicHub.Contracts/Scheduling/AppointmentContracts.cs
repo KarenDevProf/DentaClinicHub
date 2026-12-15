@@ -20,6 +20,7 @@ public sealed record CreateAppointmentRequest(
 public sealed record AppointmentServiceDto(Guid ServiceId, string Name, int DurationMinutes);
 
 /// <param name="Status">Scheduled, Confirmed, Arrived, InProgress, Completed, Cancelled or NoShow.</param>
+/// <param name="AllowedActions">Steps the state machine allows now (confirm, arrive, start, complete, no-show, cancel, reschedule); permissions are checked separately.</param>
 public sealed record AppointmentResponse(
     Guid Id,
     Guid BranchId,
@@ -38,7 +39,9 @@ public sealed record AppointmentResponse(
     string? Reason,
     string? Notes,
     IReadOnlyList<AppointmentServiceDto> Services,
-    DateTimeOffset CreatedAtUtc);
+    DateTimeOffset CreatedAtUtc,
+    string? CancelReason,
+    IReadOnlyList<string> AllowedActions);
 
 /// <summary>What the booking form of a branch offers: active doctors working there, active chairs, active services.</summary>
 public sealed record BookingOptionsResponse(
@@ -52,3 +55,12 @@ public sealed record BookingChairDto(Guid ChairId, string Name, string RoomName)
 
 /// <param name="DoctorIds">Doctors who provide the service; empty means any doctor.</param>
 public sealed record BookingServiceDto(Guid ServiceId, string Name, int DurationMinutes, IReadOnlyList<Guid> DoctorIds);
+
+/// <summary>Move a visit in its branch. Doctor and chair stay unless given; the length stays unless given.</summary>
+public sealed record RescheduleAppointmentRequest(DateTimeOffset StartAtUtc, Guid? DoctorId, Guid? ChairId, int? DurationMinutes);
+
+/// <param name="Reason">Required.</param>
+public sealed record CancelAppointmentRequest(string Reason);
+
+/// <summary>One step of the status history: from → to, with who and when.</summary>
+public sealed record AppointmentStatusChangeDto(string? FromStatus, string ToStatus, string? Reason, string? ChangedBy, DateTimeOffset ChangedAtUtc);

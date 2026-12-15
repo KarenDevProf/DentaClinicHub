@@ -18,6 +18,7 @@ internal sealed class ApiExceptionHandler(IProblemDetailsService problemDetails)
             ForbiddenException => (StatusCodes.Status403Forbidden, exception.Message),
             DentClinicHub.Domain.DomainValidationException => (StatusCodes.Status400BadRequest, exception.Message),
             SlotUnavailableException => (StatusCodes.Status409Conflict, "The time slot is not available"),
+            Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException => (StatusCodes.Status409Conflict, "The record was changed by someone else"),
             DomainException => (StatusCodes.Status409Conflict, exception.Message),
             _ => (0, string.Empty),
         };
@@ -47,6 +48,11 @@ internal sealed class ApiExceptionHandler(IProblemDetailsService problemDetails)
         {
             context.ProblemDetails.Extensions["code"] = SlotUnavailableException.Code;
             context.ProblemDetails.Extensions["reason"] = slot.Reason;
+        }
+
+        if (exception is Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException)
+        {
+            context.ProblemDetails.Extensions["code"] = "CONCURRENT_CHANGE";
         }
 
         return await problemDetails.TryWriteAsync(context).ConfigureAwait(false);
