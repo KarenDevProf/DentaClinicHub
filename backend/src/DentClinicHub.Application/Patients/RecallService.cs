@@ -10,7 +10,7 @@ namespace DentClinicHub.Application.Patients;
 /// <summary>
 /// "Time to invite" worklist (v2.1 §4, task 3.9, ADR 0019). Items are kept by <see cref="RecalculateAsync"/> (Worker:
 /// after a completed visit and every night); the list itself is read live, so a newly booked visit removes the patient
-/// at once. Treatment plan items join in phase 4.
+/// at once. A treatment plan item with its own interval is a rule too (task 4.5).
 /// </summary>
 public sealed class RecallService(IAppDbContext db, ITenantContext tenantContext, TimeProvider clock)
 {
@@ -41,11 +41,27 @@ public sealed class RecallService(IAppDbContext db, ITenantContext tenantContext
                            && a.PatientId != null
                            && ruleIds.Contains(item.ServiceId)
                            && (patientId == null || a.PatientId == patientId)
-                     select new CompletedVisit(a.PatientId!.Value, item.ServiceId, a.Id, a.StartAtUtc))
+                     select new CompletedVisit(a.PatientId!.Value, item.ServiceId, a.Id, a.StartAtUtc, null))
                 .ToListAsync(cancellationToken).ConfigureAwait(false);
-        var latest = visits
+
+        // Task 4.5: a plan item with its own interval, done at a completed visit, is a rule for that patient and service.
+        var planVisits = await (from i in db.TreatmentPlanItems.AsNoTracking()
+                                join p in db.Procedures.AsNoTracking() on i.ProcedureId equals p.Id
+                                join e in db.Encounters.AsNoTracking() on p.EncounterId equals e.Id
+                                join a in db.Appointments.AsNoTracking() on e.AppointmentId equals a.Id
+                                where i.RecallIntervalMonths != null
+                                      && i.Status == Domain.Clinical.TreatmentPlanItemStatus.Completed
+                                      && p.VoidedAtUtc == null
+                                      && a.Status == AppointmentStatus.Completed
+                                      && (patientId == null || i.PatientId == patientId)
+                                select new CompletedVisit(i.PatientId, i.ServiceId, a.Id, a.StartAtUtc, i.RecallIntervalMonths))
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+
+        // The latest visit per patient and service; on the same visit the plan item's interval wins over the service's.
+        var latest = visits.Concat(planVisits)
             .GroupBy(v => (v.PatientId, v.ServiceId))
-            .ToDictionary(g => g.Key, g => g.OrderByDescending(v => v.StartAtUtc).ThenByDescending(v => v.AppointmentId).First());
+            .ToDictionary(g => g.Key, g => g.OrderByDescending(v => v.StartAtUtc).ThenByDescending(v => v.ItemIntervalMonths is not null)
+                .ThenByDescending(v => v.AppointmentId).First());
 
         var existing = await db.PatientRecalls
             .Where(r => patientId == null || r.PatientId == patientId)
@@ -54,7 +70,7 @@ public sealed class RecallService(IAppDbContext db, ITenantContext tenantContext
         {
             if (latest.Remove((recall.PatientId, recall.ServiceId), out var visit))
             {
-                recall.Sync(visit.AppointmentId, visit.StartAtUtc, rules[recall.ServiceId]);
+                recall.Sync(visit.AppointmentId, visit.StartAtUtc, visit.ItemIntervalMonths ?? rules[recall.ServiceId]);
             }
             else
             {
@@ -65,7 +81,7 @@ public sealed class RecallService(IAppDbContext db, ITenantContext tenantContext
 
         foreach (var visit in latest.Values)
         {
-            db.PatientRecalls.Add(new PatientRecall(tenantId, visit.PatientId, visit.ServiceId, visit.AppointmentId, visit.StartAtUtc, rules[visit.ServiceId]));
+            db.PatientRecalls.Add(new PatientRecall(tenantId, visit.PatientId, visit.ServiceId, visit.AppointmentId, visit.StartAtUtc, visit.ItemIntervalMonths ?? rules[visit.ServiceId]));
         }
 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -175,5 +191,5 @@ public sealed class RecallService(IAppDbContext db, ITenantContext tenantContext
     private Guid RequireTenant() =>
         tenantContext.TenantId ?? throw new InvalidOperationException("Tenant context is not set.");
 
-    private sealed record CompletedVisit(Guid PatientId, Guid ServiceId, Guid AppointmentId, DateTimeOffset StartAtUtc);
+    private sealed record CompletedVisit(Guid PatientId, Guid ServiceId, Guid AppointmentId, DateTimeOffset StartAtUtc, int? ItemIntervalMonths);
 }

@@ -89,7 +89,7 @@ describe('Diagnoses and procedures at a visit', () => {
     await waitFor(() =>
       expect(sent).toEqual([
         { tooth: 36, code: 'K02.1', text: null },
-        { serviceId: 's1', tooth: 36, surfaces: ['occlusal'], note: null },
+        { serviceId: 's1', tooth: 36, surfaces: ['occlusal'], note: null, treatmentPlanItemId: null },
       ]),
     );
     expect(await screen.findByTestId('procedure-list')).toHaveTextContent('Light-cured filling · Tooth 36 (occlusal) · Demo Doctor');
@@ -128,5 +128,37 @@ describe('Diagnoses and procedures at a visit', () => {
 
     expect(await screen.findByRole('form', { name: 'Add diagnosis' })).toBeInTheDocument();
     expect(screen.queryByRole('form', { name: 'Mark as done' })).not.toBeInTheDocument();
+  });
+
+  it('does an item of an approved plan: service, tooth and surfaces come from the item', async () => {
+    const sent: unknown[] = [];
+    const planItem = {
+      id: 'i1', sequence: 2, serviceId: 's1', serviceName: 'Light-cured filling', tooth: 36, surfaces: ['occlusal'], description: null, price: 20000,
+      discount: 0, total: 20000, currency: 'AMD', doctorId: null, doctorName: null, recallIntervalMonths: null, status: 'Scheduled', appointmentId: 'a1',
+      appointmentStartAtUtc: '2026-12-16T06:00:00Z', appointmentStatus: 'InProgress', procedureId: null, encounterId: null, completedAtUtc: null,
+      cancelReason: null, allowedActions: ['edit', 'changePrice', 'cancel', 'complete'],
+    };
+    stubBff({
+      ...common,
+      [`GET ${base}`]: tenantWith(['Clinics.Read', 'MedicalRecords.Read', 'MedicalRecords.Create', 'Treatments.Read', 'Treatments.Create']),
+      [`GET ${base}/encounters/e1/treatment`]: { diagnoses: [], procedures: [] },
+      [`GET ${base}/patients/p1/treatment-plans`]: {
+        plans: [{ id: 'pl1', title: 'Caries treatment', status: 'InProgress', items: [planItem, { ...planItem, id: 'i2', status: 'Completed', allowedActions: [] }] }],
+      },
+      [`POST ${base}/encounters/e1/procedures`]: async (request: Request) => {
+        sent.push(await request.clone().json());
+        return json({ diagnoses: [], procedures: [{ ...procedure, treatmentPlanItemId: 'i1' }] });
+      },
+    });
+    await renderApp(`/t/${tenantA}/encounters/e1`);
+
+    const done = await screen.findByRole('form', { name: 'Mark as done' });
+    const select = await within(done).findByLabelText('Treatment plan item');
+    expect(within(select).getAllByRole('option')).toHaveLength(2); // the done item is not offered
+    await userEvent.selectOptions(select, 'i1');
+    await userEvent.click(within(done).getByRole('button', { name: 'Mark as done' }));
+
+    await waitFor(() => expect(sent).toEqual([{ serviceId: 's1', tooth: 36, surfaces: ['occlusal'], note: null, treatmentPlanItemId: 'i1' }]));
+    expect(await screen.findByTestId('procedure-list')).toHaveTextContent('for a plan item');
   });
 });

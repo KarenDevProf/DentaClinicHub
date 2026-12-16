@@ -49,6 +49,29 @@ public static class Fdi
             ? [ToothSurfaces.Mesial, ToothSurfaces.Distal, ToothSurfaces.Incisal, ToothSurfaces.Labial, inner]
             : [ToothSurfaces.Mesial, ToothSurfaces.Distal, ToothSurfaces.Occlusal, ToothSurfaces.Buccal, inner];
     }
+
+    /// <summary>
+    /// Checks surfaces chosen for an optional tooth (a procedure, a plan item) and returns them in the tooth's order.
+    /// Surfaces need a tooth; an empty list means the whole tooth or no tooth.
+    /// </summary>
+    public static IReadOnlyList<string> CheckSurfaces(int? tooth, IEnumerable<string>? surfaces)
+    {
+        var chosen = (surfaces ?? []).Distinct(StringComparer.Ordinal).ToList();
+        if (tooth is not { } t)
+        {
+            return chosen.Count == 0
+                ? []
+                : throw new DomainValidationException("surfaces", ValidationCodes.Invalid, "Surfaces need a tooth.");
+        }
+
+        var allowed = SurfacesOf(t);
+        if (chosen.Any(s => !allowed.Contains(s)))
+        {
+            throw new DomainValidationException("surfaces", ValidationCodes.Invalid, $"Tooth {t} has no such surface.");
+        }
+
+        return [.. allowed.Where(chosen.Contains)];
+    }
 }
 
 /// <summary>What a condition describes: something seen on the tooth, or work already in the mouth.</summary>

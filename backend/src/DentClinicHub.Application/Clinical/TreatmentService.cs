@@ -19,6 +19,7 @@ public sealed class TreatmentService(
     IPatientDataProtector protector,
     IResourceLocks locks,
     DentalChartService chart,
+    TreatmentPlanService plans,
     TimeProvider clock)
 {
     public const string AuditEntityType = "EncounterTreatment";
@@ -63,9 +64,15 @@ public sealed class TreatmentService(
         ArgumentNullException.ThrowIfNull(request);
         var tenantId = tenantContext.TenantId ?? throw new InvalidOperationException("No tenant context.");
         var encounter = await LoadOpenEncounterAsync(encounterId, cancellationToken).ConfigureAwait(false);
-        var lockKeys = request.Tooth is { } t && Fdi.IsValid(t)
+        List<string> lockKeys = request.Tooth is { } t && Fdi.IsValid(t)
             ? [LockKeys.Tooth(tenantId, encounter.PatientId, t)]
-            : new[] { $"dch:{tenantId:N}:encounter:{encounterId:N}" };
+            : [$"dch:{tenantId:N}:encounter:{encounterId:N}"];
+        if (request.TreatmentPlanItemId is { } itemId
+            && await db.TreatmentPlanItems.AsNoTracking().Where(i => i.Id == itemId).Select(i => (Guid?)i.PlanId)
+                .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false) is { } planId)
+        {
+            lockKeys.Add(LockKeys.TreatmentPlan(tenantId, planId));
+        }
 
         await locks.RunLockedAsync(lockKeys, async ct =>
         {
@@ -79,6 +86,11 @@ public sealed class TreatmentService(
             var procedure = new Procedure(tenantId, encounter.PatientId, encounter.Id, service.Id, encounter.DoctorId, request.Tooth,
                 [.. (request.Surfaces ?? []).Distinct(StringComparer.Ordinal)], tenantContext.UserId, now);
             db.Procedures.Add(procedure);
+            if (request.TreatmentPlanItemId is { } planItemId)
+            {
+                await plans.CompleteItemAsync(planItemId, procedure, ct).ConfigureAwait(false);
+            }
+
             if (procedure.Tooth is { } tooth && service.ChartCondition is { } effect)
             {
                 await chart.AddProcedureEffectAsync(encounter, tooth, effect, procedure.SurfaceList, request.Note, now, ct).ConfigureAwait(false);
@@ -102,13 +114,20 @@ public sealed class TreatmentService(
     {
         ArgumentNullException.ThrowIfNull(request);
         var encounter = await LoadOpenEncounterAsync(encounterId, cancellationToken).ConfigureAwait(false);
-        var procedure = await db.Procedures.SingleOrDefaultAsync(p => p.Id == procedureId && p.EncounterId == encounterId, cancellationToken).ConfigureAwait(false)
-            ?? throw new NotFoundException();
-        var now = clock.GetUtcNow();
-        procedure.Void(request.Reason, tenantContext.UserId, now);
-        db.OutboxMessages.Add(new OutboxMessage(encounter.TenantId, ProcedureVoidedEvent.Type,
-            JsonSerializer.Serialize(new ProcedureVoidedEvent(procedure.Id, encounter.Id), Json), now));
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        var planId = await db.TreatmentPlanItems.AsNoTracking().Where(i => i.ProcedureId == procedureId).Select(i => (Guid?)i.PlanId)
+            .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        await locks.RunLockedAsync(planId is { } p ? [LockKeys.TreatmentPlan(encounter.TenantId, p)] : [$"dch:{encounter.TenantId:N}:encounter:{encounterId:N}"], async ct =>
+        {
+            var procedure = await db.Procedures.SingleOrDefaultAsync(x => x.Id == procedureId && x.EncounterId == encounterId, ct).ConfigureAwait(false)
+                ?? throw new NotFoundException();
+            var now = clock.GetUtcNow();
+            procedure.Void(request.Reason, tenantContext.UserId, now);
+            await plans.ReopenItemAsync(procedure.Id, now, ct).ConfigureAwait(false);
+            db.OutboxMessages.Add(new OutboxMessage(encounter.TenantId, ProcedureVoidedEvent.Type,
+                JsonSerializer.Serialize(new ProcedureVoidedEvent(procedure.Id, encounter.Id), Json), now));
+            await db.SaveChangesAsync(ct).ConfigureAwait(false);
+            return true;
+        }, cancellationToken).ConfigureAwait(false);
         return await ToResponseAsync(encounterId, cancellationToken).ConfigureAwait(false);
     }
 
@@ -134,7 +153,14 @@ public sealed class TreatmentService(
                                 join u in db.Users.AsNoTracking() on m.UserId equals u.Id
                                 where p.EncounterId == encounterId
                                 orderby p.PerformedAtUtc
-                                select new { p, s.Name, s.ChartCondition, Doctor = u.DisplayName })
+                                select new
+                                {
+                                    p,
+                                    s.Name,
+                                    s.ChartCondition,
+                                    Doctor = u.DisplayName,
+                                    ItemId = db.TreatmentPlanItems.Where(i => i.ProcedureId == p.Id).Select(i => (Guid?)i.Id).FirstOrDefault(),
+                                })
             .ToListAsync(cancellationToken).ConfigureAwait(false);
         var userIds = diagnoses.SelectMany(d => new[] { d.CreatedByUserId, d.WithdrawnByUserId })
             .Concat(procedures.Select(x => x.p.PerformedByUserId))
@@ -152,7 +178,7 @@ public sealed class TreatmentService(
                     d.WithdrawnAtUtc, Name(d.WithdrawnByUserId), d.WithdrawnReason);
             })],
             [.. procedures.Select(x => new ProcedureDto(x.p.Id, x.p.EncounterId, x.p.ServiceId, x.Name, x.p.Tooth, x.p.SurfaceList,
-                x.p.Tooth is null ? null : x.ChartCondition, x.Doctor, Name(x.p.PerformedByUserId), x.p.PerformedAtUtc, x.p.VoidedAtUtc, x.p.VoidReason))]);
+                x.p.Tooth is null ? null : x.ChartCondition, x.Doctor, Name(x.p.PerformedByUserId), x.p.PerformedAtUtc, x.p.VoidedAtUtc, x.p.VoidReason, x.ItemId))]);
     }
 
     /// <summary>The stored shape (encrypted as a whole); new fields must be optional so old rows still read.</summary>

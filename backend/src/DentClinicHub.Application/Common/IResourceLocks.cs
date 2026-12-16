@@ -26,4 +26,7 @@ public static class LockKeys
 
     /// <summary>One save of a tooth at a time (task 4.3), so two versions of it cannot get the same number.</summary>
     public static string Tooth(Guid tenantId, Guid patientId, int tooth) => $"dch:{tenantId:N}:tooth:{patientId:N}:{tooth}";
+
+    /// <summary>One change of a treatment plan at a time (task 4.5): items, statuses and the history stay consistent.</summary>
+    public static string TreatmentPlan(Guid tenantId, Guid planId) => $"dch:{tenantId:N}:plan:{planId:N}";
 }

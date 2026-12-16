@@ -86,7 +86,7 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
             await AddOwnerProfileAsync(db, TenantA, "owner@a.test", branchA.Id, ct);
             await AddPatientAsync(sp, db, TenantA, "Petrosyan", "Anna", ct);
             await db.SaveChangesAsync(ct);
-            await AddAppointmentAsync(db, TenantA, ct);
+            await AddAppointmentAsync(sp, db, TenantA, ct);
         }
 
         using (tenantContext.UseTenant(TenantB))
@@ -101,7 +101,7 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
             await AddOwnerProfileAsync(db, TenantB, "owner@b.test", branchB.Id, ct);
             await AddPatientAsync(sp, db, TenantB, "Petrosyan", "Bella", ct);
             await db.SaveChangesAsync(ct);
-            await AddAppointmentAsync(db, TenantB, ct);
+            await AddAppointmentAsync(sp, db, TenantB, ct);
         }
     }
 
@@ -175,7 +175,7 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
     }
 
     /// <summary>A past visit per clinic (doctor who works in both, the clinic's chair and first patient): rows for the scheduling tables.</summary>
-    private static async Task AddAppointmentAsync(AppDbContext db, Guid tenantId, CancellationToken ct)
+    private static async Task AddAppointmentAsync(IServiceProvider sp, AppDbContext db, Guid tenantId, CancellationToken ct)
     {
         var doctorUserId = await db.Users.Where(u => u.Email == "doctor@ab.test").Select(u => u.Id).SingleAsync(ct);
         var doctor = await db.Memberships.SingleAsync(m => m.UserId == doctorUserId, ct);
@@ -196,7 +196,19 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
         db.ClinicalNotes.Add(note);
         db.ClinicalNoteRevisions.Add(note.Finalize(new ClinicalNoteContent("Check-up", null, null, null), "{}", null, start));
         db.Diagnoses.Add(new Diagnosis(tenantId, patient.Id, encounter.Id, 36, "{}", null, start)); // task 4.4
-        db.Procedures.Add(new Procedure(tenantId, patient.Id, encounter.Id, service.Id, doctor.Id, 36, ["occlusal"], null, start));
+        var procedure = new Procedure(tenantId, patient.Id, encounter.Id, service.Id, doctor.Id, 36, ["occlusal"], null, start);
+        db.Procedures.Add(procedure);
+
+        // An approved treatment plan with an item done at that visit, and its history (task 4.5).
+        var plan = new TreatmentPlan(tenantId, patient.Id, null, sp.GetRequiredService<IPatientDataProtector>().Protect("{\"title\":\"Fixture plan\"}"), null, start);
+        db.TreatmentPlans.Add(plan);
+        var item = new TreatmentPlanItem(tenantId, plan, service.Id, 36, ["occlusal"], 20000m, 1);
+        db.TreatmentPlanItems.Add(item);
+        plan.Propose([item]);
+        plan.Approve(null, start);
+        item.Complete(procedure.Id, start);
+        plan.Refresh([item]);
+        db.TreatmentPlanChanges.Add(new TreatmentPlanChange(tenantId, plan.Id, null, TreatmentPlanChange.Created, null, start));
 
         // A recall item per clinic (task 3.9), so the isolation tests cover the table.
         db.PatientRecalls.Add(new PatientRecall(tenantId, patient.Id, service.Id, appointment.Id, start, 6));

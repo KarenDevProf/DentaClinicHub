@@ -106,7 +106,9 @@
     "notFound": "Not found",
     "ambiguous": "Matches more than one record",
     "inPast": "This time has already passed",
-    "contradictory": "These conditions exclude each other"
+    "contradictory": "These conditions exclude each other",
+    "invalidTransition": "This step is not available now — refresh the page",
+    "tooMany": "Too many items"
   },
   "clinic": {
     "tabs": "Clinic sections",
@@ -430,7 +432,8 @@
       "appointments": "Appointments",
       "medical": "Medical history",
       "encounters": "Visits",
-      "chart": "Dental chart"
+      "chart": "Dental chart",
+      "plans": "Treatment plans"
     },
     "minor": "Minor",
     "consentOk": "Data consent on file",
@@ -973,7 +976,10 @@
     "hideBeforeAfter": "Hide before/after",
     "noChanges": "The dental chart was not changed at this visit",
     "before": "Before the visit",
-    "after": "After the visit"
+    "after": "After the visit",
+    "planItem": "Treatment plan item",
+    "noPlanItem": "— not from a plan —",
+    "planItemDone": "for a plan item"
   },
   "diagnosis": {
     "code": {
@@ -997,6 +1003,74 @@
       "K07_3": "Anomalies of tooth position",
       "K08_1": "Loss of teeth (extraction, accident, periodontal disease)",
       "K12_0": "Recurrent oral aphthae"
+    }
+  },
+  "plan": {
+    "create": "Create plan",
+    "title": "Plan title",
+    "none": "No treatment plans yet.",
+    "approvalHint": "Approval records that the patient agreed to the plan and its cost; it does not mean a medical result.",
+    "status": {
+      "Draft": "Draft",
+      "Proposed": "Proposed",
+      "Approved": "Approved",
+      "InProgress": "In progress",
+      "Completed": "Completed",
+      "Cancelled": "Cancelled"
+    },
+    "createdBy": "Created by {{name}}, {{date}}",
+    "approvedBy": "approved by {{name}}, {{date}}",
+    "cancelledReason": "Cancelled: {{reason}}",
+    "item": {
+      "service": "Service",
+      "doctor": "Doctor",
+      "price": "Price",
+      "discount": "Discount",
+      "total": "Total",
+      "status": "Status",
+      "description": "Description",
+      "recall": "Invite again after, months",
+      "recallIn": "Invite again after {{months}} months",
+      "serviceRecall": "Service rule: {{months}} months"
+    },
+    "total": "Plan total",
+    "done": "done: {{amount}}",
+    "noItems": "The plan has no items yet.",
+    "propose": "Propose to the patient",
+    "returnToDraft": "Back to draft",
+    "approve": "Patient agrees",
+    "approvalNote": "How the consent was given (optional)",
+    "cancel": "Cancel plan",
+    "cancelConfirm": "Cancel",
+    "moveUp": "Up",
+    "moveDown": "Down",
+    "book": "Book",
+    "changePrice": "Change price",
+    "cancelItem": "Cancel item",
+    "noPrice": "no price",
+    "addItem": "Add item",
+    "history": "Plan history",
+    "itemStatus": {
+      "Planned": "Planned",
+      "Scheduled": "Booked",
+      "Completed": "Done",
+      "Cancelled": "Cancelled"
+    },
+    "action": {
+      "created": "Plan created",
+      "proposed": "Proposed to the patient",
+      "returnedToDraft": "Back to draft",
+      "approved": "Approved",
+      "started": "Work started",
+      "completed": "Plan completed",
+      "reopened": "Plan in progress again",
+      "cancelled": "Plan cancelled",
+      "itemAdded": "Item {{n}} added",
+      "itemPriceChanged": "Item {{n}} price changed",
+      "itemScheduled": "Item {{n}}: visit booked",
+      "itemCompleted": "Item {{n}} done",
+      "itemReopened": "Item {{n}} to be done again",
+      "itemCancelled": "Item {{n}} cancelled"
     }
   }
 }
