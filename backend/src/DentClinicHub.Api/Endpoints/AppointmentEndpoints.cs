@@ -27,6 +27,32 @@ internal static class AppointmentEndpoints
             .RequirePermission(Permissions.AppointmentsCreate)
             .WithName("GetBookingOptions");
 
+        // Free start times for the booking form (task 3.7): a suggestion, the booking engine decides at booking time.
+        appointments.MapGet("/availability", (
+                    Guid branchId,
+                    [FromQuery] Guid[]? serviceIds,
+                    Guid? doctorId,
+                    Guid? chairId,
+                    int? durationMinutes,
+                    DateOnly? from,
+                    int? days,
+                    int? step,
+                    int? limit,
+                    AvailabilityService s,
+                    CancellationToken ct) =>
+                s.FindAsync(branchId, serviceIds ?? [], doctorId, chairId, durationMinutes, from, days ?? 14, step ?? 15, limit ?? 10, ct))
+            .RequirePermission(Permissions.AppointmentsRead)
+            .WithName("FindFreeSlots");
+
+        // A repeated series: each visit is booked on its own; dates that do not fit come back in "skipped".
+        appointments.MapPost("/appointments/series", (
+                    CreateAppointmentSeriesRequest request,
+                    [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey,
+                    BookingService s,
+                    CancellationToken ct) => s.CreateSeriesAsync(request, idempotencyKey, ct))
+            .RequirePermission(Permissions.AppointmentsCreate)
+            .WithName("CreateAppointmentSeries");
+
         appointments.MapGet("/appointments/{appointmentId:guid}", (Guid appointmentId, BookingService s, CancellationToken ct) => s.GetAsync(appointmentId, ct))
             .RequirePermission(Permissions.AppointmentsRead)
             .WithName("GetAppointment");

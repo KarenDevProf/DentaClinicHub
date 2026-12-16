@@ -70,6 +70,66 @@ public sealed class BookingService(IAppDbContext db, ITenantContext tenantContex
             cancellationToken).ConfigureAwait(false);
     }
 
+    public const int MaxSeriesCount = 12;
+    public const int MaxSeriesIntervalWeeks = 52;
+
+    /// <summary>
+    /// Books a series (e.g. every 4 weeks) visit by visit through <see cref="CreateAsync"/>: each visit is locked and
+    /// checked on its own, a date that does not fit is reported and skipped. Visit i of a retried request uses the key
+    /// "{key}:{i}", so a repeat after a lost answer books nothing twice.
+    /// </summary>
+    public async Task<AppointmentSeriesResponse> CreateSeriesAsync(CreateAppointmentSeriesRequest request, string? idempotencyKey, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (request.Count is < 2 or > MaxSeriesCount)
+        {
+            throw new DomainValidationException("count", ValidationCodes.Invalid, $"2–{MaxSeriesCount} visits.");
+        }
+
+        if (request.IntervalWeeks is < 1 or > MaxSeriesIntervalWeeks)
+        {
+            throw new DomainValidationException("intervalWeeks", ValidationCodes.Invalid, $"Every 1–{MaxSeriesIntervalWeeks} weeks.");
+        }
+
+        var key = NormalizeKey(idempotencyKey);
+        if (key is not null && key.Length > IdempotencyRecord.KeyMaxLength - 3)
+        {
+            throw new DomainValidationException("Idempotency-Key", ValidationCodes.Invalid, $"At most {IdempotencyRecord.KeyMaxLength - 3} characters for a series.");
+        }
+
+        var branch = await db.Branches.AsNoTracking().SingleOrDefaultAsync(b => b.Id == request.BranchId, cancellationToken).ConfigureAwait(false)
+            ?? throw new DomainValidationException("branchId", ValidationCodes.Invalid, "Unknown branch.");
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(branch.TimeZoneId);
+        var firstLocal = BranchClock.ToLocal(request.FirstStartAtUtc.ToUniversalTime(), zone);
+
+        var created = new List<AppointmentResponse>();
+        var skipped = new List<SeriesSkippedDto>();
+        for (var i = 0; i < request.Count; i++)
+        {
+            // Same clinic time each time, also across a clock change.
+            var local = firstLocal.AddDays(7 * request.IntervalWeeks * i);
+            var start = BranchClock.ToUtc(DateOnly.FromDateTime(local), TimeOnly.FromDateTime(local), zone);
+            var item = new CreateAppointmentRequest(
+                request.BranchId, request.PatientId, request.DoctorId, request.ChairId, start, request.ServiceIds, request.DurationMinutes,
+                request.Source, request.Reason, request.Notes);
+            try
+            {
+                created.Add(await CreateAsync(item, key is null ? null : $"{key}:{i}", cancellationToken).ConfigureAwait(false));
+            }
+            catch (SlotUnavailableException e)
+            {
+                skipped.Add(new SeriesSkippedDto(start, e.Reason));
+            }
+            catch (DomainValidationException e) when (i > 0 || e.Code == ValidationCodes.InPast)
+            {
+                // A wrong request (unknown patient, service not provided…) fails on the first visit and answers 400.
+                skipped.Add(new SeriesSkippedDto(start, e.Code ?? ValidationCodes.Invalid));
+            }
+        }
+
+        return new AppointmentSeriesResponse(created, skipped);
+    }
+
     public async Task<AppointmentResponse> GetAsync(Guid appointmentId, CancellationToken cancellationToken)
     {
         var appointment = await db.Appointments.AsNoTracking().Include(a => a.Services)

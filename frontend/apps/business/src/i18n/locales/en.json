@@ -612,5 +612,21 @@
   },
   "connection": {
     "offline": "No internet connection. The screen shows the last loaded data; changes will not be saved until the connection is back."
+  },
+  "freeSlots": {
+    "find": "Nearest free time",
+    "anyDoctor": "Any doctor",
+    "needService": "Choose a service or enter the duration",
+    "list": "Free times",
+    "none": "No free time in the next two weeks."
+  },
+  "series": {
+    "title": "Repeat",
+    "repeat": "Repeat the visit",
+    "every": "Every",
+    "weeks": "{{count}} wk.",
+    "count": "Visits in total",
+    "created": "Booked: {{count}}",
+    "skipped": "Not booked: {{count}}"
   }
 }

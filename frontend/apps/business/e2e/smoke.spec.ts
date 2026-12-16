@@ -70,7 +70,7 @@ test('clinic owner signs in with OTP, sees the clinic menu, switches language an
   // Booking (task 3.3): the first free half hour of the doctor's Mon/Wed/Fri mornings; the same time again is refused.
   await page.getByRole('tab', { name: 'Այցեր' }).click();
   const booking = page.getByRole('form', { name: 'Գրանցել այցի' });
-  await expect(booking.getByLabel('Բժիշկ')).not.toHaveValue('');
+  await expect(booking.getByLabel('Բժիշկ', { exact: true })).not.toHaveValue('');
   await booking.getByLabel(/^Տևողություն/).fill('30');
   const yerevanToday = new Date(Date.now() + 4 * 3600_000);
   const workDays = Array.from({ length: 30 }, (_, i) => new Date(yerevanToday.getTime() + (i + 1) * 86_400_000))
@@ -150,6 +150,17 @@ test('clinic owner signs in with OTP, sees the clinic menu, switches language an
   await card.getByRole('button', { name: 'Հաստատել' }).click();
   await expect(card).toContainText('Հաստատված');
   await expect(page.getByTestId('print-row').filter({ hasText: new RegExp(`^${booked?.time ?? ''}–`) })).toHaveCount(1);
+
+  // Free time (task 3.7): the server suggests the nearest free start, the form takes it and the booking goes through.
+  await page.getByRole('button', { name: 'Նոր գրանցում' }).click();
+  const quick = page.getByRole('form', { name: 'Նոր գրանցում' });
+  await quick.getByLabel('Գտնել պացիենտին').fill('Demoyan Anna');
+  await quick.getByRole('button', { name: /Դեմոյան Աննա/ }).click();
+  await quick.getByLabel(/^Տևողություն/).fill('30');
+  await quick.getByRole('button', { name: 'Մոտակա ազատ ժամը' }).click();
+  await quick.getByRole('list', { name: 'Ազատ ժամեր' }).getByRole('button').first().click();
+  await quick.getByRole('button', { name: 'Գրանցել' }).click();
+  await expect(quick).toHaveCount(0);
 
   // 5. Clinic settings (task 2.1): save details, see the branch with its opening hours.
   await menu.getByRole('link', { name: 'Կլինիկա' }).click();
