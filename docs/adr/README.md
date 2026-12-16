@@ -24,3 +24,4 @@
 | [0017](0017-free-slots-and-series.md) | Свободное время и серийные записи | принято |
 | [0018](0018-worker-outbox-hangfire.md) | Worker, Outbox и Hangfire | принято |
 | [0019](0019-recall.md) | Повторные визиты (recall) | принято |
+| [0020](0020-data-import.md) | Импорт пациентов и прайса из Excel/CSV | принято |

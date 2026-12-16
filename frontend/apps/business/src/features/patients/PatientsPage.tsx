@@ -56,7 +56,12 @@ function PatientList() {
           </Link>
         )}
         {canCreate && (
-          <Link to="new" className={`${canSeeAppointments ? '' : 'ml-auto '}rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800`}>
+          <Link to="import" className={`${canSeeAppointments ? '' : 'ml-auto '}rounded-md bg-white px-4 py-2 text-sm font-medium text-teal-700 shadow-sm ring-1 ring-slate-300 hover:bg-slate-50`}>
+            {t('dataImport.open')}
+          </Link>
+        )}
+        {canCreate && (
+          <Link to="new" className={`rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800`}>
             {t('patients.add')}
           </Link>
         )}

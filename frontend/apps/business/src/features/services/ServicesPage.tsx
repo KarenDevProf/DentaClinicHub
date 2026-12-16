@@ -88,9 +88,14 @@ export function ServicesPage() {
   return (
     <div>
       {canManage && (
-        <Link to="new" className="inline-block rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800">
-          {t('services.add')}
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link to="new" className="inline-block rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800">
+            {t('services.add')}
+          </Link>
+          <Link to="import" className="inline-block rounded-md bg-white px-4 py-2 text-sm font-medium text-teal-700 shadow-sm ring-1 ring-slate-300 hover:bg-slate-50">
+            {t('dataImport.open')}
+          </Link>
+        </div>
       )}
       {services.data.length === 0 ? (
         <p className="mt-4 text-slate-500">{t('services.empty')}</p>
