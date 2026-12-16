@@ -60,6 +60,41 @@ public static partial class ImportValues
         return false;
     }
 
+    /// <summary>
+    /// A time of day: "9:30", "09:30", "09:30:00", a time cell read as a date-time, or Excel's day fraction (0.395833 =
+    /// 09:30). Rounded to the minute.
+    /// </summary>
+    public static bool TryTime(string? text, out TimeOnly? value)
+    {
+        value = null;
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return true;
+        }
+
+        var trimmed = text.Trim();
+        if (TimeOnly.TryParseExact(trimmed, ["H:mm", "HH:mm", "H:mm:ss", "HH:mm:ss", "H.mm", "HH.mm"], CultureInfo.InvariantCulture, DateTimeStyles.None, out var time))
+        {
+            value = new TimeOnly(time.Hour, time.Minute);
+            return true;
+        }
+
+        if (DateTime.TryParseExact(trimmed, ["yyyy-MM-dd HH:mm:ss", "yyyy-MM-ddTHH:mm:ss"], CultureInfo.InvariantCulture, DateTimeStyles.None, out var dateTime))
+        {
+            value = new TimeOnly(dateTime.Hour, dateTime.Minute);
+            return true;
+        }
+
+        if (double.TryParse(trimmed, NumberStyles.Float, CultureInfo.InvariantCulture, out var fraction) && fraction is > 0 and < 1)
+        {
+            var minutes = (int)Math.Round(fraction * 24 * 60);
+            value = minutes < 24 * 60 ? new TimeOnly(minutes / 60, minutes % 60) : null;
+            return value is not null;
+        }
+
+        return false;
+    }
+
     public static bool TryGender(string? text, out Gender? value)
     {
         value = null;

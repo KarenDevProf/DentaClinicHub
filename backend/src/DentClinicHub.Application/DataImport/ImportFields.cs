@@ -47,7 +47,28 @@ public static class ImportFields
         new("recallIntervalMonths", false, "Կրկնակի այց (ամիս)", "Повторный визит (мес)", "Recall (months)", "recall"),
     ];
 
-    public static IReadOnlyList<ImportField> For(ImportKind kind) => kind == ImportKind.Patients ? Patients : Services;
+    /// <summary>Future appointments (task 3.11). The patient is found by card number or, failing that, by phone.</summary>
+    public static IReadOnlyList<ImportField> Appointments { get; } =
+    [
+        new("date", true, "Ամսաթիվ", "Дата", "Date", "день", "day"),
+        new("time", true, "Ժամ", "Время", "Time", "начало", "start", "սկիզբ"),
+        new("durationMinutes", false, "Տևողություն (րոպե)", "Длительность (мин)", "Duration (min)", "duration", "длительность", "տևողություն", "minutes", "минуты"),
+        new("doctor", true, "Բժիշկ", "Врач", "Doctor", "доктор", "dentist"),
+        new("chair", false, "Բազկաթոռ", "Кресло", "Chair"),
+        new("branch", false, "Մասնաճյուղ", "Филиал", "Branch"),
+        new("patientNumber", false, "Քարտի համար", "Номер карты", "Card number", "карта", "card", "patient number", "№"),
+        new("phone", false, "Հեռախոս", "Телефон", "Phone", "mobile", "tel", "моб", "мобильный"),
+        new("patientName", false, "Պացիենտ", "Пациент", "Patient", "фио", "name", "անուն"),
+        new("service", false, "Ծառայություն", "Услуга", "Service", "процедура"),
+        new("reason", false, "Այցի պատճառ", "Причина визита", "Reason", "причина", "comment", "комментарий"),
+    ];
+
+    public static IReadOnlyList<ImportField> For(ImportKind kind) => kind switch
+    {
+        ImportKind.Patients => Patients,
+        ImportKind.Services => Services,
+        _ => Appointments,
+    };
 
     /// <summary>Template header: the label, with "*" for required fields.</summary>
     public static IReadOnlyList<string> TemplateHeaders(ImportKind kind, string language) =>

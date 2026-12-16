@@ -101,6 +101,12 @@ public static class ValidationCodes
     /// <summary>The status change is not allowed from the current status.</summary>
     public const string InvalidTransition = "invalidTransition";
 
+    /// <summary>Nothing matches the given reference (an imported card number, a doctor's name).</summary>
+    public const string NotFound = "notFound";
+
+    /// <summary>The reference matches more than one record (e.g. a phone shared by several patients).</summary>
+    public const string Ambiguous = "ambiguous";
+
     /// <summary>The action is allowed only later (e.g. a no-show after the start time).</summary>
     public const string TooEarly = "tooEarly";
 }

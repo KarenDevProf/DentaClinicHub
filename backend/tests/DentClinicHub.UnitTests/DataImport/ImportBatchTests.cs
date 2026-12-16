@@ -34,6 +34,21 @@ public sealed class ImportBatchTests
     }
 
     [Fact]
+    public void An_appointment_commit_is_marked_first_and_can_be_resumed_but_not_discarded()
+    {
+        var batch = Draft();
+
+        batch.StartCommit();
+        batch.StartCommit(); // an interrupted commit runs again
+
+        Assert.Equal(ImportStatus.Committing, batch.Status);
+        Assert.Throws<DomainValidationException>(() => batch.Discard(Now));
+        batch.Commit(1, 0, Now);
+        Assert.Equal(ImportStatus.Committed, batch.Status);
+        Assert.Throws<DomainValidationException>(() => batch.StartCommit());
+    }
+
+    [Fact]
     public void Finishing_a_row_drops_its_cells()
     {
         var row = new ImportRow(Guid.CreateVersion7(), Guid.CreateVersion7(), 2, "[\"Doe\",\"Jane\"]");

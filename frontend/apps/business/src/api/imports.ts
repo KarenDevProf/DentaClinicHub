@@ -2,7 +2,18 @@ import type { Schemas } from '@dch/api-client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, unwrap } from './client';
 
-export type ImportKind = 'patients' | 'services';
+export type ImportKind = 'patients' | 'services' | 'appointments';
+
+/*
+ * The three kinds have the same routes and types (one server endpoint set per kind), so the typed client is called with
+ * the patients path and the kind put in at run time.
+ */
+type P = '/api/v1/tenants/{tenantId}/imports/patients';
+type B = '/api/v1/tenants/{tenantId}/imports/patients/{batchId}';
+const list = (kind: ImportKind) => `/api/v1/tenants/{tenantId}/imports/${kind}` as P;
+const one = (kind: ImportKind) => `/api/v1/tenants/{tenantId}/imports/${kind}/{batchId}` as B;
+const mappingPath = (kind: ImportKind) => `/api/v1/tenants/{tenantId}/imports/${kind}/{batchId}/mapping` as `${B}/mapping`;
+const commitPath = (kind: ImportKind) => `/api/v1/tenants/{tenantId}/imports/${kind}/{batchId}/commit` as `${B}/commit`;
 export type ImportBatch = Schemas['ImportBatchResponse'];
 export type ImportRow = Schemas['ImportRowResponse'];
 export type ImportHistoryItem = Schemas['ImportHistoryItem'];
@@ -22,11 +33,7 @@ export function useImportHistory(tenantId: string, kind: ImportKind) {
     queryKey: keys.all(tenantId, kind),
     queryFn: async ({ signal }) => {
       const params = { params: { path: { tenantId } }, signal };
-      return unwrap(
-        kind === 'patients'
-          ? await api.GET('/api/v1/tenants/{tenantId}/imports/patients', params)
-          : await api.GET('/api/v1/tenants/{tenantId}/imports/services', params),
-      );
+      return unwrap(await api.GET(list(kind), params));
     },
   });
 }
@@ -38,11 +45,7 @@ export function useImportBatch(tenantId: string, kind: ImportKind, batchId: stri
     enabled: batchId !== null,
     queryFn: async ({ signal }) => {
       const params = { params: { path: { tenantId, batchId: batchId ?? '' } }, signal };
-      return unwrap(
-        kind === 'patients'
-          ? await api.GET('/api/v1/tenants/{tenantId}/imports/patients/{batchId}', params)
-          : await api.GET('/api/v1/tenants/{tenantId}/imports/services/{batchId}', params),
-      );
+      return unwrap(await api.GET(one(kind), params));
     },
   });
 }
@@ -60,33 +63,21 @@ export function useImportActions(tenantId: string, kind: ImportKind) {
       const form = new FormData();
       form.append('file', file);
       const request = { params: { path: { tenantId } }, body: form as never, bodySerializer: (body: unknown) => body as FormData };
-      return unwrap(
-        kind === 'patients'
-          ? await api.POST('/api/v1/tenants/{tenantId}/imports/patients', request)
-          : await api.POST('/api/v1/tenants/{tenantId}/imports/services', request),
-      );
+      return unwrap(await api.POST(list(kind), request));
     },
     onSuccess: store,
   });
   const saveMapping = useMutation({
     mutationFn: async ({ batchId, mapping }: { batchId: string; mapping: Record<string, number | null> }) => {
       const request = { ...path(batchId), body: { mapping } };
-      return unwrap(
-        kind === 'patients'
-          ? await api.PUT('/api/v1/tenants/{tenantId}/imports/patients/{batchId}/mapping', request)
-          : await api.PUT('/api/v1/tenants/{tenantId}/imports/services/{batchId}/mapping', request),
-      );
+      return unwrap(await api.PUT(mappingPath(kind), request));
     },
     onSuccess: store,
   });
   const commit = useMutation({
     mutationFn: async ({ batchId, includeRows }: { batchId: string; includeRows: number[] }) => {
       const request = { ...path(batchId), body: { includeRows } };
-      return unwrap(
-        kind === 'patients'
-          ? await api.POST('/api/v1/tenants/{tenantId}/imports/patients/{batchId}/commit', request)
-          : await api.POST('/api/v1/tenants/{tenantId}/imports/services/{batchId}/commit', request),
-      );
+      return unwrap(await api.POST(commitPath(kind), request));
     },
     onSuccess: (batch) => {
       store(batch);
@@ -96,11 +87,7 @@ export function useImportActions(tenantId: string, kind: ImportKind) {
   });
   const discard = useMutation({
     mutationFn: async (batchId: string) =>
-      unwrap(
-        kind === 'patients'
-          ? await api.DELETE('/api/v1/tenants/{tenantId}/imports/patients/{batchId}', path(batchId))
-          : await api.DELETE('/api/v1/tenants/{tenantId}/imports/services/{batchId}', path(batchId)),
-      ),
+      unwrap(await api.DELETE(one(kind), path(batchId))),
     onSuccess: store,
   });
   return { upload, saveMapping, commit, discard };

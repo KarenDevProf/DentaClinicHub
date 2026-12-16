@@ -102,7 +102,10 @@
     "notDoctor": "Only doctors have a schedule",
     "hasShifts": "The doctor has working hours in this branch: remove them first",
     "hasActiveServices": "The category has active services: move or archive them first",
-    "alreadyEffective": "A price in effect stays in the history and cannot be deleted"
+    "alreadyEffective": "A price in effect stays in the history and cannot be deleted",
+    "notFound": "Not found",
+    "ambiguous": "Matches more than one record",
+    "inPast": "This time has already passed"
   },
   "clinic": {
     "tabs": "Clinic sections",
@@ -677,20 +680,23 @@
     "open": "Import from Excel/CSV",
     "title": {
       "patients": "Import patients",
-      "services": "Import price list"
+      "services": "Import price list",
+      "appointments": "Import future appointments"
     },
     "back": {
       "patients": "All patients",
-      "services": "All services"
+      "services": "All services",
+      "appointments": "Calendar"
     },
     "hint": {
       "patients": "Download the template or use your old spreadsheet. Last and first name are required. Nothing reaches the patient list before you confirm.",
-      "services": "Download the template or use your price list. Category, name and duration are required. Prices in whole drams."
+      "services": "Download the template or use your price list. Category, name and duration are required. Prices in whole drams.",
+      "appointments": "Each row is booked by the same rules as in the calendar. The patient is found by card number or phone, the doctor by name or email. Up to 500 rows."
     },
     "template": "Template",
     "file": "File",
     "upload": "Upload and check",
-    "limits": ".xlsx or .csv, up to 5 MB and 2000 rows.",
+    "limits": ".xlsx or .csv, up to 5 MB.",
     "history": "Recent imports",
     "createdOf": "created {{created}} of {{total}}",
     "batchStatus": {
@@ -756,6 +762,21 @@
         "classificationCode": "Classification code",
         "healthServiceCode": "ArMed code",
         "recallIntervalMonths": "Recall, months"
+      },
+      "appointments": {
+        "date": "Date",
+        "time": "Time",
+        "durationMinutes": "Duration, min",
+        "doctor": "Doctor",
+        "chair": "Chair",
+        "branch": "Branch",
+        "patientNumber": "Card number",
+        "phone": "Phone",
+        "patientName": "Patient",
+        "service": "Service",
+        "reason": "Reason",
+        "patient": "Patient",
+        "row": "Row"
       }
     },
     "errors": {
@@ -763,7 +784,7 @@
         "required": "The file is empty or has no data rows.",
         "tooLong": "The file is larger than 5 MB.",
         "invalid": "The file cannot be read. Use .xlsx or .csv.",
-        "tooMany": "Too many rows or columns: up to 2000 rows."
+        "tooMany": "Too many rows or columns."
       },
       "mapping": {
         "required": "Choose the columns of the required fields.",
@@ -773,6 +794,7 @@
       "status": {
         "invalidTransition": "The import is already finished."
       }
-    }
+    },
+    "perRow": "Each row is booked on its own; a busy time goes to the report."
   }
 }

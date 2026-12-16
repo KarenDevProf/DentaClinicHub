@@ -26,6 +26,24 @@ public sealed class ImportParsingTests
     }
 
     [Theory]
+    [InlineData("9:30", "09:30")]
+    [InlineData("09:30:00", "09:30")]
+    [InlineData("14.05", "14:05")]
+    [InlineData("1899-12-30 09:30:00", "09:30")]
+    [InlineData("0.395833333", "09:30")] // Excel day fraction
+    public void Times_are_read_in_common_forms(string text, string expected)
+    {
+        Assert.True(ImportValues.TryTime(text, out var time));
+        Assert.Equal(TimeOnly.Parse(expected, System.Globalization.CultureInfo.InvariantCulture), time);
+    }
+
+    [Theory]
+    [InlineData("25:00")]
+    [InlineData("morning")]
+    [InlineData("1.5")]
+    public void Unclear_times_are_refused(string text) => Assert.False(ImportValues.TryTime(text, out _));
+
+    [Theory]
     [InlineData("31.02.1990")]
     [InlineData("03/15/1985")]
     [InlineData("yesterday")]

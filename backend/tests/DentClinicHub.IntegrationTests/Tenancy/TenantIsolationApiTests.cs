@@ -70,6 +70,7 @@ public sealed class TenantIsolationApiTests(SqlServerFixture sql) : IAsyncLifeti
     [InlineData("/recalls")]
     [InlineData("/imports/patients")]
     [InlineData("/imports/services")]
+    [InlineData("/imports/appointments")]
     [InlineData("/imports/patients/template")]
     public async Task Owner_of_A_gets_404_for_every_route_of_B(string path)
     {

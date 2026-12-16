@@ -61,7 +61,7 @@ async function answerUpload(answer: (form: FormData) => { data?: unknown; error?
   const { api } = await import('../../api/client');
   const post = api.POST.bind(api);
   vi.spyOn(api, 'POST').mockImplementation((async (path: string, init: { body?: unknown }) => {
-    if (path.endsWith('/imports/patients') && init.body instanceof FormData) {
+    if (/\/imports\/\w+$/.test(path) && init.body instanceof FormData) {
       const { status, ...result } = answer(init.body);
       return { ...result, response: new Response(null, { status }) };
     }
@@ -147,5 +147,42 @@ describe('Import (task 3.10)', () => {
     await renderApp(`/t/${tenantA}/patients`);
     expect(await screen.findByText('No patients yet.')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Import from Excel/CSV' })).not.toBeInTheDocument();
+  });
+
+  it('imports future appointments from the calendar and shows the Booking Engine reasons per row', async () => {
+    const appointments = {
+      ...draft,
+      kind: 'Appointments',
+      sameFileImportedBefore: false,
+      headers: ['Date', 'Time', 'Doctor', 'Card number'],
+      fields: [
+        { key: 'date', required: true },
+        { key: 'time', required: true },
+        { key: 'doctor', required: true },
+        { key: 'patientNumber', required: false },
+      ],
+      mapping: { date: 0, time: 1, doctor: 2, patientNumber: 3 },
+      summary: { ...summary, total: 2, ok: 1, errors: 1, possibleDuplicates: 0 },
+      rows: [
+        row(2, 'ok', { date: '2027-01-11', time: '10:00', doctor: 'Demo Doctor', patientNumber: '1' }),
+        row(3, 'error', { date: '2027-01-11', time: '10:15', doctor: 'Demo Doctor', patientNumber: '2' }, { issues: [{ field: 'time', code: 'doctorBusy' }], duplicateOfRow: 2 }),
+      ],
+    };
+    stubBff({
+      'GET /bff/user': signedInUser,
+      [`GET ${base}`]: tenantWith(['Appointments.Read', 'Appointments.Create']),
+      [`GET ${base}/imports/appointments`]: [],
+      [`GET ${base}/imports/appointments/b1`]: appointments,
+    });
+    await answerUpload(() => ({ data: appointments, status: 200 }));
+    await renderApp(`/t/${tenantA}/calendar/import`);
+
+    expect(await screen.findByRole('heading', { name: 'Import future appointments' })).toBeInTheDocument();
+    await userEvent.upload(screen.getByLabelText('File'), new File(['Date;Time\n'], 'visits.csv'));
+    await userEvent.click(screen.getByRole('button', { name: 'Upload and check' }));
+    const rows = await screen.findAllByTestId('import-row');
+    expect(rows[1]).toHaveTextContent('Time: The doctor is already busy at this time');
+    expect(rows[1]).toHaveTextContent('Repeats row 2');
+    expect(screen.getByRole('button', { name: 'Import (1)' })).toBeEnabled();
   });
 });
