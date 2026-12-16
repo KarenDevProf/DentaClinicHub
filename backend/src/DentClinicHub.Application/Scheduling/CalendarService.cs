@@ -1,6 +1,7 @@
 using DentClinicHub.Application.Common;
 using DentClinicHub.Contracts.Scheduling;
 using DentClinicHub.Domain;
+using DentClinicHub.Domain.Scheduling;
 using Microsoft.EntityFrameworkCore;
 
 namespace DentClinicHub.Application.Scheduling;
@@ -66,15 +67,5 @@ public sealed class CalendarService(IAppDbContext db)
             [.. closed.Select(c => new ClosedDayDto(c.Date, c.Name))]);
     }
 
-    /// <summary>Wall-clock time of a branch to UTC. A time skipped by a clock change moves forward by the gap.</summary>
-    private static DateTimeOffset ToUtc(DateOnly date, TimeOnly time, TimeZoneInfo zone)
-    {
-        var local = date.ToDateTime(time, DateTimeKind.Unspecified);
-        while (zone.IsInvalidTime(local))
-        {
-            local = local.AddMinutes(30);
-        }
-
-        return new DateTimeOffset(TimeZoneInfo.ConvertTimeToUtc(local, zone), TimeSpan.Zero);
-    }
+    private static DateTimeOffset ToUtc(DateOnly date, TimeOnly time, TimeZoneInfo zone) => BranchClock.ToUtc(date, time, zone);
 }

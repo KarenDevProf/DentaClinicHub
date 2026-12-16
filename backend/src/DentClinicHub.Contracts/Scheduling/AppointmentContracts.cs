@@ -91,3 +91,31 @@ public sealed record CalendarResponse(
     IReadOnlyList<DoctorIntervalDto> DoctorHours,
     IReadOnlyList<DoctorAbsenceDto> Absences,
     IReadOnlyList<ClosedDayDto> ClosedDays);
+
+/// <summary>A start time where the doctor and a chair are free for the whole visit (task 3.7). Not a hold.</summary>
+public sealed record FreeSlotDto(DateTimeOffset StartAtUtc, DateTimeOffset EndAtUtc, Guid DoctorId, string DoctorName, Guid ChairId, string ChairName);
+
+public sealed record FreeSlotsResponse(IReadOnlyList<FreeSlotDto> Slots);
+
+/// <summary>
+/// The same visit repeated every <paramref name="IntervalWeeks"/> weeks at the same clinic time, <paramref name="Count"/>
+/// visits including the first. Each visit goes through the booking engine on its own.
+/// </summary>
+public sealed record CreateAppointmentSeriesRequest(
+    Guid BranchId,
+    Guid PatientId,
+    Guid DoctorId,
+    Guid ChairId,
+    DateTimeOffset FirstStartAtUtc,
+    IReadOnlyList<Guid>? ServiceIds,
+    int? DurationMinutes,
+    string? Source,
+    string? Reason,
+    string? Notes,
+    int IntervalWeeks,
+    int Count);
+
+/// <param name="Reason">A SLOT_UNAVAILABLE reason (doctorBusy, closedDay…) or a validation code such as inPast.</param>
+public sealed record SeriesSkippedDto(DateTimeOffset StartAtUtc, string Reason);
+
+public sealed record AppointmentSeriesResponse(IReadOnlyList<AppointmentResponse> Created, IReadOnlyList<SeriesSkippedDto> Skipped);

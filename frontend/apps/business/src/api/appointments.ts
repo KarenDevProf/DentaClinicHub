@@ -110,3 +110,60 @@ export function useAppointmentHistory(tenantId: string, appointmentId: string, e
     enabled,
   });
 }
+
+export type FreeSlot = Schemas['FreeSlotDto'];
+export type CreateSeries = Schemas['CreateAppointmentSeriesRequest'];
+export type SeriesResult = Schemas['AppointmentSeriesResponse'];
+
+export interface FreeSlotQuery {
+  branchId: string;
+  serviceIds: string[];
+  doctorId?: string;
+  durationMinutes?: number;
+  from?: string;
+}
+
+/** Free start times from the server (task 3.7); loaded on request, a suggestion and not a hold. */
+export function useFreeSlots(tenantId: string, query: FreeSlotQuery, enabled: boolean) {
+  return useQuery({
+    queryKey: [...keys.all(tenantId), 'free-slots', query],
+    queryFn: async ({ signal }) =>
+      unwrap(
+        await api.GET('/api/v1/tenants/{tenantId}/availability', {
+          params: {
+            path: { tenantId },
+            query: {
+              branchId: query.branchId,
+              serviceIds: query.serviceIds.length > 0 ? query.serviceIds : undefined,
+              doctorId: query.doctorId,
+              durationMinutes: query.durationMinutes,
+              from: query.from || undefined,
+              days: 14,
+              step: 15,
+              limit: 8,
+            },
+          },
+          signal,
+        }),
+      ),
+    enabled,
+    staleTime: 0,
+  });
+}
+
+/** A series; retried after a lost answer with the same key (the server derives one key per visit). */
+export function useCreateSeries(tenantId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ body, idempotencyKey }: { body: CreateSeries; idempotencyKey: string }) =>
+      unwrap(
+        await api.POST('/api/v1/tenants/{tenantId}/appointments/series', {
+          params: { path: { tenantId }, header: { 'Idempotency-Key': idempotencyKey } },
+          body,
+        }),
+      ),
+    retry: (failures, error) => failures < 2 && !(error instanceof ApiError),
+    retryDelay: 1000,
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: keys.all(tenantId) }),
+  });
+}

@@ -227,3 +227,62 @@ describe('Calendar actions (task 3.6)', () => {
     onLine.mockRestore();
   }, 20_000);
 });
+
+describe('Free time and series (task 3.7)', () => {
+  const twoDoctors = {
+    ...options,
+    doctors: [...options.doctors, { doctorId: 'd2', name: 'Doctor Two' }],
+    chairs: [...options.chairs, { chairId: 'c2', name: 'Chair 2', roomName: 'Room 1' }],
+  };
+
+  it('fills the form with a free time from the server and books a series with a report', async () => {
+    let seriesBody: unknown;
+    const requests = stubBff({
+      'GET /bff/user': signedInUser,
+      [`GET ${base}`]: reception,
+      [`GET ${base}/branches`]: [branch],
+      [`GET ${base}/calendar`]: grid,
+      [`GET ${base}/appointments`]: [],
+      [`GET ${base}/booking-options`]: twoDoctors,
+      [`GET ${base}/patients`]: patients,
+      [`GET ${base}/availability`]: {
+        slots: [{ startAtUtc: '2027-03-02T07:30:00Z', endAtUtc: '2027-03-02T08:30:00Z', doctorId: 'd2', doctorName: 'Doctor Two', chairId: 'c2', chairName: 'Chair 2' }],
+      },
+      [`POST ${base}/appointments/series`]: async (request: Request) => {
+        seriesBody = await request.clone().json();
+        return json({
+          created: [{ ...visits[0], startAtUtc: '2027-03-02T07:30:00Z' }],
+          skipped: [{ startAtUtc: '2027-03-30T07:30:00Z', reason: 'doctorBusy' }],
+        });
+      },
+    });
+    await renderApp(`/t/${tenantA}/calendar?date=2027-03-01`);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'New visit' }, { timeout: 10_000 }));
+    await userEvent.type(screen.getByLabelText('Find a patient'), 'Pet');
+    await userEvent.click(await screen.findByRole('button', { name: /Petrosyan Anna/ }));
+    expect(screen.getByRole('button', { name: 'Nearest free time' })).toBeDisabled();
+    await userEvent.click(await screen.findByLabelText('Filling'));
+    await userEvent.click(screen.getByRole('button', { name: 'Nearest free time' }));
+    await userEvent.click(await screen.findByRole('button', { name: /11:30 · Doctor Two · Chair 2/ }));
+
+    const query = new URL(requests.find((r) => r.url.includes('/availability'))?.url ?? '').searchParams;
+    expect(query.getAll('serviceIds')).toEqual(['s1']);
+    expect(query.get('doctorId')).toBeNull(); // any doctor
+    expect(query.get('from')).toBe('2027-03-01');
+    expect(screen.getByLabelText(/^Date/)).toHaveValue('2027-03-02');
+    expect(screen.getByLabelText('Time')).toHaveValue('11:30');
+    expect(screen.getByLabelText('Doctor')).toHaveValue('d2');
+    expect(screen.getByLabelText('Chair')).toHaveValue('c2');
+
+    await userEvent.click(screen.getByLabelText('Repeat the visit'));
+    await userEvent.selectOptions(screen.getByLabelText('Every'), '4');
+    await userEvent.selectOptions(screen.getByLabelText('Visits in total'), '3');
+    await userEvent.click(screen.getByRole('button', { name: 'Book' }));
+
+    const report = await screen.findByTestId('series-report');
+    expect(report).toHaveTextContent('Booked: 1');
+    expect(screen.getByTestId('series-skipped')).toHaveTextContent('The doctor is already busy at this time');
+    expect(seriesBody).toMatchObject({ doctorId: 'd2', chairId: 'c2', firstStartAtUtc: '2027-03-02T07:30:00.000Z', intervalWeeks: 4, count: 3, serviceIds: ['s1'] });
+  });
+});

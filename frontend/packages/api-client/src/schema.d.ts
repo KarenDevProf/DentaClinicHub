@@ -1044,6 +1044,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tenants/{tenantId}/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FindFreeSlots"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/appointments/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CreateAppointmentSeries"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tenants/{tenantId}/appointments/{appointmentId}": {
         parameters: {
             query?: never;
@@ -1228,6 +1260,10 @@ export interface components {
             cancelReason: null | string;
             allowedActions: string[];
         };
+        AppointmentSeriesResponse: {
+            created: components["schemas"]["AppointmentResponse"][];
+            skipped: components["schemas"]["SeriesSkippedDto"][];
+        };
         AppointmentServiceDto: {
             /** Format: uuid */
             serviceId: string;
@@ -1407,6 +1443,28 @@ export interface components {
             reason: null | string;
             notes: null | string;
         };
+        CreateAppointmentSeriesRequest: {
+            /** Format: uuid */
+            branchId: string;
+            /** Format: uuid */
+            patientId: string;
+            /** Format: uuid */
+            doctorId: string;
+            /** Format: uuid */
+            chairId: string;
+            /** Format: date-time */
+            firstStartAtUtc: string;
+            serviceIds: null | string[];
+            /** Format: int32 */
+            durationMinutes: null | number | string;
+            source: null | string;
+            reason: null | string;
+            notes: null | string;
+            /** Format: int32 */
+            intervalWeeks: number | string;
+            /** Format: int32 */
+            count: number | string;
+        };
         CreateClosureDayRequest: {
             /** Format: uuid */
             branchId: null | string;
@@ -1458,6 +1516,21 @@ export interface components {
             branchIds: string[];
             specializations: string[];
             calendarColor: null | string;
+        };
+        FreeSlotDto: {
+            /** Format: date-time */
+            startAtUtc: string;
+            /** Format: date-time */
+            endAtUtc: string;
+            /** Format: uuid */
+            doctorId: string;
+            doctorName: string;
+            /** Format: uuid */
+            chairId: string;
+            chairName: string;
+        };
+        FreeSlotsResponse: {
+            slots: components["schemas"]["FreeSlotDto"][];
         };
         GuardianResponse: {
             /** Format: uuid */
@@ -1744,6 +1817,11 @@ export interface components {
             endLocal: string;
             timeZoneId: string;
             note: null | string;
+        };
+        SeriesSkippedDto: {
+            /** Format: date-time */
+            startAtUtc: string;
+            reason: string;
         };
         ServiceDoctorDto: {
             /** Format: uuid */
@@ -3882,6 +3960,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BookingOptionsResponse"];
+                };
+            };
+        };
+    };
+    FindFreeSlots: {
+        parameters: {
+            query: {
+                branchId: string;
+                serviceIds?: string[];
+                doctorId?: string;
+                chairId?: string;
+                durationMinutes?: number | string;
+                from?: string;
+                days?: number | string;
+                step?: number | string;
+                limit?: number | string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FreeSlotsResponse"];
+                };
+            };
+        };
+    };
+    CreateAppointmentSeries: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAppointmentSeriesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentSeriesResponse"];
                 };
             };
         };
