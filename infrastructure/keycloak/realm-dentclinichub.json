@@ -34,6 +34,14 @@
     "from": "no-reply@dentclinichub.local",
     "fromDisplayName": "DentClinicHub"
   },
+  "roles": {
+    "realm": [
+      {
+        "name": "superadmin",
+        "description": "Platform super administrator (ADR 0018). Not a clinic role: opens the Worker's Hangfire dashboard only."
+      }
+    ]
+  },
   "clients": [
     {
       "clientId": "dentclinichub-bff",
@@ -106,6 +114,51 @@
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": true
+    },
+    {
+      "clientId": "dentclinichub-worker",
+      "name": "DentClinicHub Worker dashboard",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "local-dev-worker-secret-change-me",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:5300/signin-oidc"
+      ],
+      "webOrigins": [],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "defaultClientScopes": [
+        "openid",
+        "profile",
+        "basic",
+        "acr"
+      ],
+      "optionalClientScopes": [],
+      "protocolMappers": [
+        {
+          "name": "realm-roles-in-id-token",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "false",
+            "userinfo.token.claim": "false",
+            "introspection.token.claim": "false"
+          }
+        }
+      ],
+      "rootUrl": "http://localhost:5300",
+      "baseUrl": "/jobs"
     }
   ],
   "users": [
@@ -199,6 +252,26 @@
           "value": "Local-Dev-Password-1",
           "temporary": false
         }
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000099",
+      "username": "superadmin@demo.dentclinichub.test",
+      "email": "superadmin@demo.dentclinichub.test",
+      "emailVerified": true,
+      "firstName": "Demo",
+      "lastName": "Super Admin",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Local-Dev-Password-1",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-dentclinichub",
+        "superadmin"
       ]
     }
   ],

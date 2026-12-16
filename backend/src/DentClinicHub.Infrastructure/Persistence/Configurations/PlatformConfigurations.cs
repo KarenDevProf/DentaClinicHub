@@ -33,8 +33,24 @@ internal sealed class OutboxMessageConfiguration : IEntityTypeConfiguration<Outb
         builder.Property(m => m.Payload).HasMaxLength(-1);
         builder.Property(m => m.LastError).HasMaxLength(2000);
 
+        builder.Ignore(m => m.IsDead);
+
         // Pending messages in order, for the Worker.
         builder.HasIndex(m => m.OccurredAtUtc).HasFilter("[ProcessedAtUtc] IS NULL").HasDatabaseName("IX_OutboxMessages_Pending");
+
+        // Processed messages by age, for the cleanup job.
+        builder.HasIndex(m => m.ProcessedAtUtc).HasFilter("[ProcessedAtUtc] IS NOT NULL").HasDatabaseName("IX_OutboxMessages_Processed");
+    }
+}
+
+internal sealed class OutboxDeliveryConfiguration : IEntityTypeConfiguration<OutboxDelivery>
+{
+    public void Configure(EntityTypeBuilder<OutboxDelivery> builder)
+    {
+        builder.ToTable("OutboxDeliveries");
+        builder.HasKey(d => new { d.MessageId, d.Handler });
+        builder.Property(d => d.Handler).HasMaxLength(OutboxDelivery.HandlerMaxLength);
+        builder.HasOne<OutboxMessage>().WithMany().HasForeignKey(d => d.MessageId).OnDelete(DeleteBehavior.Cascade);
     }
 }
 

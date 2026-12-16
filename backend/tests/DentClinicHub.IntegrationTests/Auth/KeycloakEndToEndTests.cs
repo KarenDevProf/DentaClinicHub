@@ -23,7 +23,9 @@ public sealed class KeycloakEnvironment(SqlServerFixture sql) : IAsyncLifetime
     private readonly KeycloakFixture _keycloak = new();
     private RealAuthApiFactory _api = null!;
     private BffFactory _bff = null!;
+    private WorkerFactory _worker = null!;
     private string _apiUrl = null!;
+    private string _workerUrl = null!;
     private string _bffUrl = null!;
     private Guid _tenantId;
 
@@ -35,6 +37,8 @@ public sealed class KeycloakEnvironment(SqlServerFixture sql) : IAsyncLifetime
 
     public string BffUrl => _bffUrl;
 
+    public string WorkerUrl => _workerUrl;
+
     public Guid TenantId => _tenantId;
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -43,11 +47,12 @@ public sealed class KeycloakEnvironment(SqlServerFixture sql) : IAsyncLifetime
     {
         await _keycloak.InitializeAsync();
 
+        var database = sql.DatabaseConnectionString("dch_e2e_" + Guid.NewGuid().ToString("N")[..8]);
         var apiPort = FreePort.Next();
         _apiUrl = $"http://127.0.0.1:{apiPort}";
         _api = new RealAuthApiFactory(new Dictionary<string, string?>
         {
-            ["ConnectionStrings:Database"] = sql.DatabaseConnectionString("dch_e2e_" + Guid.NewGuid().ToString("N")[..8]),
+            ["ConnectionStrings:Database"] = database,
             ["Auth:Authority"] = _keycloak.Issuer,
             ["Auth:ValidIssuer"] = _keycloak.Issuer,
             ["Auth:Audience"] = "dentclinichub-api",
@@ -76,6 +81,23 @@ public sealed class KeycloakEnvironment(SqlServerFixture sql) : IAsyncLifetime
         // A clinic whose owner is the Keycloak dev user (linked by issuer + subject).
         await using var scope = _api.Services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<DatabaseMigrator>().MigrateAsync(Ct);
+
+        // The Worker with its real dashboard sign-in (cookie + Keycloak OIDC), background processing off.
+        var workerPort = FreePort.Next();
+        _workerUrl = $"http://127.0.0.1:{workerPort}";
+        _worker = new WorkerFactory(
+            new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:Database"] = database,
+                ["Worker:ProcessingEnabled"] = "false",
+                ["Worker:Dashboard:Authority"] = _keycloak.Issuer,
+                ["Worker:Dashboard:ClientSecret"] = KeycloakFixture.WorkerClientSecret,
+                ["Worker:Dashboard:RequireHttpsMetadata"] = "false",
+            },
+            testAuth: false);
+        _worker.UseKestrel(workerPort);
+        _worker.StartServer();
+        await _keycloak.SetWorkerRedirectAsync(_workerUrl, Ct);
         _tenantId = await scope.ServiceProvider.GetRequiredService<TenantProvisioningService>()
             .CreateTenantAsync("E2E Clinic", KeycloakFixture.OwnerEmail, "Demo Owner Kentron", true, Ct);
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -86,6 +108,7 @@ public sealed class KeycloakEnvironment(SqlServerFixture sql) : IAsyncLifetime
 
     public async ValueTask DisposeAsync()
     {
+        await _worker.DisposeAsync();
         await _bff.DisposeAsync();
         await _api.DisposeAsync();
         await _keycloak.DisposeAsync();
@@ -167,6 +190,28 @@ public sealed partial class KeycloakEndToEndTests(KeycloakEnvironment env) : ICl
     }
 
     [Fact]
+    public async Task Superadmin_opens_the_hangfire_dashboard_after_password_and_otp()
+    {
+        using var browser = NewBrowser();
+        var jobs = await SignInAsync(browser, new Uri($"{env.WorkerUrl}/jobs"), KeycloakFixture.SuperAdminEmail, expectSuccess: true);
+
+        Assert.Equal(new Uri($"{env.WorkerUrl}/jobs"), jobs.RequestMessage!.RequestUri);
+        Assert.Contains("DentClinicHub Worker", await jobs.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
+        var cookies = browser.Cookies.GetCookies(new Uri(env.WorkerUrl)).Cast<Cookie>().ToList();
+        Assert.Contains(cookies, c => c.Name.StartsWith("__Host-dch-worker", StringComparison.Ordinal) && c.HttpOnly);
+    }
+
+    [Fact]
+    public async Task Clinic_staff_without_the_superadmin_role_get_403_on_the_dashboard()
+    {
+        using var browser = NewBrowser();
+        var jobs = await SignInAsync(browser, new Uri($"{env.WorkerUrl}/jobs"), KeycloakFixture.DoctorEmail, expectSuccess: false);
+
+        Assert.Equal(HttpStatusCode.Forbidden, jobs.StatusCode);
+        Assert.Equal(new Uri($"{env.WorkerUrl}/jobs"), jobs.RequestMessage!.RequestUri);
+    }
+
+    [Fact]
     public async Task Api_rejects_missing_and_wrong_audience_tokens()
     {
         using var http = new HttpClient();
@@ -202,10 +247,13 @@ public sealed partial class KeycloakEndToEndTests(KeycloakEnvironment env) : ICl
         Assert.False(await idp.SendAccountSetupEmailAsync(id, Ct));
     }
 
-    private async Task SignInAsync(BrowserClient browser)
+    private Task<HttpResponseMessage> SignInAsync(BrowserClient browser) =>
+        SignInAsync(browser, Bff("/bff/login?returnUrl=/bff/user"), KeycloakFixture.OwnerEmail, expectSuccess: true);
+
+    private static async Task<HttpResponseMessage> SignInAsync(BrowserClient browser, Uri start, string email, bool expectSuccess)
     {
-        // 1. BFF redirects to Keycloak; the login page has the username/password form.
-        var loginPage = await browser.GetAsync(Bff("/bff/login?returnUrl=/bff/user"), Ct);
+        // 1. The app redirects to Keycloak; the login page has the username/password form.
+        var loginPage = await browser.GetAsync(start, Ct);
         var html = await loginPage.Content.ReadAsStringAsync(Ct);
         Assert.True(loginPage.IsSuccessStatusCode, html);
         var form = HtmlForm.Parse(html, loginPage.RequestMessage!.RequestUri!, "kc-form-login");
@@ -213,7 +261,7 @@ public sealed partial class KeycloakEndToEndTests(KeycloakEnvironment env) : ICl
         // 2. Password. The realm requires OTP, so a user without OTP must configure it now.
         var otpSetup = await form.SubmitAsync(browser, new Dictionary<string, string>
         {
-            ["username"] = KeycloakFixture.OwnerEmail,
+            ["username"] = email,
             ["password"] = KeycloakFixture.DevPassword,
         }, Ct);
         html = await otpSetup.Content.ReadAsStringAsync(Ct);
@@ -229,11 +277,16 @@ public sealed partial class KeycloakEndToEndTests(KeycloakEnvironment env) : ICl
         }, Ct);
         html = await afterOtp.Content.ReadAsStringAsync(Ct);
 
-        // 4. Keycloak answers with an auto-submitting form_post to the BFF callback.
+        // 4. Keycloak answers with an auto-submitting form_post to the app's callback.
         var callback = HtmlForm.Parse(html, afterOtp.RequestMessage!.RequestUri!);
         Assert.EndsWith("/signin-oidc", callback.Action.AbsolutePath, StringComparison.Ordinal);
         var signedIn = await callback.SubmitAsync(browser, new Dictionary<string, string>(), Ct);
-        Assert.True(signedIn.IsSuccessStatusCode, await signedIn.Content.ReadAsStringAsync(Ct));
+        if (expectSuccess)
+        {
+            Assert.True(signedIn.IsSuccessStatusCode, await signedIn.Content.ReadAsStringAsync(Ct));
+        }
+
+        return signedIn;
     }
 
     private Uri Bff(string path) => new($"{_bffUrl}{path}");

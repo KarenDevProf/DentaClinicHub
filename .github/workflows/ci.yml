@@ -83,6 +83,13 @@ jobs:
           file: infrastructure/docker/backend.Dockerfile
           build-args: PROJECT=DentClinicHub.Api
           push: false
+      - name: Build Worker image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: infrastructure/docker/backend.Dockerfile
+          build-args: PROJECT=DentClinicHub.Worker
+          push: false
       - name: Build BFF image (with the Business app)
         uses: docker/build-push-action@v7
         with:
@@ -109,6 +116,8 @@ jobs:
           cp .env.example .env
           docker compose up -d --build --wait
           for i in $(seq 1 60); do curl -fsS http://localhost:5100/health/ready && break; sleep 5; done
+          for i in $(seq 1 30); do curl -fsS http://localhost:5300/health/ready && break; sleep 5; done
+          curl -fsS http://localhost:5300/health/ready
           docker compose run --rm api seed-dev
       - name: Install Playwright
         working-directory: frontend

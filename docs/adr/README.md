@@ -22,3 +22,4 @@
 | [0015](0015-calendar-component.md) | Календарь клиники: компонент и данные сетки | принято |
 | [0016](0016-calendar-actions-weak-network.md) | Действия в календаре и работа при плохом интернете | принято |
 | [0017](0017-free-slots-and-series.md) | Свободное время и серийные записи | принято |
+| [0018](0018-worker-outbox-hangfire.md) | Worker, Outbox и Hangfire | принято |

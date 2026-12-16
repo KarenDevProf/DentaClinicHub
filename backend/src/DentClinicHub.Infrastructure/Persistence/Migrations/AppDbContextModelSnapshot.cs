@@ -701,6 +701,23 @@ namespace DentClinicHub.Infrastructure.Persistence.Migrations
                     b.ToTable("IdempotencyRecords", "dbo");
                 });
 
+            modelBuilder.Entity("DentClinicHub.Domain.Platform.OutboxDelivery", b =>
+                {
+                    b.Property<Guid>("MessageId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Handler")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTimeOffset>("DeliveredAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("MessageId", "Handler");
+
+                    b.ToTable("OutboxDeliveries", "dbo");
+                });
+
             modelBuilder.Entity("DentClinicHub.Domain.Platform.OutboxMessage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -712,6 +729,12 @@ namespace DentClinicHub.Infrastructure.Persistence.Migrations
                     b.Property<string>("LastError")
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTimeOffset?>("LockedUntilUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("NextAttemptAtUtc")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<DateTimeOffset>("OccurredAtUtc")
                         .HasColumnType("datetimeoffset");
@@ -737,6 +760,10 @@ namespace DentClinicHub.Infrastructure.Persistence.Migrations
                     b.HasIndex("OccurredAtUtc")
                         .HasDatabaseName("IX_OutboxMessages_Pending")
                         .HasFilter("[ProcessedAtUtc] IS NULL");
+
+                    b.HasIndex("ProcessedAtUtc")
+                        .HasDatabaseName("IX_OutboxMessages_Processed")
+                        .HasFilter("[ProcessedAtUtc] IS NOT NULL");
 
                     b.ToTable("OutboxMessages", "dbo");
                 });
@@ -1420,6 +1447,15 @@ namespace DentClinicHub.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("TenantId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DentClinicHub.Domain.Platform.OutboxDelivery", b =>
+                {
+                    b.HasOne("DentClinicHub.Domain.Platform.OutboxMessage", null)
+                        .WithMany()
+                        .HasForeignKey("MessageId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

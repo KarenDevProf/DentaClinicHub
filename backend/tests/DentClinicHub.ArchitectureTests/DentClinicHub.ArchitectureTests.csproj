@@ -9,6 +9,7 @@
     <PackageReference Include="xunit.runner.visualstudio" />
     <PackageReference Include="NetArchTest.Rules" />
     <ProjectReference Include="..\..\src\DentClinicHub.Api\DentClinicHub.Api.csproj" />
+    <ProjectReference Include="..\..\src\DentClinicHub.Worker\DentClinicHub.Worker.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

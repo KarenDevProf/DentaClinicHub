@@ -27,6 +27,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DentClinicHub.IntegrationTe
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DentClinicHub.UnitTests", "tests\DentClinicHub.UnitTests\DentClinicHub.UnitTests.csproj", "{82BB8470-5770-4C63-A667-FD1EB86EC8C3}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DentClinicHub.Worker", "src\DentClinicHub.Worker\DentClinicHub.Worker.csproj", "{C31D5A3B-3EAB-4E49-AB05-13D8B5166815}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -157,6 +159,18 @@ Global
 		{82BB8470-5770-4C63-A667-FD1EB86EC8C3}.Release|x64.Build.0 = Release|Any CPU
 		{82BB8470-5770-4C63-A667-FD1EB86EC8C3}.Release|x86.ActiveCfg = Release|Any CPU
 		{82BB8470-5770-4C63-A667-FD1EB86EC8C3}.Release|x86.Build.0 = Release|Any CPU
+		{C31D5A3B-3EAB-4E49-AB05-13D8B5166815}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C31D5A3B-3EAB-4E49-AB05-13D8B5166815}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C31D5A3B-3EAB-4E49-AB05-13D8B5166815}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{C31D5A3B-3EAB-4E49-AB05-13D8B5166815}.Debug|x64.Build.0 = Debug|Any CPU
+		{C31D5A3B-3EAB-4E49-AB05-13D8B5166815}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{C31D5A3B-3EAB-4E49-AB05-13D8B5166815}.Debug|x86.Build.0 = Debug|Any CPU
+		{C31D5A3B-3EAB-4E49-AB05-13D8B5166815}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C31D5A3B-3EAB-4E49-AB05-13D8B5166815}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C31D5A3B-3EAB-4E49-AB05-13D8B5166815}.Release|x64.ActiveCfg = Release|Any CPU
+		{C31D5A3B-3EAB-4E49-AB05-13D8B5166815}.Release|x64.Build.0 = Release|Any CPU
+		{C31D5A3B-3EAB-4E49-AB05-13D8B5166815}.Release|x86.ActiveCfg = Release|Any CPU
+		{C31D5A3B-3EAB-4E49-AB05-13D8B5166815}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -172,5 +186,6 @@ Global
 		{03D8D298-F915-4437-AA19-D0CF798301C7} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{76E214C6-6423-4E1C-B4AB-00D4AE08DCAE} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{82BB8470-5770-4C63-A667-FD1EB86EC8C3} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{C31D5A3B-3EAB-4E49-AB05-13D8B5166815} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal
