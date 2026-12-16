@@ -20,4 +20,7 @@ public static class LockKeys
 
     /// <summary>One import of a kind at a time per clinic, so two files cannot both pass the duplicate checks.</summary>
     public static string Import(Guid tenantId, string kind) => $"dch:{tenantId:N}:import:{kind}";
+
+    /// <summary>One save of a patient's medical history at a time, so two versions cannot get the same number.</summary>
+    public static string MedicalHistory(Guid tenantId, Guid patientId) => $"dch:{tenantId:N}:medical-history:{patientId:N}";
 }

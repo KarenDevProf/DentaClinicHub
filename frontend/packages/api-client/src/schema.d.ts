@@ -1300,6 +1300,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tenants/{tenantId}/patients/{patientId}/medical-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetMedicalHistory"];
+        put: operations["SaveMedicalHistory"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/patients/{patientId}/medical-history/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetMedicalHistoryVersions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/patients/{patientId}/medical-alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetMedicalAlerts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tenants/{tenantId}/imports/patients/template": {
         parameters: {
             query?: never;
@@ -1964,6 +2012,29 @@ export interface components {
             displayName: string;
             roles: string[];
         };
+        MedicalAlertDto: {
+            kind: string;
+            text: null | string;
+        };
+        MedicalAlertsResponse: {
+            recorded: boolean;
+            alerts: components["schemas"]["MedicalAlertDto"][];
+        };
+        MedicalHistoryResponse: {
+            /** Format: int32 */
+            version: number | string;
+            allergies: null | string;
+            noKnownAllergies: boolean;
+            chronicConditions: null | string;
+            medications: null | string;
+            contraindications: null | string;
+            pregnancy: string;
+            notes: null | string;
+            alerts: components["schemas"]["MedicalAlertDto"][];
+            /** Format: date-time */
+            savedAtUtc: null | string;
+            savedBy: null | string;
+        };
         MemberDetailsResponse: {
             /** Format: uuid */
             membershipId: string;
@@ -2214,6 +2285,17 @@ export interface components {
             mapping: {
                 [key: string]: null | number | string;
             };
+        };
+        SaveMedicalHistoryRequest: {
+            /** Format: int32 */
+            basedOnVersion: number | string;
+            allergies: null | string;
+            noKnownAllergies: boolean;
+            chronicConditions: null | string;
+            medications: null | string;
+            contraindications: null | string;
+            pregnancy: string;
+            notes: null | string;
         };
         SaveNoteRequest: {
             text: string;
@@ -4822,6 +4904,111 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RecallItemResponse"];
+                };
+            };
+        };
+    };
+    GetMedicalHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MedicalHistoryResponse"];
+                };
+            };
+        };
+    };
+    SaveMedicalHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveMedicalHistoryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MedicalHistoryResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetMedicalHistoryVersions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MedicalHistoryResponse"][];
+                };
+            };
+        };
+    };
+    GetMedicalAlerts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MedicalAlertsResponse"];
                 };
             };
         };

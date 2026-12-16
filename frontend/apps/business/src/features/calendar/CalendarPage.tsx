@@ -14,6 +14,7 @@ import { SecondaryButton, SelectField } from '../../components/Form';
 import { ErrorState, Loading, Notice } from '../../components/States';
 import { Section } from '../../pages/Section';
 import { AppointmentActions, BookingError } from '../appointments/AppointmentActions';
+import { MedicalAlerts } from '../clinical/MedicalAlerts';
 import { CalendarBooking } from './CalendarBooking';
 import { PrintDay } from './PrintDay';
 import { clinicLocalizer, resetClinicClock } from './clinicClock';
@@ -360,6 +361,11 @@ function VisitDetails({ a, zone, onClose }: { a: Appointment; zone: string; onCl
         </span>
       </div>
       <p className="mt-1 text-slate-600">{[...a.services.map((s) => s.name), a.reason, a.cancelReason].filter(Boolean).join(' · ')}</p>
+      {a.patientId && (
+        <div className="mt-2">
+          <MedicalAlerts patientId={a.patientId} />
+        </div>
+      )}
       <AppointmentActions a={a} />
     </section>
   );

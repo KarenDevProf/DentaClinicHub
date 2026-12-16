@@ -54,6 +54,8 @@ public interface IAppDbContext
 
     DbSet<PatientRecall> PatientRecalls { get; }
 
+    DbSet<Domain.Clinical.MedicalHistoryRevision> MedicalHistoryRevisions { get; }
+
     DbSet<Appointment> Appointments { get; }
 
     DbSet<AppointmentServiceItem> AppointmentServices { get; }

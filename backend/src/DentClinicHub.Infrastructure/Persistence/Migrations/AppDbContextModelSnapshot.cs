@@ -176,6 +176,39 @@ namespace DentClinicHub.Infrastructure.Persistence.Migrations
                     b.ToTable("ServicePrices", "dbo");
                 });
 
+            modelBuilder.Entity("DentClinicHub.Domain.Clinical.MedicalHistoryRevision", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("AuthorUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ProtectedContent")
+                        .IsRequired()
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(max)");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "PatientId", "Version")
+                        .IsUnique();
+
+                    b.ToTable("MedicalHistoryRevisions", "dbo");
+                });
+
             modelBuilder.Entity("DentClinicHub.Domain.Clinics.Branch", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1519,6 +1552,16 @@ namespace DentClinicHub.Infrastructure.Persistence.Migrations
                     b.HasOne("DentClinicHub.Domain.Catalog.DentalService", null)
                         .WithMany()
                         .HasForeignKey("TenantId", "ServiceId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DentClinicHub.Domain.Clinical.MedicalHistoryRevision", b =>
+                {
+                    b.HasOne("DentClinicHub.Domain.Patients.Patient", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "PatientId")
                         .HasPrincipalKey("TenantId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();

@@ -4447,6 +4447,187 @@
         }
       }
     },
+    "/api/v1/tenants/{tenantId}/patients/{patientId}/medical-history": {
+      "get": {
+        "tags": [
+          "Clinical"
+        ],
+        "operationId": "GetMedicalHistory",
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MedicalHistoryResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Clinical"
+        ],
+        "operationId": "SaveMedicalHistory",
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveMedicalHistoryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MedicalHistoryResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants/{tenantId}/patients/{patientId}/medical-history/versions": {
+      "get": {
+        "tags": [
+          "Clinical"
+        ],
+        "operationId": "GetMedicalHistoryVersions",
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MedicalHistoryResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants/{tenantId}/patients/{patientId}/medical-alerts": {
+      "get": {
+        "tags": [
+          "Clinical"
+        ],
+        "operationId": "GetMedicalAlerts",
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MedicalAlertsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/tenants/{tenantId}/imports/patients/template": {
       "get": {
         "tags": [
@@ -7035,6 +7216,123 @@
           }
         }
       },
+      "MedicalAlertDto": {
+        "required": [
+          "kind",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "MedicalAlertsResponse": {
+        "required": [
+          "recorded",
+          "alerts"
+        ],
+        "type": "object",
+        "properties": {
+          "recorded": {
+            "type": "boolean"
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MedicalAlertDto"
+            }
+          }
+        }
+      },
+      "MedicalHistoryResponse": {
+        "required": [
+          "version",
+          "allergies",
+          "noKnownAllergies",
+          "chronicConditions",
+          "medications",
+          "contraindications",
+          "pregnancy",
+          "notes",
+          "alerts",
+          "savedAtUtc",
+          "savedBy"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "allergies": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "noKnownAllergies": {
+            "type": "boolean"
+          },
+          "chronicConditions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "medications": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "contraindications": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pregnancy": {
+            "type": "string"
+          },
+          "notes": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MedicalAlertDto"
+            }
+          },
+          "savedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "savedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "MemberDetailsResponse": {
         "required": [
           "membershipId",
@@ -8069,6 +8367,65 @@
           }
         }
       },
+      "SaveMedicalHistoryRequest": {
+        "required": [
+          "basedOnVersion",
+          "allergies",
+          "noKnownAllergies",
+          "chronicConditions",
+          "medications",
+          "contraindications",
+          "pregnancy",
+          "notes"
+        ],
+        "type": "object",
+        "properties": {
+          "basedOnVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "allergies": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "noKnownAllergies": {
+            "type": "boolean"
+          },
+          "chronicConditions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "medications": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "contraindications": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pregnancy": {
+            "type": "string"
+          },
+          "notes": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "SaveNoteRequest": {
         "required": [
           "text"
@@ -8675,6 +9032,9 @@
     },
     {
       "name": "Recalls"
+    },
+    {
+      "name": "Clinical"
     },
     {
       "name": "Imports"
