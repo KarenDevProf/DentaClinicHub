@@ -94,6 +94,7 @@ internal static class DevSeed
             var categories = await db.ServiceCategories.ToDictionaryAsync(c => c.Code ?? string.Empty, ct);
             var now = DateTimeOffset.UtcNow;
             DentalService? cleaning = null;
+            DentalService? consultation = null;
             foreach (var (code, name, minutes, price, byDoctor, recallMonths) in new (string, string, int, decimal, bool, int?)[]
             {
                 ("Consultation", "Կոնսուլտացիա", 30, 5000m, true, null),
@@ -111,6 +112,7 @@ internal static class DevSeed
                 // Task 3.9: hygiene is repeated every 6 months, so it has a recall rule.
                 service.SetRecall(recallMonths);
                 cleaning = recallMonths is null ? cleaning : service;
+                consultation = code == "Consultation" ? service : consultation;
 
                 db.Services.Add(service);
                 db.ServicePrices.Add(new ServicePrice(kentron, service.Id, null, price, now, now));
@@ -125,6 +127,7 @@ internal static class DevSeed
                 ("Աննա", "Դեմոյան", new DateOnly(1988, 4, 12), "+374 77 000101"),
                 ("Արամ", "Դեմոյան", new DateOnly(2015, 9, 3), "+374 77 000101"),
                 ("Լիլիթ", "Փորձնական", new DateOnly(1979, 1, 25), "+374 91 000202"),
+                ("Գևորգ", "Սպասյան", new DateOnly(1992, 6, 18), "+374 93 000303"),
             })
             {
                 var number = await counters.NextAsync(kentron, TenantCounter.PatientNumber, ct);
@@ -152,6 +155,18 @@ internal static class DevSeed
             foreach (var step in new[] { AppointmentStatus.Arrived, AppointmentStatus.InProgress, AppointmentStatus.Completed })
             {
                 db.AppointmentStatusHistory.Add(visit.ChangeStatus(step, null, null, visitStart));
+            }
+
+            // Task 3.12: consultations on the three days before the seed that nobody marked, so the receptionist can
+            // mark a no-show (possible only after the start time). Each run of the acceptance test uses one.
+            for (var daysAgo = 1; daysAgo <= 3; daysAgo++)
+            {
+                var start = new DateTimeOffset(now.UtcDateTime.Date.AddDays(-daysAgo).AddHours(6), TimeSpan.Zero);
+                var missed = new Appointment(kentron, new AppointmentSlot(branch.Id, doctorMembership.Id, chair1.Id, start, start.AddMinutes(30)),
+                    seeded[3].Id, BookingSource.Phone, null, null, null, start.AddDays(-7));
+                missed.AddService(consultation!.Id, 30);
+                db.Appointments.Add(missed);
+                db.AppointmentStatusHistory.Add(new AppointmentStatusChange(kentron, missed.Id, null, missed.Status, null, null, start.AddDays(-7)));
             }
 
             await db.SaveChangesAsync(ct);
