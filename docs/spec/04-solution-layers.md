@@ -2,14 +2,14 @@
 
 > **Изменено в v2.1** ([v2.1](v2.1-changes.md) §5): фазы 1–6 — только `apps/business`; `apps/marketplace` и `apps/admin` создаются в фазе 7. ТЗ хранится в `docs/spec/`.
 
-DentClinicHub/ backend/
+DentaClinicHub/ backend/
 ```text
-    src/ DentClinicHub.Api, DentClinicHub.Domain,
-       DentClinicHub.Application, DentClinicHub.Infrastructure,
-       DentClinicHub.Contracts, DentClinicHub.SharedKernel,
-       DentClinicHub.Worker (when needed), DentClinicHub.Bff
+    src/ DentaClinicHub.Api, DentaClinicHub.Domain,
+       DentaClinicHub.Application, DentaClinicHub.Infrastructure,
+       DentaClinicHub.Contracts, DentaClinicHub.SharedKernel,
+       DentaClinicHub.Worker (when needed), DentaClinicHub.Bff
     tests/ UnitTests, IntegrationTests, ArchitectureTests
-    DentClinicHub.sln, Directory.Build.props, Directory.Packages.props
+    DentaClinicHub.sln, Directory.Build.props, Directory.Packages.props
 ```
 frontend/
 ```text

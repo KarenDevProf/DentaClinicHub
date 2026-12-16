@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\DentaClinicHub.SharedKernel\DentaClinicHub.SharedKernel.csproj" />
+  </ItemGroup>
+</Project>

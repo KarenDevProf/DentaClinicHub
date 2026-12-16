@@ -1,14 +1,14 @@
 {
   "openapi": "3.1.1",
   "info": {
-    "title": "DentClinicHub.Api | v1",
+    "title": "DentaClinicHub.Api | v1",
     "version": "1.0.0"
   },
   "paths": {
     "/api/v1/info": {
       "get": {
         "tags": [
-          "DentClinicHub.Api"
+          "DentaClinicHub.Api"
         ],
         "operationId": "GetApiInfo",
         "responses": {
@@ -28,7 +28,7 @@
     "/api/v1/me/tenants": {
       "get": {
         "tags": [
-          "DentClinicHub.Api"
+          "DentaClinicHub.Api"
         ],
         "operationId": "GetMyTenants",
         "responses": {
@@ -51,7 +51,7 @@
     "/api/v1/me/invitations": {
       "get": {
         "tags": [
-          "DentClinicHub.Api"
+          "DentaClinicHub.Api"
         ],
         "operationId": "GetMyInvitations",
         "responses": {
@@ -74,7 +74,7 @@
     "/api/v1/me/invitations/{tenantId}/accept": {
       "post": {
         "tags": [
-          "DentClinicHub.Api"
+          "DentaClinicHub.Api"
         ],
         "operationId": "AcceptInvitation",
         "parameters": [
@@ -12531,7 +12531,7 @@
   },
   "tags": [
     {
-      "name": "DentClinicHub.Api"
+      "name": "DentaClinicHub.Api"
     },
     {
       "name": "Tenancy"

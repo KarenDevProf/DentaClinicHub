@@ -1,4 +1,4 @@
-# DentClinicHub
+# DentaClinicHub
 
 Облачная платформа для стоматологических клиник: CRM клиники (MVP-1), затем Marketplace (MVP-2).
 Первый рынок — Ереван, Армения.
@@ -24,7 +24,7 @@ docker compose up -d --build  # SQL Server, Keycloak, API, BFF с приложе
 | API | http://localhost:5100 | `/health/live`, `/health/ready`, `/api/v1/info`, `/openapi/v1.json` (Development) |
 | Приложение клиники (BFF) | http://localhost:5200 | интерфейс; `/health/live`, `/health/ready` |
 | Worker | http://localhost:5300 | панель Hangfire `/jobs` (только superadmin); `/health/live`, `/health/ready` |
-| Keycloak | http://localhost:8080 | realm `dentclinichub`, консоль admin/admin |
+| Keycloak | http://localhost:8080 | realm `dentaclinichub`, консоль admin/admin |
 | Mailpit | http://localhost:8025 | письма-приглашения из Keycloak (только для разработки) |
 | Azurite | http://localhost:10000 | эмулятор Azure Blob для файлов пациентов и логотипов (ADR 0028) |
 | ClamAV | только внутри compose (`clamav:3310`) | проверка загрузок на вирусы; после старта ~1 минута на загрузку сигнатур |
@@ -47,12 +47,12 @@ docker compose run --rm api seed-dev
 
 | Пользователь | Клиника и роль |
 |---|---|
-| owner.kentron@demo.dentclinichub.test | Demo Dental Kentron, владелец |
-| doctor.kentron@demo.dentclinichub.test | Demo Dental Kentron, врач |
-| reception.kentron@demo.dentclinichub.test | Demo Dental Kentron, регистратор |
-| owner.arabkir@demo.dentclinichub.test | Demo Dental Arabkir, владелец |
-| doctor.arabkir@demo.dentclinichub.test | Demo Dental Arabkir, врач |
-| superadmin@demo.dentclinichub.test | без клиники; роль платформы `superadmin`: панель Hangfire http://localhost:5300/jobs |
+| owner.kentron@demo.dentaclinichub.test | Demo Dental Kentron, владелец |
+| doctor.kentron@demo.dentaclinichub.test | Demo Dental Kentron, врач |
+| reception.kentron@demo.dentaclinichub.test | Demo Dental Kentron, регистратор |
+| owner.arabkir@demo.dentaclinichub.test | Demo Dental Arabkir, владелец |
+| doctor.arabkir@demo.dentaclinichub.test | Demo Dental Arabkir, врач |
+| superadmin@demo.dentaclinichub.test | без клиники; роль платформы `superadmin`: панель Hangfire http://localhost:5300/jobs |
 
 При первом входе Keycloak попросит настроить OTP (Google Authenticator, Microsoft Authenticator и т. п.):
 MFA обязательна для персонала. После входа откроется клиника (или список клиник и приглашений), меню
@@ -83,12 +83,12 @@ owner.kentron через admin API локального Keycloak, поэтому
 (проект `clinical` в `playwright.config.ts`), потому что входит под тем же регистратором, что и приёмка фазы 3.
 
 Нагрузочный тест цели пилота (15 клиник × 100 записей в день, p95 < 500 мс, ADR 0022) входит в `dotnet test`;
-отдельно с таблицей результатов: `cd backend/tests/DentClinicHub.IntegrationTests && dotnet run -- -method "*PilotLoadTests*" -showLiveOutput`.
+отдельно с таблицей результатов: `cd backend/tests/DentaClinicHub.IntegrationTests && dotnet run -- -method "*PilotLoadTests*" -showLiveOutput`.
 
 API-клиент генерируется из OpenAPI. После изменения API:
 
 ```bash
-dotnet build backend/src/DentClinicHub.Api   # Debug-сборка пишет frontend/packages/api-client/openapi.json
+dotnet build backend/src/DentaClinicHub.Api   # Debug-сборка пишет frontend/packages/api-client/openapi.json
 cd frontend && pnpm api:generate             # обновляет src/schema.d.ts
 ```
 
@@ -99,9 +99,9 @@ CI проверяет, что оба файла закоммичены и сов
 Запускаются тем же бинарником API вместо веб-сервера:
 
 ```bash
-dotnet run --project backend/src/DentClinicHub.Api -- migrate                      # применить миграции
-dotnet run --project backend/src/DentClinicHub.Api -- tenants create "Название" owner@mail "Имя владельца"
-dotnet run --project backend/src/DentClinicHub.Api -- seed-dev                     # только Development
+dotnet run --project backend/src/DentaClinicHub.Api -- migrate                      # применить миграции
+dotnet run --project backend/src/DentaClinicHub.Api -- tenants create "Название" owner@mail "Имя владельца"
+dotnet run --project backend/src/DentaClinicHub.Api -- seed-dev                     # только Development
 ```
 
 В Docker: `docker compose run --rm api <команда>`. В production миграции — отдельный шаг деплоя, не при старте.
@@ -114,21 +114,21 @@ dotnet run --project backend/src/DentClinicHub.Api -- seed-dev                  
 
 ```bash
 dotnet tool restore
-dotnet ef migrations add <Name> -p backend/src/DentClinicHub.Infrastructure -s backend/src/DentClinicHub.Infrastructure -o Persistence/Migrations
+dotnet ef migrations add <Name> -p backend/src/DentaClinicHub.Infrastructure -s backend/src/DentaClinicHub.Infrastructure -o Persistence/Migrations
 ```
 
 Запуск API без Docker (нужен SQL Server из compose):
 
 ```bash
 docker compose up -d sqlserver
-dotnet run --project backend/src/DentClinicHub.Api
+dotnet run --project backend/src/DentaClinicHub.Api
 ```
 
 ## Сборка и тесты
 
 ```bash
-dotnet build backend/DentClinicHub.sln
-dotnet test --solution backend/DentClinicHub.sln
+dotnet build backend/DentaClinicHub.sln
+dotnet test --solution backend/DentaClinicHub.sln
 ```
 
 Integration tests поднимают настоящий SQL Server через Testcontainers, поэтому нужен запущенный Docker.

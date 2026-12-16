@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "DentClinicHub",
+    "name": "DentaClinicHub",
     "tagline": "Ատամնաբուժական կլինիկայի կառավարում"
   },
   "common": {
@@ -433,7 +433,7 @@
     "SocialMedia": "Սոցիալական ցանցեր",
     "Advertising": "Գովազդ",
     "WalkIn": "Եկել է ինքը",
-    "Marketplace": "DentClinicHub",
+    "Marketplace": "DentaClinicHub",
     "Other": "Այլ"
   },
   "relations": {

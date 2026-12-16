@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "DentClinicHub",
+    "name": "DentaClinicHub",
     "tagline": "Dental clinic management"
   },
   "common": {
@@ -433,7 +433,7 @@
     "SocialMedia": "Social media",
     "Advertising": "Advertising",
     "WalkIn": "Walked in",
-    "Marketplace": "DentClinicHub",
+    "Marketplace": "DentaClinicHub",
     "Other": "Other"
   },
   "relations": {

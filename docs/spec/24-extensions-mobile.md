@@ -27,8 +27,8 @@
                                       review, без автоматической диагностики в MVP.
 ```
 
-## DentClinicHub Patient Mobile
+## DentaClinicHub Patient Mobile
 React Native + Expo для iOS/Android: auth, регистрация, геопоиск, список и карта, услуги, фильтры, свободные часы, hold/booking, записи, отмена/перенос, повторная запись, избранное, семья, уведомления, отзывы, разрешённые документы и оплаты. Общий API и TS client, без дублирования бизнес-логики.
 
-## DentClinicHub Doctor Mobile
+## DentaClinicHub Doctor Mobile
 Dashboard врача, расписание, записи сегодня, управление доступностью, статусы посещения, уведомления и разрешённые сведения пациента. Authorization Code + PKCE, OS secure storage, отзыв сессий, по умолчанию без локального хранения медданных. Expo Notifications/APNs/FCM через абстракцию, без диагнозов на lock screen. Проверить SDK, native modules, signing, store policies, лицензии. Web UI не переиспользовать как native UI; общими остаются типы, API client, validation и i18n. Подробнее в разделе 33.

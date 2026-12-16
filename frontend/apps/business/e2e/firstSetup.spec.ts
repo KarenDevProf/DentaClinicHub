@@ -10,7 +10,7 @@ const repoRoot = fileURLToPath(new URL('../../../..', import.meta.url));
 const stamp = Date.now().toString(36);
 const clinic = `E2E Dental ${stamp}`;
 const owner = {
-  email: `owner.${stamp}@e2e.dentclinichub.test`,
+  email: `owner.${stamp}@e2e.dentaclinichub.test`,
   name: 'E2E Owner',
   password: 'E2e-Setup-Password-1',
 };

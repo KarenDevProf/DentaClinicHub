@@ -1,6 +1,6 @@
 # CLAUDE.md — правила для AI-агента
 
-Проект: DentClinicHub, SaaS для стоматологических клиник. Сейчас строим CRM клиники (MVP-1); Marketplace — фаза 7.
+Проект: DentaClinicHub, SaaS для стоматологических клиник. Сейчас строим CRM клиники (MVP-1); Marketplace — фаза 7.
 
 ## С чего начинать каждую задачу
 
@@ -26,11 +26,11 @@
 - Модульный монолит, ASP.NET Core / .NET 10, SQL Server, EF Core (с задачи 1.2).
 - Зависимости: `SharedKernel` ← `Domain` ← `Application` ← `Infrastructure`; `Api` — composition root.
   `Contracts` — только DTO, без EF entities. Application может использовать абстракции EF Core (`DbSet`, LINQ)
-  через `IAppDbContext`, но не SqlServer-провайдер и не ASP.NET. Правила проверяются в `tests/DentClinicHub.ArchitectureTests` —
+  через `IAppDbContext`, но не SqlServer-провайдер и не ASP.NET. Правила проверяются в `tests/DentaClinicHub.ArchitectureTests` —
   если тест падает, исправляй код, а не тест.
-- Один BFF (`DentClinicHub.Bff`) для всех веб-приложений (ADR 0005): OIDC + серверная сессия + CSRF. Токены в браузере
+- Один BFF (`DentaClinicHub.Bff`) для всех веб-приложений (ADR 0005): OIDC + серверная сессия + CSRF. Токены в браузере
   не храним. Frontend ходит только в `/bff/*` и `/api/v1/*` того же origin; на изменяющие запросы шлёт `X-CSRF-TOKEN`
-  из `/bff/user`. Realm Keycloak меняем только через `infrastructure/keycloak/realm-dentclinichub.json` —
+  из `/bff/user`. Realm Keycloak меняем только через `infrastructure/keycloak/realm-dentaclinichub.json` —
   тест `KeycloakEndToEndTests` импортирует именно его.
 - Multi-tenancy (ADR 0004): каждая таблица с данными клиники реализует `ITenantOwned` (фильтр и защита при
   сохранении включаются автоматически); ссылки между записями клиники — составной FK `(TenantId, Id)`;
@@ -43,12 +43,12 @@
 ## Команды
 
 ```bash
-dotnet build backend/DentClinicHub.sln
-dotnet test --solution backend/DentClinicHub.sln   # нужен Docker (Testcontainers)
+dotnet build backend/DentaClinicHub.sln
+dotnet test --solution backend/DentaClinicHub.sln   # нужен Docker (Testcontainers)
 docker compose up -d --build
 
 cd frontend && pnpm install && pnpm lint typecheck test build
-pnpm api:generate        # после изменения API: сначала Debug-сборка DentClinicHub.Api (пишет openapi.json)
+pnpm api:generate        # после изменения API: сначала Debug-сборка DentaClinicHub.Api (пишет openapi.json)
 pnpm e2e                 # Playwright, нужен запущенный docker compose + seed-dev
 ```
 

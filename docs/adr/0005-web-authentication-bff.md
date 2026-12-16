@@ -7,13 +7,13 @@
 приглашение и восстановление — через IdP.
 
 ## Решение
-- **Keycloak** (realm `dentclinichub`, файл `infrastructure/keycloak/realm-dentclinichub.json`). Клиенты:
-  `dentclinichub-bff` (confidential, code + PKCE S256, добавляет audience `dentclinichub-api`),
-  `dentclinichub-api` (только audience), `dentclinichub-admin-api` (service account с правами manage-users —
+- **Keycloak** (realm `dentaclinichub`, файл `infrastructure/keycloak/realm-dentaclinichub.json`). Клиенты:
+  `dentaclinichub-bff` (confidential, code + PKCE S256, добавляет audience `dentaclinichub-api`),
+  `dentaclinichub-api` (только audience), `dentaclinichub-admin-api` (service account с правами manage-users —
   только для приглашений).
 - **MFA обязательна**: собственный browser flow `browser-mfa` — пароль и OTP оба REQUIRED. У кого OTP нет,
   Keycloak заставляет настроить его при первом входе. Пароль: минимум 12 символов; защита от перебора включена.
-- **BFF** (`DentClinicHub.Bff`): `/bff/login`, `/bff/user`, `/bff/logout`; OIDC code flow с PKCE (и PAR, если
+- **BFF** (`DentaClinicHub.Bff`): `/bff/login`, `/bff/user`, `/bff/logout`; OIDC code flow с PKCE (и PAR, если
   сервер поддерживает). Сессия на сервере (`ITicketStore`), в браузере только непрозрачный ключ в HttpOnly Secure
   cookie SameSite=Lax. Access token обновляется refresh-токеном за минуту до истечения; refresh rotation включена
   в realm; если обновить нельзя — сессия завершается.
@@ -21,7 +21,7 @@
   (`X-CSRF-TOKEN` из `/bff/user` или поле формы для logout). Sec-Fetch-Site cross-site отклоняется.
 - **Прокси** `/api/v1/**` → API: один маршрут, фиксированный адрес, методы GET/POST/PUT/PATCH/DELETE, тело до 10 МБ,
   таймаут 30 с; cookies браузера не уходят в API, BFF подставляет Bearer-токен; ответы `Cache-Control: no-store`.
-- **API** проверяет подпись, issuer, audience `dentclinichub-api` и срок токена; пользователя находит по паре
+- **API** проверяет подпись, issuer, audience `dentaclinichub-api` и срок токена; пользователя находит по паре
   (issuer, sub).
 - **Приглашение**: `POST /api/v1/tenants/{id}/members/invitations` (право Employees.Manage) создаёт аккаунт в Keycloak
   с действиями UPDATE_PASSWORD, CONFIGURE_TOTP, VERIFY_EMAIL и шлёт письмо. Человек входит и принимает приглашение

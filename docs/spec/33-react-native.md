@@ -9,8 +9,8 @@ Expo Notifications или APNs/FCM за provider abstraction; device token owner
 
 ## Команды проверки — создать scripts в package.json
 
-## dotnet restore backend/DentClinicHub.sln
-dotnet build backend/DentClinicHub.sln dotnet test backend/DentClinicHub.sln cd frontend pnpm install --frozen-lockfile pnpm run generate:api pnpm run lint pnpm run typecheck pnpm run test pnpm run build pnpm run test:e2e
+## dotnet restore backend/DentaClinicHub.sln
+dotnet build backend/DentaClinicHub.sln dotnet test backend/DentaClinicHub.sln cd frontend pnpm install --frozen-lockfile pnpm run generate:api pnpm run lint pnpm run typecheck pnpm run test pnpm run build pnpm run test:e2e
 
 Команды — требования к будущему репозиторию, не выполненные проверки. При первичной инициализации создать lockfile обычным pnpm install; затем CI использует frozen lockfile. Скрипты корня workspace оркестрировать Turborepo, OpenAPI генерировать из проверенной схемы API. E2E запускать после старта тестовых сервисов и seed.
 

@@ -2,24 +2,24 @@
 
 > **Заменено в v2.1** (§1 [v2.1-changes.md](v2.1-changes.md)): первый релиз — CRM для клиники (MVP-1), Marketplace — MVP-2 после пилота на 10–15 клиниках.
 
-DentClinicHub — облачная стоматологическая экосистема, совмещающая B2B Dental Practice Management SaaS и B2C Dental Marketplace. Рабочий бренд: DentClinicHub. Слоган: «Все клиники. Все врачи. Одно приложение» / All Dental Care. One Platform. Название, товарные знаки и домены требуют проверки до публичного запуска.
+DentaClinicHub — облачная стоматологическая экосистема, совмещающая B2B Dental Practice Management SaaS и B2C Dental Marketplace. Рабочий бренд: DentaClinicHub. Слоган: «Все клиники. Все врачи. Одно приложение» / All Dental Care. One Platform. Название, товарные знаки и домены требуют проверки до публичного запуска.
 
 ## Продукты и аудитория
 ```text
   Продукт                             Назначение
 
-  DentClinicHub Business              Закрытый веб-интерфейс владельцев клиник, врачей, регистраторов,
+  DentaClinicHub Business              Закрытый веб-интерфейс владельцев клиник, врачей, регистраторов,
                                       ассистентов и бухгалтеров.
 
-  DentClinicHub Marketplace           Публичный сайт: каталог клиник, поиск услуг и свободных часов,
+  DentaClinicHub Marketplace           Публичный сайт: каталог клиник, поиск услуг и свободных часов,
                                       онлайн-запись, личный кабинет.
 
-  DentClinicHub Admin                 Управление платформой, клиниками, тарифами, модерацией и
+  DentaClinicHub Admin                 Управление платформой, клиниками, тарифами, модерацией и
                                       агрегированной аналитикой.
 
-  DentClinicHub API                   Единый backend и бизнес-правила для всех клиентов и интеграций.
+  DentaClinicHub API                   Единый backend и бизнес-правила для всех клиентов и интеграций.
 
-  DentClinicHub Patient / Doctor      Мобильные приложения iOS и Android на следующих этапах.
+  DentaClinicHub Patient / Doctor      Мобильные приложения iOS и Android на следующих этапах.
 ```
 
 ## Ценность и первый релиз

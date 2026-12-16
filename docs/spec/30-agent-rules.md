@@ -13,10 +13,10 @@
 
 ## Как начать локально
 
-## mkdir DentClinicHub
-cd DentClinicHub git init claude
+## mkdir DentaClinicHub
+cd DentaClinicHub git init claude
 
-Передай агенту PDF v2.0 и команду: «Изучи DentClinicHub — Product & Architecture Specification целиком, включая React, Next.js, React Native и приложения BFF. Создай документы репозитория и реализуй Phase 1 по Master Prompt. Начни с анализа окружения и создавай реальные файлы. Не переходи к следующей фазе до проверки».
+Передай агенту PDF v2.0 и команду: «Изучи DentaClinicHub — Product & Architecture Specification целиком, включая React, Next.js, React Native и приложения BFF. Создай документы репозитория и реализуй Phase 1 по Master Prompt. Начни с анализа окружения и создавай реальные файлы. Не переходи к следующей фазе до проверки».
 
 ## Команды для следующих итераций
 Продолжение: «Изучи PROGRESS.md и ROADMAP.md. Реализуй следующую фазу: database, domain, application, API, React/Next.js UI, permissions, tests. Запусти проверки и обнови документацию».

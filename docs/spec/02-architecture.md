@@ -9,7 +9,7 @@
                                               Web BFF / API gateway
                                         OIDC session · web only; mobile uses API
 
-                                                 DentClinicHub API
+                                                 DentaClinicHub API
                                             ASP.NET Core · REST · permissions
 
          Private modules                       Availability / Booking                    Public read models

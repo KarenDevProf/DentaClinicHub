@@ -28,11 +28,11 @@ jobs:
         with:
           global-json-file: global.json
       - name: Restore
-        run: dotnet restore backend/DentClinicHub.sln
+        run: dotnet restore backend/DentaClinicHub.sln
       - name: Build
-        run: dotnet build backend/DentClinicHub.sln --no-restore -c Release
+        run: dotnet build backend/DentaClinicHub.sln --no-restore -c Release
       - name: Test (unit, architecture, integration with SQL Server Testcontainers)
-        run: dotnet test --solution backend/DentClinicHub.sln --no-build -c Release
+        run: dotnet test --solution backend/DentaClinicHub.sln --no-build -c Release
 
   frontend:
     name: Frontend lint, typecheck, tests, build
@@ -58,10 +58,10 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: API client matches the API (OpenAPI drift check)
         run: |
-          dotnet build ../backend/src/DentClinicHub.Api -c Debug
+          dotnet build ../backend/src/DentaClinicHub.Api -c Debug
           pnpm api:generate
           git diff --exit-code -- packages/api-client || {
-            echo "::error::The API changed. Run a Debug build of DentClinicHub.Api and 'pnpm api:generate' in frontend/, then commit the result."
+            echo "::error::The API changed. Run a Debug build of DentaClinicHub.Api and 'pnpm api:generate' in frontend/, then commit the result."
             exit 1
           }
       # Separate steps: run together, turbo starts tsc, vite build and Vitest at once and the tests starve for CPU
@@ -87,14 +87,14 @@ jobs:
         with:
           context: .
           file: infrastructure/docker/backend.Dockerfile
-          build-args: PROJECT=DentClinicHub.Api
+          build-args: PROJECT=DentaClinicHub.Api
           push: false
       - name: Build Worker image
         uses: docker/build-push-action@v7
         with:
           context: .
           file: infrastructure/docker/backend.Dockerfile
-          build-args: PROJECT=DentClinicHub.Worker
+          build-args: PROJECT=DentaClinicHub.Worker
           push: false
       - name: Build BFF image (with the Business app)
         uses: docker/build-push-action@v7

@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Business app: the clinic CRM (MVP-1). Served by DentClinicHub.Bff in production.",
+  "description": "Business app: the clinic CRM (MVP-1). Served by DentaClinicHub.Bff in production.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -p tsconfig.json && vite build",

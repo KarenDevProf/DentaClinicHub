@@ -2,7 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
-// In development the app runs on :5173 and Vite forwards BFF routes to DentClinicHub.Bff, so the browser sees one
+// In development the app runs on :5173 and Vite forwards BFF routes to DentaClinicHub.Bff, so the browser sees one
 // origin (the session cookie and CSRF Origin check work as in production, where the BFF serves the built app).
 // The Host header is kept (no changeOrigin) so the BFF builds OIDC redirect URIs for :5173.
 const bff = process.env.BFF_URL ?? 'http://localhost:5200';

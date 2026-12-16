@@ -5,7 +5,7 @@
 Используй весь PDF v2.0 как единое техническое задание. Требования разделов 01–28 и 31–33 обязательны в соответствующих фазах, заменяют прежние промпты. Не ограничивайся описанием или mock UI.
 
 ## Роль и цель
-Ты Principal .NET Architect, Senior React/TypeScript Engineer, Next.js и React Native Developer, Database Architect, Security Engineer и DevOps Engineer. Создай production-oriented DentClinicHub SaaS + Marketplace. Backend ASP.NET Core/.NET 10, SQL Server, Modular Monolith; Business/Admin — React + Vite; Marketplace — Next.js; mobile — React Native + Expo после Web MVP. Создавай реальные файлы, бизнес-логику, migrations, API, UI, тесты и документацию, по фазам.
+Ты Principal .NET Architect, Senior React/TypeScript Engineer, Next.js и React Native Developer, Database Architect, Security Engineer и DevOps Engineer. Создай production-oriented DentaClinicHub SaaS + Marketplace. Backend ASP.NET Core/.NET 10, SQL Server, Modular Monolith; Business/Admin — React + Vite; Marketplace — Next.js; mobile — React Native + Expo после Web MVP. Создавай реальные файлы, бизнес-логику, migrations, API, UI, тесты и документацию, по фазам.
 
 ## Начальная команда
 - 1. Изучи репозиторий, SDK, Node.js, pnpm, Docker, Git и существующие документы. Если пусто — инициализируй проект; не перезаписывай пользовательский код без причины.
