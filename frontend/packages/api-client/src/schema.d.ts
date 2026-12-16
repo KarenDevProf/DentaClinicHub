@@ -1332,6 +1332,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tenants/{tenantId}/patients/{patientId}/encounters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPatientEncounters"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tenants/{tenantId}/patients/{patientId}/medical-alerts": {
         parameters: {
             query?: never;
@@ -1342,6 +1358,70 @@ export interface paths {
         get: operations["GetMedicalAlerts"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/encounters/{encounterId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetEncounter"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/encounters/{encounterId}/note/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["SaveClinicalNoteDraft"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/encounters/{encounterId}/note/finalize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["FinalizeClinicalNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/encounters/{encounterId}/note/amend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AmendClinicalNote"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1592,6 +1672,10 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AmendClinicalNoteRequest: {
+            reason: string;
+            sections: components["schemas"]["ClinicalNoteSections"];
+        };
         ApiInfoResponse: {
             name: string;
             version: string;
@@ -1627,6 +1711,8 @@ export interface components {
             createdAtUtc: string;
             cancelReason: null | string;
             allowedActions: string[];
+            /** Format: uuid */
+            encounterId: null | string;
         };
         AppointmentSeriesResponse: {
             created: components["schemas"]["AppointmentResponse"][];
@@ -1733,6 +1819,31 @@ export interface components {
             roomId: string;
             name: string;
             isArchived: boolean;
+        };
+        ClinicalNoteResponse: {
+            status: string;
+            /** Format: int32 */
+            draftVersion: number | string;
+            sections: components["schemas"]["ClinicalNoteSections"];
+            /** Format: date-time */
+            finalizedAtUtc: null | string;
+            finalizedBy: null | string;
+            revisions: components["schemas"]["ClinicalNoteRevisionDto"][];
+        };
+        ClinicalNoteRevisionDto: {
+            /** Format: int32 */
+            number: number | string;
+            sections: components["schemas"]["ClinicalNoteSections"];
+            reason: null | string;
+            author: null | string;
+            /** Format: date-time */
+            createdAtUtc: string;
+        };
+        ClinicalNoteSections: {
+            complaints: null | string;
+            historyOfPresentIllness: null | string;
+            examination: null | string;
+            recommendations: null | string;
         };
         ClinicResponse: {
             /** Format: uuid */
@@ -1887,6 +1998,45 @@ export interface components {
             branchIds: string[];
             specializations: string[];
             calendarColor: null | string;
+        };
+        EncounterListItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            appointmentId: string;
+            doctorName: string;
+            /** Format: date-time */
+            startedAtUtc: string;
+            /** Format: date-time */
+            completedAtUtc: null | string;
+            status: string;
+            noteStatus: string;
+        };
+        EncounterResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            appointmentId: string;
+            /** Format: uuid */
+            patientId: string;
+            /** Format: int32 */
+            patientNumber: number | string;
+            patientName: string;
+            /** Format: uuid */
+            doctorId: string;
+            doctorName: string;
+            /** Format: date-time */
+            appointmentStartAtUtc: string;
+            /** Format: date-time */
+            startedAtUtc: string;
+            /** Format: date-time */
+            completedAtUtc: null | string;
+            status: string;
+            note: components["schemas"]["ClinicalNoteResponse"];
+        };
+        FinalizeClinicalNoteRequest: {
+            /** Format: int32 */
+            basedOnVersion: number | string;
         };
         FreeSlotDto: {
             /** Format: date-time */
@@ -2263,6 +2413,11 @@ export interface components {
         };
         SaveChairRequest: {
             name: string;
+        };
+        SaveClinicalNoteDraftRequest: {
+            /** Format: int32 */
+            basedOnVersion: number | string;
+            sections: components["schemas"]["ClinicalNoteSections"];
         };
         SaveDoctorScheduleRequest: {
             shifts: null | components["schemas"]["DoctorShiftDto"][];
@@ -4990,6 +5145,29 @@ export interface operations {
             };
         };
     };
+    GetPatientEncounters: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncounterListItem"][];
+                };
+            };
+        };
+    };
     GetMedicalAlerts: {
         parameters: {
             query?: never;
@@ -5009,6 +5187,128 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MedicalAlertsResponse"];
+                };
+            };
+        };
+    };
+    GetEncounter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounterId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncounterResponse"];
+                };
+            };
+        };
+    };
+    SaveClinicalNoteDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounterId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveClinicalNoteDraftRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncounterResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    FinalizeClinicalNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounterId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinalizeClinicalNoteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncounterResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AmendClinicalNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounterId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AmendClinicalNoteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncounterResponse"];
                 };
             };
         };

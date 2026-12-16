@@ -4,6 +4,7 @@ import { BranchesPage } from '../features/clinic/BranchesPage';
 import { ClinicDetailsPage } from '../features/clinic/ClinicDetailsPage';
 import { ClinicLayout } from '../features/clinic/ClinicLayout';
 import { ClosureDaysPage } from '../features/clinic/ClosureDaysPage';
+import { EncounterPage } from '../features/clinical/EncounterPage';
 import { ImportPage } from '../features/dataImport/ImportPage';
 import { PatientPage } from '../features/patients/PatientPage';
 import { RecallPage } from '../features/patients/RecallPage';
@@ -37,6 +38,7 @@ export const routes: RouteObject[] = [
       { path: 'patients/recall', element: <RecallPage /> },
       { path: 'patients/import', element: <ImportPage kind="patients" /> },
       { path: 'patients/:patientId', element: <PatientPage /> },
+      { path: 'encounters/:encounterId', element: <EncounterPage /> },
       { path: 'finance', element: <Section section="finance" /> },
       { path: 'reports', element: <Section section="reports" /> },
       {

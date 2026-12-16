@@ -6,5 +6,7 @@ export function useClinicalPermissions() {
   return {
     canReadMedical: granted.has('MedicalRecords.Read'),
     canWriteMedical: granted.has('MedicalRecords.Create'),
+    canFinalizeMedical: granted.has('MedicalRecords.Finalize'),
+    canRunVisit: granted.has('Appointments.Update') && granted.has('MedicalRecords.Create'),
   };
 }
