@@ -322,7 +322,9 @@
     "noDoctors": "The clinic has no doctors yet.",
     "ownDuration": "own duration, min",
     "ownDurationFor": "Duration for {{name}}, min",
-    "saveDoctors": "Save doctors"
+    "saveDoctors": "Save doctors",
+    "recallMonths": "Invite again after, months",
+    "recallHint": "1–60 months after a completed visit; empty: no recall"
   },
   "prices": {
     "title": "Prices",
@@ -628,5 +630,47 @@
     "count": "Visits in total",
     "created": "Booked: {{count}}",
     "skipped": "Not booked: {{count}}"
+  },
+  "recall": {
+    "title": "Time to invite",
+    "hint": "Patients due to repeat a service who have no visit booked yet.",
+    "backToPatients": "All patients",
+    "view": "List",
+    "horizon": "Due within",
+    "horizons": {
+      "d0": "already due",
+      "d14": "2 weeks",
+      "d30": "1 month",
+      "d90": "3 months"
+    },
+    "views": {
+      "due": "To invite",
+      "postponed": "Postponed",
+      "declined": "Declined"
+    },
+    "empty": {
+      "due": "Nobody to invite right now.",
+      "postponed": "Nothing postponed.",
+      "declined": "No refusals."
+    },
+    "status": {
+      "Open": "Not called",
+      "Contacted": "Contacted",
+      "Postponed": "Postponed",
+      "Declined": "Declined"
+    },
+    "line": "{{service}}, last visit {{last}}",
+    "due": "Due: {{date}}",
+    "postponedUntil": "postponed until {{date}}",
+    "lastContact": "Last mark {{date}}, {{name}}",
+    "note": "Note",
+    "notePlaceholder": "What was agreed (no medical details)",
+    "contacted": "Contacted",
+    "postpone": "Postpone",
+    "until": "Until",
+    "confirmPostpone": "Postpone to this date",
+    "decline": "Declined",
+    "reopen": "Back to the list",
+    "total": "Total: {{count}}"
   }
 }

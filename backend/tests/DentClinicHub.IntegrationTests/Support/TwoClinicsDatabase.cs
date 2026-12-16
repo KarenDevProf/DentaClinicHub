@@ -178,6 +178,9 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
         appointment.AddService(service.Id, 60);
         db.Appointments.Add(appointment);
         db.AppointmentStatusHistory.Add(new AppointmentStatusChange(tenantId, appointment.Id, null, appointment.Status, null, null, start.AddDays(-7)));
+
+        // A recall item per clinic (task 3.9), so the isolation tests cover the table.
+        db.PatientRecalls.Add(new PatientRecall(tenantId, patient.Id, service.Id, appointment.Id, start, 6));
         await db.SaveChangesAsync(ct);
     }
 

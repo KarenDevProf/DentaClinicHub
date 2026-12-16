@@ -243,7 +243,18 @@ public sealed class BookingService(IAppDbContext db, ITenantContext tenantContex
     {
         var appointment = await db.Appointments.Include(a => a.Services).SingleOrDefaultAsync(a => a.Id == appointmentId, cancellationToken).ConfigureAwait(false)
             ?? throw new NotFoundException();
-        db.AppointmentStatusHistory.Add(appointment.ChangeStatus(to, reason, tenantContext.UserId, clock.GetUtcNow()));
+        var now = clock.GetUtcNow();
+        db.AppointmentStatusHistory.Add(appointment.ChangeStatus(to, reason, tenantContext.UserId, now));
+        if (to == AppointmentStatus.Completed && appointment.PatientId is { } patientId)
+        {
+            // In the same transaction: the Worker updates the patient's recall items (task 3.9, ADR 0019). Ids only.
+            db.OutboxMessages.Add(new OutboxMessage(
+                appointment.TenantId,
+                AppointmentCompletedEvent.Type,
+                JsonSerializer.Serialize(new AppointmentCompletedEvent(appointment.Id, patientId), Json),
+                now));
+        }
+
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return (await ToResponsesAsync([appointment], cancellationToken).ConfigureAwait(false))[0];
     }

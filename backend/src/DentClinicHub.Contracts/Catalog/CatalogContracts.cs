@@ -7,6 +7,7 @@ public sealed record SaveCategoryRequest(string Name);
 
 /// <param name="Price">Current clinic-wide price in AMD, null when not set.</param>
 /// <param name="BranchPrices">Current price in each active branch: the branch's own or the clinic-wide one.</param>
+/// <param name="RecallIntervalMonths">Invite the patient again this many months after a completed visit; null = no recall.</param>
 public sealed record ServiceResponse(
     Guid Id,
     Guid CategoryId,
@@ -18,7 +19,8 @@ public sealed record ServiceResponse(
     bool IsArchived,
     decimal? Price,
     IReadOnlyList<BranchPriceDto> BranchPrices,
-    IReadOnlyList<ServiceDoctorDto> Doctors);
+    IReadOnlyList<ServiceDoctorDto> Doctors,
+    int? RecallIntervalMonths);
 
 /// <param name="IsBranchPrice">The branch has its own price (otherwise the clinic-wide one applies).</param>
 public sealed record BranchPriceDto(Guid BranchId, decimal? Amount, bool IsBranchPrice);
@@ -27,6 +29,7 @@ public sealed record BranchPriceDto(Guid BranchId, decimal? Amount, bool IsBranc
 public sealed record ServiceDoctorDto(Guid MembershipId, int? DurationMinutes);
 
 /// <param name="Price">Only on create: the first clinic-wide price, in effect at once.</param>
+/// <param name="RecallIntervalMonths">1–60: invite again after a completed visit (task 3.9); null = no recall.</param>
 public sealed record SaveServiceRequest(
     Guid CategoryId,
     string Name,
@@ -34,7 +37,8 @@ public sealed record SaveServiceRequest(
     int DurationMinutes,
     string? ClassificationCode,
     string? HealthServiceCode,
-    decimal? Price);
+    decimal? Price,
+    int? RecallIntervalMonths = null);
 
 /// <param name="EffectiveFrom">Local date in the clinic's time zone when the price starts.</param>
 /// <param name="IsFuture">Not in effect yet; only such a price can be deleted.</param>

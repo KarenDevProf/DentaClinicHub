@@ -49,6 +49,17 @@ test('clinic owner signs in with OTP, sees the clinic menu, switches language an
 
   // Patients (task 3.1): Armenian names are found when typed in Latin or Cyrillic.
   await menu.getByRole('link', { name: 'Պացիենտներ' }).click();
+
+  // Recall (task 3.9): the seeded cleaning 7 months ago puts Lilit on the "time to invite" list; a contact mark is kept.
+  await page.getByRole('link', { name: 'Ժամանակն է հրավիրել' }).click();
+  const recall = page.getByTestId('recall-row').filter({ hasText: 'Փորձնական Լիլիթ' });
+  await expect(recall).toContainText('Պրոֆեսիոնալ մաքրում');
+  await recall.getByLabel('Նշում').fill('Կզանգի երկուշաբթի');
+  await recall.getByRole('button', { name: 'Կապ հաստատվեց' }).click();
+  await expect(recall).toContainText('Կապ է հաստատվել');
+  await expect(recall).toContainText('Կզանգի երկուշաբթի');
+  await page.getByRole('link', { name: 'Բոլոր պացիենտները' }).click();
+
   const search = page.getByLabel('Պացիենտների որոնում');
   await search.fill('Demoyan');
   await expect(page.getByTestId('patient-row')).toHaveCount(2);

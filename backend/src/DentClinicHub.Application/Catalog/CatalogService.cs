@@ -76,6 +76,7 @@ public sealed class CatalogService(IAppDbContext db, ITenantContext tenantContex
         ArgumentNullException.ThrowIfNull(request);
         await EnsureActiveCategoryAsync(request.CategoryId, cancellationToken).ConfigureAwait(false);
         var service = new DentalService(RequireTenant(), ToDetails(request));
+        service.SetRecall(request.RecallIntervalMonths);
         await EnsureUniqueServiceAsync(service, cancellationToken).ConfigureAwait(false);
         db.Services.Add(service);
         if (request.Price is { } amount)
@@ -98,6 +99,7 @@ public sealed class CatalogService(IAppDbContext db, ITenantContext tenantContex
         }
 
         service.Update(ToDetails(request));
+        service.SetRecall(request.RecallIntervalMonths);
         await EnsureUniqueServiceAsync(service, cancellationToken).ConfigureAwait(false);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return await GetServiceAsync(serviceId, cancellationToken).ConfigureAwait(false);
@@ -274,7 +276,8 @@ public sealed class CatalogService(IAppDbContext db, ITenantContext tenantContex
                 var p = ServicePrice.EffectiveAt(list, b, now);
                 return new BranchPriceDto(b, p?.Amount, p?.BranchId == b);
             })],
-            [.. s.Doctors.Select(d => new ServiceDoctorDto(d.MembershipId, d.DurationMinutes))]);
+            [.. s.Doctors.Select(d => new ServiceDoctorDto(d.MembershipId, d.DurationMinutes))],
+            s.RecallIntervalMonths);
     }
 
     private static PriceResponse ToResponse(ServicePrice p, TimeZoneInfo zone, DateTimeOffset now) => new(

@@ -51,6 +51,8 @@ public interface IAppDbContext
 
     DbSet<PatientNote> PatientNotes { get; }
 
+    DbSet<PatientRecall> PatientRecalls { get; }
+
     DbSet<Appointment> Appointments { get; }
 
     DbSet<AppointmentServiceItem> AppointmentServices { get; }

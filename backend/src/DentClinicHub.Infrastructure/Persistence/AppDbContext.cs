@@ -53,6 +53,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, ITenant
 
     public DbSet<PatientNote> PatientNotes => Set<PatientNote>();
 
+    public DbSet<PatientRecall> PatientRecalls => Set<PatientRecall>();
+
     public DbSet<Appointment> Appointments => Set<Appointment>();
 
     public DbSet<AppointmentServiceItem> AppointmentServices => Set<AppointmentServiceItem>();

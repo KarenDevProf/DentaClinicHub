@@ -11,7 +11,7 @@ import { useCategoryLabel } from './categoryLabel';
 import { PricesSection } from './PricesSection';
 import { ServiceDoctorsSection } from './ServiceDoctorsSection';
 
-const fields = ['name', 'categoryId', 'durationMinutes', 'description', 'classificationCode', 'healthServiceCode', 'amount'] as const;
+const fields = ['name', 'categoryId', 'durationMinutes', 'description', 'classificationCode', 'healthServiceCode', 'amount', 'recallIntervalMonths'] as const;
 
 function ServiceForm({ service }: { service?: Service }) {
   const { t } = useTranslation();
@@ -29,6 +29,7 @@ function ServiceForm({ service }: { service?: Service }) {
     classificationCode: service?.classificationCode ?? '',
     healthServiceCode: service?.healthServiceCode ?? '',
     price: '',
+    recallIntervalMonths: service?.recallIntervalMonths != null ? String(service.recallIntervalMonths) : '',
   });
   const fieldError = useFieldError(save.error);
   const set = (key: keyof typeof form) => (value: string) => {
@@ -52,6 +53,7 @@ function ServiceForm({ service }: { service?: Service }) {
             classificationCode: form.classificationCode || null,
             healthServiceCode: form.healthServiceCode || null,
             price: !service && form.price !== '' ? Number(form.price) : null,
+            recallIntervalMonths: form.recallIntervalMonths !== '' ? Number(form.recallIntervalMonths) : null,
           },
           { onSuccess: (saved) => !service && void navigate(`../${saved.id}`, { relative: 'path', replace: true }) },
         );
@@ -96,6 +98,16 @@ function ServiceForm({ service }: { service?: Service }) {
           readOnly={readOnly}
           required
           hint={t('services.durationHint')}
+        />
+        <TextField
+          label={t('services.recallMonths')}
+          name="recallIntervalMonths"
+          inputMode="numeric"
+          value={form.recallIntervalMonths}
+          onChange={set('recallIntervalMonths')}
+          error={fieldError('recallIntervalMonths')}
+          readOnly={readOnly}
+          hint={t('services.recallHint')}
         />
         {!service && (
           <TextField label={t('services.firstPrice')} name="price" inputMode="numeric" value={form.price} onChange={set('price')} error={fieldError('amount')} readOnly={readOnly} hint={t('services.amdHint')} />
