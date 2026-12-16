@@ -1,6 +1,6 @@
 # Local development stack. Start: docker compose up -d --build
 # Ports: API 5100, BFF + Business app 5200, Worker (Hangfire dashboard /jobs) 5300, Keycloak 8080, SQL Server 1433,
-# Mailpit (dev mail inbox) 8025.
+# Mailpit (dev mail inbox) 8025, Azurite blob 10000. ClamAV is internal only.
 name: dentclinichub
 
 services:
@@ -49,6 +49,28 @@ services:
     ports:
       - "8025:8025"
 
+  azurite:
+    # Azure Blob Storage emulator for patient files and logos (ADR 0028); production uses a private Azure Storage account.
+    image: mcr.microsoft.com/azure-storage/azurite:3.38.0
+    command: ["azurite-blob", "--blobHost", "0.0.0.0", "--skipApiVersionCheck", "--location", "/data"]
+    ports:
+      - "10000:10000"
+    volumes:
+      - azurite-data:/data
+
+  clamav:
+    # Virus check of uploads (clamd on 3310). The image ships a signature database; freshclam updates it when online.
+    # Loading signatures takes about a minute; uploads stay "Pending" until then.
+    image: clamav/clamav:1.4
+    environment:
+      CLAMAV_NO_MILTERD: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "clamdcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
   api:
     build:
       context: .
@@ -62,6 +84,7 @@ services:
       Auth__ValidIssuer: http://localhost:8080/realms/dentclinichub
       Keycloak__BaseUrl: http://keycloak:8080
       Keycloak__AdminClientSecret: ${KEYCLOAK_ADMIN_API_CLIENT_SECRET:-local-dev-admin-api-secret-change-me}
+      FileStorage__ConnectionString: "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=${AZURITE_ACCOUNT_KEY:-Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UFeWGsDdmZfGkM5zzCPNKXT7vOdDf+wCjQ==};BlobEndpoint=http://azurite:10000/devstoreaccount1;"
     ports:
       - "5100:8080"
     depends_on:
@@ -69,6 +92,8 @@ services:
         condition: service_healthy
       keycloak:
         condition: service_healthy
+      azurite:
+        condition: service_started
 
   bff:
     # Also serves the Business app (frontend/apps/business) at http://localhost:5200.
@@ -103,6 +128,8 @@ services:
       ConnectionStrings__Database: "Server=sqlserver,1433;Database=DentClinicHub;User Id=sa;Password=${SQL_SA_PASSWORD:-Local_Dev_Only_123!};TrustServerCertificate=True;Encrypt=True"
       Worker__Dashboard__Authority: http://keycloak:8080/realms/dentclinichub
       Worker__Dashboard__ClientSecret: ${KEYCLOAK_WORKER_CLIENT_SECRET:-local-dev-worker-secret-change-me}
+      FileStorage__ConnectionString: "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=${AZURITE_ACCOUNT_KEY:-Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UFeWGsDdmZfGkM5zzCPNKXT7vOdDf+wCjQ==};BlobEndpoint=http://azurite:10000/devstoreaccount1;"
+      ClamAv__Host: clamav
     ports:
       - "5300:8080"
     depends_on:
@@ -110,7 +137,12 @@ services:
         condition: service_healthy
       keycloak:
         condition: service_healthy
+      azurite:
+        condition: service_started
+      clamav:
+        condition: service_healthy
 
 volumes:
+  azurite-data:
   sqlserver-data:
   bff-keys:

@@ -68,6 +68,10 @@ public interface IAppDbContext
 
     DbSet<Domain.Clinical.TreatmentPlanChange> TreatmentPlanChanges { get; }
 
+    DbSet<Domain.Files.PatientFile> PatientFiles { get; }
+
+    DbSet<Domain.Files.ClinicLogo> ClinicLogos { get; }
+
     DbSet<Domain.Clinical.Encounter> Encounters { get; }
 
     DbSet<Domain.Clinical.ClinicalNote> ClinicalNotes { get; }

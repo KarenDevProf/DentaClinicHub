@@ -4,6 +4,7 @@ using DentClinicHub.Domain.Catalog;
 using DentClinicHub.Domain.Clinical;
 using DentClinicHub.Domain.Clinics;
 using DentClinicHub.Domain.DataImport;
+using DentClinicHub.Domain.Files;
 using DentClinicHub.Domain.Patients;
 using DentClinicHub.Domain.Platform;
 using DentClinicHub.Domain.Scheduling;
@@ -168,6 +169,14 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
         // A medical history version (task 4.1): the content is opaque here, only the table matters.
         db.MedicalHistoryRevisions.Add(new MedicalHistoryRevision(tenantId, child.Id, 1,
             sp.GetRequiredService<IPatientDataProtector>().Protect("{}"), null, DateTimeOffset.UtcNow));
+
+        // A clean medical file and a clinic logo (task 4.6); the content is not needed for the table tests.
+        var file = new PatientFile(tenantId, child.Id, null, 55, PatientFileCategory.Xray,
+            sp.GetRequiredService<IPatientDataProtector>().Protect("{\"fileName\":\"fixture.png\"}"), FileFormats.Png, 10, new string('0', 64), null,
+            DateTimeOffset.UtcNow);
+        file.SetScanResult(ScanStatus.Clean, null, DateTimeOffset.UtcNow);
+        db.PatientFiles.Add(file);
+        db.ClinicLogos.Add(new ClinicLogo(tenantId, FileFormats.Png, 10, null, DateTimeOffset.UtcNow));
 
         // A tooth record (task 4.3).
         db.ToothRecords.Add(new ToothRecord(tenantId, child.Id, 55, 1,

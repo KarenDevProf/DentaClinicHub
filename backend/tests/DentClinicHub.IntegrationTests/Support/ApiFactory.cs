@@ -1,4 +1,5 @@
 using DentClinicHub.Api;
+using DentClinicHub.Application.Common;
 using DentClinicHub.Application.Identity;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
@@ -15,6 +16,8 @@ internal sealed class ApiFactory(string connectionString) : WebApplicationFactor
 
     public FakeIdentityProviderAdmin IdentityProvider { get; } = new();
 
+    public InMemoryFileStorage Files { get; } = new();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
@@ -23,6 +26,8 @@ internal sealed class ApiFactory(string connectionString) : WebApplicationFactor
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IIdentityProviderAdmin>(IdentityProvider);
+            services.AddSingleton<IFileStorage>(Files);
+            services.AddSingleton<IMalwareScanner, FakeMalwareScanner>();
             services.AddAuthentication(TestAuthHandler.SchemeName)
                 .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, _ => { });
             services.PostConfigure<AuthenticationOptions>(o =>
