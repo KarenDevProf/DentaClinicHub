@@ -10,6 +10,9 @@ import { ErrorState, Loading, Notice } from '../../components/States';
 import { Section } from '../../pages/Section';
 import { AppointmentsTab } from './PatientAppointments';
 import { ActivityTab, ConsentsTab, GuardiansTab, NotesTab } from './PatientRelations';
+import { MedicalAlerts } from '../clinical/MedicalAlerts';
+import { MedicalHistoryTab } from '../clinical/MedicalHistoryTab';
+import { useClinicalPermissions } from '../clinical/permissions';
 import { usePatientPermissions } from './permissions';
 
 const fields = ['firstName', 'lastName', 'middleName', 'dateOfBirth', 'gender', 'phone', 'email', 'address', 'preferredLanguage', 'emergencyContact', 'source'] as const;
@@ -239,7 +242,7 @@ function PublicServicesNumberSection({ patient }: { patient: Patient }) {
   );
 }
 
-const tabs = ['overview', 'appointments', 'guardians', 'consents', 'notes', 'activity'] as const;
+const tabs = ['overview', 'medical', 'appointments', 'guardians', 'consents', 'notes', 'activity'] as const;
 type Tab = (typeof tabs)[number];
 
 /** Minor and consent status at a glance: the receptionist sees what is missing before the visit. */
@@ -259,10 +262,11 @@ function PatientView({ patientId }: { patientId: string }) {
   const { t, i18n } = useTranslation();
   const tenant = useCurrentTenant();
   const { canSeePublicServicesNumber, canSeeAppointments } = usePatientPermissions();
+  const { canReadMedical } = useClinicalPermissions();
   const patient = usePatient(tenant.id, patientId);
   const [params, setParams] = useSearchParams();
   const requested = params.get('tab');
-  const shown = tabs.filter((x) => x !== 'appointments' || canSeeAppointments);
+  const shown = tabs.filter((x) => (x !== 'appointments' || canSeeAppointments) && (x !== 'medical' || canReadMedical));
   const tab: Tab = shown.find((x) => x === requested) ?? 'overview';
   if (patient.isPending) return <Loading />;
   if (patient.isError) return <ErrorState onRetry={() => void patient.refetch()} />;
@@ -276,6 +280,7 @@ function PatientView({ patientId }: { patientId: string }) {
         №{data.patientNumber} {data.lastName} {data.firstName}
       </h2>
       <StatusBadges patient={data} />
+      {tab !== 'medical' && <MedicalAlerts patientId={data.id} />}
       <div role="tablist" aria-label={t('relations.tabs')} className="flex flex-wrap gap-1 border-b border-slate-200">
         {shown.map((x) => (
           <button
@@ -298,6 +303,7 @@ function PatientView({ patientId }: { patientId: string }) {
             <p className="text-xs text-slate-500">{t('patient.createdAt', { date: formatDateTime(data.createdAtUtc, i18n.language, tenant.timeZoneId) })}</p>
           </>
         )}
+        {tab === 'medical' && <MedicalHistoryTab patient={data} />}
         {tab === 'appointments' && <AppointmentsTab patient={data} />}
         {tab === 'guardians' && <GuardiansTab patient={data} />}
         {tab === 'consents' && <ConsentsTab patient={data} />}

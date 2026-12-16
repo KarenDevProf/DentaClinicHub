@@ -174,7 +174,8 @@ test('receptionist finds or creates a patient, books, moves, marks arrival, no-s
   await expect(marked.first()).toContainText('Չի եկել');
   await expect(marked.first().getByRole('button', { name: 'Չի եկել' })).toHaveCount(0);
 
-  // The receptionist has no clinical steps and no finance section.
+  // The receptionist has no clinical steps, no medical history and no finance section.
+  await expect(page.getByRole('tab', { name: 'Անամնեզ' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Սկսել ընդունելությունը' })).toHaveCount(0);
   await expect(menu.getByRole('link', { name: 'Ֆինանսներ' })).toHaveCount(0);
 });

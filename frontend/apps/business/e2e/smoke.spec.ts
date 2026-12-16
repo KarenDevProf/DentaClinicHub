@@ -97,6 +97,17 @@ test('clinic owner signs in with OTP, sees the clinic menu, switches language an
   await page.getByRole('tab', { name: 'Գործողություններ' }).click();
   await expect(page.getByTestId('activity-row').first()).toContainText('Նշում');
 
+  // Medical history (task 4.1): a new version with an allergy; the warning shows above every tab of the card.
+  await page.getByRole('tab', { name: 'Անամնեզ' }).click();
+  const medical = page.getByRole('form', { name: 'Բժշկական անամնեզ' });
+  await expect(page.getByTestId('medical-version')).toBeVisible();
+  await medical.getByLabel('Ալերգիաներ', { exact: true }).fill('Լիդոկաին');
+  await medical.getByRole('button', { name: 'Պահպանել նոր տարբերակը' }).click();
+  await expect(page.getByTestId('medical-version')).toContainText('Demo Owner Kentron');
+  await expect(page.getByRole('note', { name: 'Ուշադրություն բուժումից առաջ' })).toContainText('Ալերգիա: Լիդոկաին');
+  await page.getByRole('tab', { name: 'Նշումներ' }).click();
+  await expect(page.getByTestId('medical-alerts')).toContainText('Լիդոկաին');
+
   // Booking (task 3.3): the first free half hour of the doctor's Mon/Wed/Fri mornings; the same time again is refused.
   await page.getByRole('tab', { name: 'Այցեր' }).click();
   const booking = page.getByRole('form', { name: 'Գրանցել այցի' });

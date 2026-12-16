@@ -424,7 +424,8 @@
       "consents": "Consents",
       "notes": "Notes",
       "activity": "Activity",
-      "appointments": "Appointments"
+      "appointments": "Appointments",
+      "medical": "Medical history"
     },
     "minor": "Minor",
     "consentOk": "Data consent on file",
@@ -796,5 +797,36 @@
       }
     },
     "perRow": "Each row is booked on its own; a busy time goes to the report."
+  },
+  "medical": {
+    "title": "Medical history",
+    "notRecorded": "Medical history not recorded yet",
+    "savedBy": "Version {{version}} · {{name}} · {{date}}",
+    "alertsTitle": "Attention before treatment",
+    "alert": {
+      "allergy": "Allergy",
+      "contraindication": "Contraindication",
+      "pregnancy": "Pregnancy"
+    },
+    "field": {
+      "allergies": "Allergies",
+      "chronicConditions": "Chronic conditions",
+      "medications": "Current medications",
+      "contraindications": "Contraindications",
+      "pregnancy": "Pregnancy",
+      "notes": "Other notes"
+    },
+    "pregnancy": {
+      "Unknown": "Not asked",
+      "No": "No",
+      "Yes": "Yes"
+    },
+    "noKnownAllergies": "No known allergies (asked)",
+    "save": "Save a new version",
+    "saved": "Saved",
+    "conflict": "Someone else has just changed the medical history. Reload the page and check the new version",
+    "showVersions": "Show earlier versions",
+    "hideVersions": "Hide versions",
+    "versions": "Medical history versions"
   }
 }

@@ -1,6 +1,7 @@
 using DentClinicHub.Application.Common;
 using DentClinicHub.Application.Tenancy;
 using DentClinicHub.Domain.Catalog;
+using DentClinicHub.Domain.Clinical;
 using DentClinicHub.Domain.Clinics;
 using DentClinicHub.Domain.DataImport;
 using DentClinicHub.Domain.Patients;
@@ -163,6 +164,10 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
         db.PatientGuardians.Add(guardian);
         db.PatientConsents.Add(new PatientConsent(tenantId, child.Id, ConsentTemplates.PersonalData, ConsentMethod.Paper, guardian.Id, null, DateTimeOffset.UtcNow));
         db.PatientNotes.Add(new PatientNote(tenantId, adult.Id, "Prefers mornings", null, DateTimeOffset.UtcNow));
+
+        // A medical history version (task 4.1): the content is opaque here, only the table matters.
+        db.MedicalHistoryRevisions.Add(new MedicalHistoryRevision(tenantId, child.Id, 1,
+            sp.GetRequiredService<IPatientDataProtector>().Protect("{}"), null, DateTimeOffset.UtcNow));
     }
 
     /// <summary>A past visit per clinic (doctor who works in both, the clinic's chair and first patient): rows for the scheduling tables.</summary>
