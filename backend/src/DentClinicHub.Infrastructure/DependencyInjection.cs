@@ -2,6 +2,8 @@ using DentClinicHub.Application.Common;
 using DentClinicHub.Application.Identity;
 using DentClinicHub.Infrastructure.Identity;
 using DentClinicHub.Infrastructure.HealthChecks;
+using DentClinicHub.Infrastructure.Maintenance;
+using DentClinicHub.Infrastructure.Outbox;
 using DentClinicHub.Infrastructure.Persistence;
 using DentClinicHub.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
@@ -46,6 +48,26 @@ public static class DependencyInjection
                 [ReadyTag],
                 TimeSpan.FromSeconds(5)))
             .AddDbContextCheck<AppDbContext>("database", HealthStatus.Unhealthy, [ReadyTag]);
+
+        return services;
+    }
+
+    /// <summary>
+    /// Worker only: outbox delivery and platform cleanup (ADR 0018). The polling loop is optional so that tests can
+    /// drive <see cref="OutboxDispatcher"/> by hand.
+    /// </summary>
+    public static IServiceCollection AddOutboxProcessing(this IServiceCollection services, IConfiguration configuration, bool runDispatcherLoop)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+
+        services.Configure<OutboxOptions>(configuration.GetSection(OutboxOptions.Section));
+        services.AddSingleton<OutboxDispatcher>();
+        services.AddScoped<PlatformCleanup>();
+        if (runDispatcherLoop)
+        {
+            services.AddHostedService<OutboxDispatcherService>();
+        }
 
         return services;
     }

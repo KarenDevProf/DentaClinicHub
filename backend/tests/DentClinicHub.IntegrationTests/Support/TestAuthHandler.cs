@@ -15,6 +15,9 @@ internal sealed class TestAuthHandler(IOptionsMonitor<AuthenticationSchemeOption
 {
     public const string SchemeName = "Test";
     public const string Header = "X-Test-Sub";
+
+    /// <summary>Comma-separated platform roles ("roles" claims), used by the Worker dashboard tests.</summary>
+    public const string RolesHeader = "X-Test-Roles";
     public const string Issuer = "https://idp.test/realms/dentclinichub";
 
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
@@ -24,9 +27,13 @@ internal sealed class TestAuthHandler(IOptionsMonitor<AuthenticationSchemeOption
             return Task.FromResult(AuthenticateResult.NoResult());
         }
 
-        var identity = new ClaimsIdentity(
-            [new Claim("sub", subject.ToString(), ClaimValueTypes.String, Issuer), new Claim("iss", Issuer)],
-            SchemeName);
+        List<Claim> claims = [new Claim("sub", subject.ToString(), ClaimValueTypes.String, Issuer), new Claim("iss", Issuer)];
+        if (Request.Headers.TryGetValue(RolesHeader, out var roles))
+        {
+            claims.AddRange(roles.ToString().Split(',', StringSplitOptions.RemoveEmptyEntries).Select(r => new Claim("roles", r)));
+        }
+
+        var identity = new ClaimsIdentity(claims, SchemeName, "name", "roles");
         return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName)));
     }
 }

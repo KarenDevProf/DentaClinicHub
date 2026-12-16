@@ -12,6 +12,7 @@
     <PackageReference Include="Testcontainers.Keycloak" />
     <ProjectReference Include="..\..\src\DentClinicHub.Api\DentClinicHub.Api.csproj" />
     <ProjectReference Include="..\..\src\DentClinicHub.Bff\DentClinicHub.Bff.csproj" />
+    <ProjectReference Include="..\..\src\DentClinicHub.Worker\DentClinicHub.Worker.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

@@ -2,8 +2,38 @@
 
 ## Текущее состояние
 
-Фаза 3, задача **3.7 «Свободное время и серийные записи»** — выполнена, ждёт проверки человеком. Следующая — 3.8
-«Worker и Outbox».
+Фаза 3, задача **3.8 «Worker и Outbox»** — выполнена, ждёт проверки человеком. Следующая — 3.9
+«Повторные визиты (recall)».
+
+## 3.8 Worker и Outbox (16.12.2026)
+
+Сделано:
+- Новый хост `DentClinicHub.Worker` (порт 5300 в compose): Hangfire 1.8.25 на SQL Server (схема `hangfire`,
+  LGPL, бесплатно). Миграции не применяет, ждёт их от API (до 5 минут). ADR 0018.
+- Доставка Outbox: захват пачки `UPDLOCK + READPAST` с арендой на 5 минут, обработчики `IOutboxHandler` в своём
+  scope с контекстом клиники, журнал `OutboxDeliveries` (успешный обработчик не запускается повторно), пауза при
+  ошибке 30 с … 1 ч, после 10 попыток — dead letter. Миграция `WorkerOutbox`.
+- Задачи по расписанию: каждый час удаление просроченных `IdempotencyRecords`, ежедневно — обработанных событий
+  старше 30 дней.
+- `/health/live`, `/health/ready` (SQL Server, база, хранилище Hangfire).
+- Панель `/jobs` только для роли realm `superadmin`: клиент Keycloak `dentclinichub-worker` (code + PKCE, OTP),
+  роль в ID token; dev-пользователь `superadmin@demo.dentclinichub.test`.
+- Compose (сервис `worker`), `.env.example` (`KEYCLOAK_WORKER_CLIENT_SECRET`), CI: сборка образа Worker и
+  проверка его `/health/ready` в e2e. Newtonsoft.Json закреплён на 13.0.4 (Hangfire тянет уязвимую 11.0.1).
+
+Фактические проверки:
+- `dotnet build` — без ошибок и предупреждений. `dotnet test` — 257 из 257 (unit 114, architecture 8,
+  integration 135). Новое: 3 unit (`OutboxMessageTests`), 2 architecture (Worker не зависит от API/BFF, Hangfire
+  только в Worker), 9 integration (`WorkerTests`), 2 в `KeycloakEndToEndTests` с настоящим Keycloak: superadmin
+  входит с паролем и OTP и видит панель, врач получает 403.
+- `pnpm lint typecheck test build` — без ошибок; Vitest 50 из 50 (frontend и API не менялись).
+- Docker (свежая база, `seed-dev`): Worker дождался миграций, `/health/ready` = Healthy, `/jobs` без входа
+  перенаправляет в Keycloak, 2 события `tenancy.tenant-created` обработаны, обе задачи в Hangfire. Playwright 2 из 2,
+  три прогона подряд. Первый прогон с миграциями и в Worker уронил API (гонка `CREATE DATABASE`) — поэтому Worker
+  теперь только ждёт.
+
+Открыто (ADR 0018): ключи Data Protection Worker в контейнере (после перезапуска войти в панель заново); кто получает
+`superadmin` в production и кому сообщать о dead letter.
 
 ## 3.7 Свободное время и серийные записи (16.12.2026)
 
@@ -482,5 +512,5 @@
 
 ## Как продолжить
 
-«Изучи PROGRESS.md и ROADMAP.md, затем нужные разделы docs/spec/. Выполни задачу 3.5 «Календарь: просмотр и запись».
+«Изучи PROGRESS.md и ROADMAP.md, затем нужные разделы docs/spec/. Выполни задачу 3.9 «Повторные визиты (recall)».
 Запусти проверки, обнови документацию и остановись.»

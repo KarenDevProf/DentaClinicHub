@@ -16,6 +16,7 @@ public class LayerDependencyTests
     private static readonly Assembly Application = typeof(Application.DependencyInjection).Assembly;
     private static readonly Assembly Contracts = typeof(ApiInfoResponse).Assembly;
     private static readonly Assembly Infrastructure = typeof(Infrastructure.DependencyInjection).Assembly;
+    private static readonly Assembly Worker = typeof(Worker.WorkerMarker).Assembly;
 
     private const string Ns = "DentClinicHub.";
 
@@ -56,6 +57,21 @@ public class LayerDependencyTests
     public void Infrastructure_does_not_depend_on_web_hosts()
     {
         AssertNoDependencies(Infrastructure, Ns + "Api", Ns + "Bff");
+    }
+
+    [Fact]
+    public void Worker_is_a_host_that_does_not_depend_on_other_hosts()
+    {
+        AssertNoDependencies(Worker, Ns + "Api", Ns + "Bff");
+    }
+
+    [Fact]
+    public void Only_the_worker_knows_hangfire()
+    {
+        // Jobs and outbox handlers stay plain classes; Hangfire can be replaced without touching business code (ADR 0018).
+        AssertNoDependencies(Domain, "Hangfire");
+        AssertNoDependencies(Application, "Hangfire");
+        AssertNoDependencies(Infrastructure, "Hangfire");
     }
 
     [Fact]

@@ -17,6 +17,11 @@ public sealed class KeycloakFixture : IAsyncLifetime
     public const string OwnerSubject = "10000000-0000-4000-8000-000000000001";
     public const string DevPassword = "Local-Dev-Password-1";
 
+    /// <summary>Dev users from the realm file: a doctor (no platform role) and the platform super administrator.</summary>
+    public const string DoctorEmail = "doctor.kentron@demo.dentclinichub.test";
+    public const string SuperAdminEmail = "superadmin@demo.dentclinichub.test";
+    public const string WorkerClientSecret = "local-dev-worker-secret-change-me";
+
     private readonly KeycloakContainer _container = new KeycloakBuilder("keycloak/keycloak:26.4")
         .WithResourceMapping(
             File.ReadAllBytes(Path.Combine(RepositoryPaths.Root, "infrastructure", "keycloak", "realm-dentclinichub.json")),
@@ -32,6 +37,22 @@ public sealed class KeycloakFixture : IAsyncLifetime
     public async ValueTask InitializeAsync() => await _container.StartAsync();
 
     public async ValueTask DisposeAsync() => await _container.DisposeAsync();
+
+    /// <summary>Points the Worker dashboard client's redirect URI to the test Worker (random port).</summary>
+    public async Task SetWorkerRedirectAsync(string workerBaseUrl, CancellationToken ct)
+    {
+        using var http = new HttpClient();
+        var token = await MasterAdminTokenAsync(http, ct);
+        http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        var clients = await http.GetFromJsonAsync<JsonArray>(new Uri($"{BaseUrl}/admin/realms/{Realm}/clients?clientId=dentclinichub-worker"), ct);
+        var client = clients![0]!.AsObject();
+        var id = client["id"]!.GetValue<string>();
+        client["redirectUris"] = new JsonArray($"{workerBaseUrl}/signin-oidc");
+
+        using var response = await http.PutAsJsonAsync(new Uri($"{BaseUrl}/admin/realms/{Realm}/clients/{id}"), client, ct);
+        response.EnsureSuccessStatusCode();
+    }
 
     /// <summary>Points the BFF client's redirect URIs to the test BFF (random port).</summary>
     public async Task SetBffRedirectAsync(string bffBaseUrl, CancellationToken ct)

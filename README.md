@@ -16,20 +16,23 @@
 
 ```bash
 cp .env.example .env          # локальные пароли только для Docker
-docker compose up -d --build  # SQL Server, Keycloak, API, BFF с приложением клиники
+docker compose up -d --build  # SQL Server, Keycloak, API, BFF с приложением клиники, Worker
 ```
 
 | Сервис | Адрес | Проверка |
 |---|---|---|
 | API | http://localhost:5100 | `/health/live`, `/health/ready`, `/api/v1/info`, `/openapi/v1.json` (Development) |
 | Приложение клиники (BFF) | http://localhost:5200 | интерфейс; `/health/live`, `/health/ready` |
+| Worker | http://localhost:5300 | панель Hangfire `/jobs` (только superadmin); `/health/live`, `/health/ready` |
 | Keycloak | http://localhost:8080 | realm `dentclinichub`, консоль admin/admin |
 | Mailpit | http://localhost:8025 | письма-приглашения из Keycloak (только для разработки) |
 | SQL Server | localhost,1433 | пользователь `sa`, пароль из `.env` |
 
 `/health/live` — процесс жив. `/health/ready` — доступны SQL Server и база приложения, иначе 503.
 
-В Development API сам применяет миграции при старте. Тестовые данные (две вымышленные клиники):
+В Development API сам применяет миграции при старте; Worker миграции не применяет и ждёт их (ADR 0018).
+Worker доставляет события Outbox и по расписанию чистит просроченные ключи идемпотентности и старые события.
+Тестовые данные (две вымышленные клиники):
 
 ```bash
 docker compose run --rm api seed-dev
@@ -47,6 +50,7 @@ docker compose run --rm api seed-dev
 | reception.kentron@demo.dentclinichub.test | Demo Dental Kentron, регистратор |
 | owner.arabkir@demo.dentclinichub.test | Demo Dental Arabkir, владелец |
 | doctor.arabkir@demo.dentclinichub.test | Demo Dental Arabkir, врач |
+| superadmin@demo.dentclinichub.test | без клиники; роль платформы `superadmin`: панель Hangfire http://localhost:5300/jobs |
 
 При первом входе Keycloak попросит настроить OTP (Google Authenticator, Microsoft Authenticator и т. п.):
 MFA обязательна для персонала. После входа откроется клиника (или список клиник и приглашений), меню
