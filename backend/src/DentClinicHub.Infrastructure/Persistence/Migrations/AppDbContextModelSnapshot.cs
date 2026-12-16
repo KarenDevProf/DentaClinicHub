@@ -348,6 +348,51 @@ namespace DentClinicHub.Infrastructure.Persistence.Migrations
                     b.ToTable("MedicalHistoryRevisions", "dbo");
                 });
 
+            modelBuilder.Entity("DentClinicHub.Domain.Clinical.ToothRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("AuthorUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("EncounterId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ProtectedContent")
+                        .IsRequired()
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(max)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset>("RecordedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Tooth")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "EncounterId");
+
+                    b.HasIndex("TenantId", "PatientId", "Tooth", "Version")
+                        .IsUnique();
+
+                    b.ToTable("ToothRecords", "dbo");
+                });
+
             modelBuilder.Entity("DentClinicHub.Domain.Clinics.Branch", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1742,6 +1787,22 @@ namespace DentClinicHub.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("DentClinicHub.Domain.Clinical.MedicalHistoryRevision", b =>
                 {
+                    b.HasOne("DentClinicHub.Domain.Patients.Patient", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "PatientId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DentClinicHub.Domain.Clinical.ToothRecord", b =>
+                {
+                    b.HasOne("DentClinicHub.Domain.Clinical.Encounter", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "EncounterId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("DentClinicHub.Domain.Patients.Patient", null)
                         .WithMany()
                         .HasForeignKey("TenantId", "PatientId")

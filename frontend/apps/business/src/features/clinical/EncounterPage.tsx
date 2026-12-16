@@ -8,6 +8,7 @@ import { useCurrentTenant } from '../../app/tenantContext';
 import { PrimaryButton, SecondaryButton, TextField } from '../../components/Form';
 import { useFieldError } from '../../components/fieldError';
 import { ErrorState, Loading, Notice } from '../../components/States';
+import { DentalChart } from './DentalChart';
 import { MedicalAlerts } from './MedicalAlerts';
 import { useClinicalPermissions } from './permissions';
 
@@ -59,6 +60,10 @@ function EncounterView({ e }: { e: Encounter }) {
       </p>
       <MedicalAlerts patientId={e.patientId} />
       {note.status === 'Draft' ? <DraftEditor key={note.draftVersion} e={e} /> : <FinalNote key={note.revisions.length} e={e} />}
+      <section className={`${cardClass} space-y-2`}>
+        <h3 className="font-medium">{t('chart.title')}</h3>
+        <DentalChart patientId={e.patientId} encounterId={e.status === 'Open' ? e.id : undefined} editable={e.status === 'Open'} />
+      </section>
       <CompleteVisit e={e} />
     </div>
   );

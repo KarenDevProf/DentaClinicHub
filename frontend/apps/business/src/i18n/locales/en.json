@@ -105,7 +105,8 @@
     "alreadyEffective": "A price in effect stays in the history and cannot be deleted",
     "notFound": "Not found",
     "ambiguous": "Matches more than one record",
-    "inPast": "This time has already passed"
+    "inPast": "This time has already passed",
+    "contradictory": "These conditions exclude each other"
   },
   "clinic": {
     "tabs": "Clinic sections",
@@ -426,7 +427,8 @@
       "activity": "Activity",
       "appointments": "Appointments",
       "medical": "Medical history",
-      "encounters": "Visits"
+      "encounters": "Visits",
+      "chart": "Dental chart"
     },
     "minor": "Minor",
     "consentOk": "Data consent on file",
@@ -872,5 +874,74 @@
       "notStarted": "Start the visit first",
       "invalidTransition": "This action is not available now. Refresh the page."
     }
+  },
+  "chart": {
+    "title": "Dental chart",
+    "noData": "no data",
+    "tooth": "Tooth {{n}}",
+    "edit": "State of tooth {{n}}",
+    "dentition": {
+      "label": "Dentition",
+      "permanent": "Permanent",
+      "mixed": "Mixed",
+      "primary": "Primary"
+    },
+    "atDate": "Chart as of",
+    "today": "Today",
+    "historicView": "The chart as of the chosen date is shown; it cannot be changed.",
+    "row": {
+      "upper": "Upper jaw",
+      "lower": "Lower jaw"
+    },
+    "condition": {
+      "healthy": "Healthy (confirmed)",
+      "caries": "Caries",
+      "fracture": "Fracture",
+      "missing": "Missing",
+      "filling": "Filling",
+      "crown": "Crown",
+      "implant": "Implant",
+      "rootCanal": "Root canal treatment",
+      "bridge": "Bridge",
+      "other": "Other"
+    },
+    "symbol": {
+      "healthy": "H",
+      "caries": "C",
+      "fracture": "Fx",
+      "missing": "M",
+      "filling": "F",
+      "crown": "Cr",
+      "implant": "I",
+      "rootCanal": "RC",
+      "bridge": "B",
+      "other": "O"
+    },
+    "surface": {
+      "mesial": "mesial",
+      "distal": "distal",
+      "occlusal": "occlusal",
+      "incisal": "incisal",
+      "buccal": "buccal",
+      "labial": "labial",
+      "lingual": "lingual",
+      "palatal": "palatal"
+    },
+    "legendNote": "Colour is only a hint; the state is written as a symbol and text. This is not automatic diagnosis.",
+    "conditions": "Condition",
+    "surfacesOf": "Surfaces: {{condition}}",
+    "surfacesHint": "No surface chosen means the whole tooth. Nothing ticked means \"no data\".",
+    "note": "Comment",
+    "reason": "Reason for correction",
+    "reasonHint": "If you correct a mistake in the earlier record",
+    "reasonShort": "Reason",
+    "save": "Save tooth state",
+    "saved": "Saved",
+    "conflict": "Someone else has just changed this tooth. Refresh the page.",
+    "showHistory": "Tooth history",
+    "hideHistory": "Hide history",
+    "version": "Version {{n}}",
+    "recordedBy": "{{name}} · {{date}}",
+    "atVisit": "at a visit"
   }
 }

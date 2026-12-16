@@ -168,6 +168,10 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
         // A medical history version (task 4.1): the content is opaque here, only the table matters.
         db.MedicalHistoryRevisions.Add(new MedicalHistoryRevision(tenantId, child.Id, 1,
             sp.GetRequiredService<IPatientDataProtector>().Protect("{}"), null, DateTimeOffset.UtcNow));
+
+        // A tooth record (task 4.3).
+        db.ToothRecords.Add(new ToothRecord(tenantId, child.Id, 55, 1,
+            sp.GetRequiredService<IPatientDataProtector>().Protect("{}"), null, null, null, DateTimeOffset.UtcNow));
     }
 
     /// <summary>A past visit per clinic (doctor who works in both, the clinic's chair and first patient): rows for the scheduling tables.</summary>

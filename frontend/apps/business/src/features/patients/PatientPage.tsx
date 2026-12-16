@@ -11,6 +11,7 @@ import { Section } from '../../pages/Section';
 import { AppointmentsTab } from './PatientAppointments';
 import { ActivityTab, ConsentsTab, GuardiansTab, NotesTab } from './PatientRelations';
 import { MedicalAlerts } from '../clinical/MedicalAlerts';
+import { DentalChart } from '../clinical/DentalChart';
 import { EncountersTab } from '../clinical/EncountersTab';
 import { MedicalHistoryTab } from '../clinical/MedicalHistoryTab';
 import { useClinicalPermissions } from '../clinical/permissions';
@@ -243,7 +244,7 @@ function PublicServicesNumberSection({ patient }: { patient: Patient }) {
   );
 }
 
-const tabs = ['overview', 'medical', 'encounters', 'appointments', 'guardians', 'consents', 'notes', 'activity'] as const;
+const tabs = ['overview', 'medical', 'chart', 'encounters', 'appointments', 'guardians', 'consents', 'notes', 'activity'] as const;
 type Tab = (typeof tabs)[number];
 
 /** Minor and consent status at a glance: the receptionist sees what is missing before the visit. */
@@ -267,7 +268,7 @@ function PatientView({ patientId }: { patientId: string }) {
   const patient = usePatient(tenant.id, patientId);
   const [params, setParams] = useSearchParams();
   const requested = params.get('tab');
-  const shown = tabs.filter((x) => (x !== 'appointments' || canSeeAppointments) && ((x !== 'medical' && x !== 'encounters') || canReadMedical));
+  const shown = tabs.filter((x) => (x !== 'appointments' || canSeeAppointments) && (!['medical', 'chart', 'encounters'].includes(x) || canReadMedical));
   const tab: Tab = shown.find((x) => x === requested) ?? 'overview';
   if (patient.isPending) return <Loading />;
   if (patient.isError) return <ErrorState onRetry={() => void patient.refetch()} />;
@@ -305,6 +306,7 @@ function PatientView({ patientId }: { patientId: string }) {
           </>
         )}
         {tab === 'medical' && <MedicalHistoryTab patient={data} />}
+        {tab === 'chart' && <DentalChart patientId={data.id} editable={!data.isArchived} />}
         {tab === 'encounters' && <EncountersTab patient={data} />}
         {tab === 'appointments' && <AppointmentsTab patient={data} />}
         {tab === 'guardians' && <GuardiansTab patient={data} />}

@@ -1348,6 +1348,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tenants/{tenantId}/patients/{patientId}/dental-chart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetDentalChart"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/patients/{patientId}/dental-chart/teeth/{tooth}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetToothHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/patients/{patientId}/dental-chart/teeth/{tooth}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["SaveTooth"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tenants/{tenantId}/patients/{patientId}/medical-alerts": {
         parameters: {
             query?: never;
@@ -1422,6 +1470,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["AmendClinicalNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/dental-chart/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetDentalChartCatalog"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1878,6 +1942,11 @@ export interface components {
         CommitImportRequest: {
             includeRows: null | (number | string)[];
         };
+        ConditionTypeDto: {
+            code: string;
+            kind: string;
+            onSurfaces: boolean;
+        };
         ConfirmGuardianAuthorityRequest: {
             document: string;
         };
@@ -1961,6 +2030,15 @@ export interface components {
             /** Format: date-time */
             endLocal: string;
             note: null | string;
+        };
+        DentalChartCatalogResponse: {
+            conditions: components["schemas"]["ConditionTypeDto"][];
+            teeth: components["schemas"]["ToothSurfacesDto"][];
+        };
+        DentalChartResponse: {
+            /** Format: date-time */
+            atUtc: string;
+            teeth: components["schemas"]["ToothRecordDto"][];
         };
         DoctorAbsenceDto: {
             /** Format: uuid */
@@ -2487,6 +2565,15 @@ export interface components {
             /** Format: int32 */
             recallIntervalMonths?: null | number | string;
         };
+        SaveToothRequest: {
+            /** Format: int32 */
+            basedOnVersion: number | string;
+            conditions: components["schemas"]["ToothConditionDto"][];
+            note: null | string;
+            /** Format: uuid */
+            encounterId: null | string;
+            reason: null | string;
+        };
         ScheduleExceptionResponse: {
             /** Format: uuid */
             id: string;
@@ -2572,6 +2659,30 @@ export interface components {
             startAtUtc: string;
             /** Format: date-time */
             endAtUtc: string;
+        };
+        ToothConditionDto: {
+            code: string;
+            surfaces: string[];
+        };
+        ToothRecordDto: {
+            /** Format: int32 */
+            tooth: number | string;
+            /** Format: int32 */
+            version: number | string;
+            conditions: components["schemas"]["ToothConditionDto"][];
+            note: null | string;
+            /** Format: uuid */
+            encounterId: null | string;
+            reason: null | string;
+            recordedBy: null | string;
+            /** Format: date-time */
+            recordedAtUtc: string;
+        };
+        ToothSurfacesDto: {
+            /** Format: int32 */
+            tooth: number | string;
+            primary: boolean;
+            surfaces: string[];
         };
         UpdateClinicRequest: {
             name: string;
@@ -5168,6 +5279,92 @@ export interface operations {
             };
         };
     };
+    GetDentalChart: {
+        parameters: {
+            query?: {
+                at?: string;
+            };
+            header?: never;
+            path: {
+                patientId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DentalChartResponse"];
+                };
+            };
+        };
+    };
+    GetToothHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                tooth: number;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToothRecordDto"][];
+                };
+            };
+        };
+    };
+    SaveTooth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                tooth: number;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveToothRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToothRecordDto"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     GetMedicalAlerts: {
         parameters: {
             query?: never;
@@ -5309,6 +5506,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EncounterResponse"];
+                };
+            };
+        };
+    };
+    GetDentalChartCatalog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DentalChartCatalogResponse"];
                 };
             };
         };
