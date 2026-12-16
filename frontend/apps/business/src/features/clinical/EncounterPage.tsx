@@ -11,6 +11,7 @@ import { ErrorState, Loading, Notice } from '../../components/States';
 import { DentalChart } from './DentalChart';
 import { MedicalAlerts } from './MedicalAlerts';
 import { useClinicalPermissions } from './permissions';
+import { TreatmentSection } from './TreatmentSection';
 
 const cardClass = 'rounded-lg bg-white p-4 ring-1 ring-slate-200';
 const noteSections = ['complaints', 'historyOfPresentIllness', 'examination', 'recommendations'] as const;
@@ -60,6 +61,7 @@ function EncounterView({ e }: { e: Encounter }) {
       </p>
       <MedicalAlerts patientId={e.patientId} />
       {note.status === 'Draft' ? <DraftEditor key={note.draftVersion} e={e} /> : <FinalNote key={note.revisions.length} e={e} />}
+      <TreatmentSection e={e} />
       <section className={`${cardClass} space-y-2`}>
         <h3 className="font-medium">{t('chart.title')}</h3>
         <DentalChart patientId={e.patientId} encounterId={e.status === 'Open' ? e.id : undefined} editable={e.status === 'Open'} />

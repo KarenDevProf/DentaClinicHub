@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
 import { type Service, useCategories, useServiceActions, useServices } from '../../api/catalog';
 import { useCurrentTenant } from '../../app/tenantContext';
-import { FormError, PrimaryButton, SecondaryButton, TextField } from '../../components/Form';
+import { FormError, PrimaryButton, SecondaryButton, SelectField, TextField } from '../../components/Form';
 import { useFieldError } from '../../components/fieldError';
 import { ErrorState, Loading, Notice } from '../../components/States';
 import { useCanManageClinic } from '../clinic/permissions';
@@ -11,7 +11,9 @@ import { useCategoryLabel } from './categoryLabel';
 import { PricesSection } from './PricesSection';
 import { ServiceDoctorsSection } from './ServiceDoctorsSection';
 
-const fields = ['name', 'categoryId', 'durationMinutes', 'description', 'classificationCode', 'healthServiceCode', 'amount', 'recallIntervalMonths'] as const;
+const fields = ['name', 'categoryId', 'durationMinutes', 'description', 'classificationCode', 'healthServiceCode', 'amount', 'recallIntervalMonths', 'chartCondition'] as const;
+// What a done procedure leaves on the tooth (task 4.4); the server checks the value.
+const chartEffects = ['filling', 'crown', 'implant', 'rootCanal', 'bridge', 'missing'] as const;
 
 function ServiceForm({ service }: { service?: Service }) {
   const { t } = useTranslation();
@@ -30,6 +32,7 @@ function ServiceForm({ service }: { service?: Service }) {
     healthServiceCode: service?.healthServiceCode ?? '',
     price: '',
     recallIntervalMonths: service?.recallIntervalMonths != null ? String(service.recallIntervalMonths) : '',
+    chartCondition: service?.chartCondition ?? '',
   });
   const fieldError = useFieldError(save.error);
   const set = (key: keyof typeof form) => (value: string) => {
@@ -54,6 +57,7 @@ function ServiceForm({ service }: { service?: Service }) {
             healthServiceCode: form.healthServiceCode || null,
             price: !service && form.price !== '' ? Number(form.price) : null,
             recallIntervalMonths: form.recallIntervalMonths !== '' ? Number(form.recallIntervalMonths) : null,
+            chartCondition: form.chartCondition || null,
           },
           { onSuccess: (saved) => !service && void navigate(`../${saved.id}`, { relative: 'path', replace: true }) },
         );
@@ -108,6 +112,15 @@ function ServiceForm({ service }: { service?: Service }) {
           error={fieldError('recallIntervalMonths')}
           readOnly={readOnly}
           hint={t('services.recallHint')}
+        />
+        <SelectField
+          label={t('services.chartCondition')}
+          name="chartCondition"
+          value={form.chartCondition}
+          onChange={set('chartCondition')}
+          disabled={readOnly}
+          error={fieldError('chartCondition')}
+          options={[{ value: '', label: t('services.chartConditionNone') }, ...chartEffects.map((c) => ({ value: c, label: t(`chart.condition.${c}`) }))]}
         />
         {!service && (
           <TextField label={t('services.firstPrice')} name="price" inputMode="numeric" value={form.price} onChange={set('price')} error={fieldError('amount')} readOnly={readOnly} hint={t('services.amdHint')} />

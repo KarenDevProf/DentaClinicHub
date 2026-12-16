@@ -36,6 +36,7 @@ internal sealed class DentalServiceConfiguration : IEntityTypeConfiguration<Dent
         builder.Property(s => s.Description).HasMaxLength(DentalService.DescriptionMaxLength);
         builder.Property(s => s.ClassificationCode).HasMaxLength(DentalService.CodeMaxLength);
         builder.Property(s => s.HealthServiceCode).HasMaxLength(DentalService.CodeMaxLength);
+        builder.Property(s => s.ChartCondition).HasMaxLength(20).IsUnicode(false);
         builder.HasIndex(s => new { s.TenantId, s.Name }).IsUnique();
         builder.HasOne<ServiceCategory>().WithMany()
             .HasForeignKey(s => new { s.TenantId, s.CategoryId })

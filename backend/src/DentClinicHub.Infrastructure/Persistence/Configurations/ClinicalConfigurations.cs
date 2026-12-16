@@ -105,3 +105,56 @@ internal sealed class ToothRecordConfiguration : IEntityTypeConfiguration<ToothR
         builder.HasIndex(r => new { r.TenantId, r.PatientId, r.Tooth, r.Version }).IsUnique();
     }
 }
+
+internal sealed class DiagnosisConfiguration : IEntityTypeConfiguration<Diagnosis>
+{
+    public void Configure(EntityTypeBuilder<Diagnosis> builder)
+    {
+        builder.ToTable("Diagnoses");
+        builder.HasKey(d => d.Id);
+        builder.Property(d => d.Id).ValueGeneratedNever();
+        builder.Property(d => d.ProtectedContent).IsRequired().IsUnicode(false).HasColumnType("varchar(max)").Metadata.SetMaxLength(null);
+        builder.Property(d => d.WithdrawnReason).HasMaxLength(Diagnosis.ReasonMaxLength);
+        builder.HasOne<Patient>().WithMany()
+            .HasForeignKey(d => new { d.TenantId, d.PatientId })
+            .HasPrincipalKey(p => new { p.TenantId, p.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Encounter>().WithMany()
+            .HasForeignKey(d => new { d.TenantId, d.EncounterId })
+            .HasPrincipalKey(e => new { e.TenantId, e.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.Property<byte[]>("RowVersion").IsRowVersion();
+    }
+}
+
+internal sealed class ProcedureConfiguration : IEntityTypeConfiguration<Procedure>
+{
+    public void Configure(EntityTypeBuilder<Procedure> builder)
+    {
+        builder.ToTable("Procedures");
+        builder.HasKey(p => p.Id);
+        builder.Property(p => p.Id).ValueGeneratedNever();
+        builder.Property(p => p.Surfaces).IsRequired().HasMaxLength(100).IsUnicode(false);
+        builder.Property(p => p.VoidReason).HasMaxLength(Procedure.ReasonMaxLength);
+        builder.Ignore(p => p.SurfaceList);
+        builder.HasOne<Patient>().WithMany()
+            .HasForeignKey(p => new { p.TenantId, p.PatientId })
+            .HasPrincipalKey(x => new { x.TenantId, x.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Encounter>().WithMany()
+            .HasForeignKey(p => new { p.TenantId, p.EncounterId })
+            .HasPrincipalKey(e => new { e.TenantId, e.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Domain.Catalog.DentalService>().WithMany()
+            .HasForeignKey(p => new { p.TenantId, p.ServiceId })
+            .HasPrincipalKey(s => new { s.TenantId, s.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Domain.Tenancy.TenantMembership>().WithMany()
+            .HasForeignKey(p => new { p.TenantId, p.DoctorId })
+            .HasPrincipalKey(m => new { m.TenantId, m.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(p => new { p.TenantId, p.EncounterId });
+        builder.HasIndex(p => new { p.TenantId, p.PatientId, p.PerformedAtUtc });
+        builder.Property<byte[]>("RowVersion").IsRowVersion();
+    }
+}

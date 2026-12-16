@@ -195,6 +195,8 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
         var note = new ClinicalNote(tenantId, encounter.Id, patient.Id, start);
         db.ClinicalNotes.Add(note);
         db.ClinicalNoteRevisions.Add(note.Finalize(new ClinicalNoteContent("Check-up", null, null, null), "{}", null, start));
+        db.Diagnoses.Add(new Diagnosis(tenantId, patient.Id, encounter.Id, 36, "{}", null, start)); // task 4.4
+        db.Procedures.Add(new Procedure(tenantId, patient.Id, encounter.Id, service.Id, doctor.Id, 36, ["occlusal"], null, start));
 
         // A recall item per clinic (task 3.9), so the isolation tests cover the table.
         db.PatientRecalls.Add(new PatientRecall(tenantId, patient.Id, service.Id, appointment.Id, start, 6));

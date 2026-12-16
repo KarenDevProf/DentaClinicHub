@@ -206,6 +206,21 @@ test('clinic owner signs in with OTP, sees the clinic menu, switches language an
   await tooth.getByLabel('օկլյուզիոն').check();
   await tooth.getByRole('button', { name: 'Պահպանել ատամի վիճակը' }).click();
   await expect(page.getByRole('button', { name: 'Ատամ 36: Կարիես (օկլյուզիոն)' })).toBeVisible();
+  // Diagnosis and a done filling (task 4.4): the filling replaces the caries on that surface in the chart.
+  const diagnosisForm = page.getByRole('form', { name: 'Ավելացնել ախտորոշում' });
+  await diagnosisForm.getByLabel('Ատամ', { exact: true }).selectOption('36');
+  await diagnosisForm.getByLabel('ՀՄԴ-10 կոդ').selectOption({ label: 'K02.1 Դենտինի կարիես' });
+  await diagnosisForm.getByRole('button', { name: 'Ավելացնել ախտորոշում' }).click();
+  await expect(page.getByTestId('diagnosis-list')).toContainText('K02.1 Դենտինի կարիես');
+  const procedureForm = page.getByRole('form', { name: 'Նշել կատարված' });
+  await procedureForm.getByLabel('Ծառայություն գնացուցակից').selectOption({ label: 'Լուսային պլոմբ' });
+  await procedureForm.getByLabel('Ատամ', { exact: true }).selectOption('36');
+  await procedureForm.getByLabel('օկլյուզիոն').check();
+  await procedureForm.getByRole('button', { name: 'Նշել կատարված' }).click();
+  await expect(page.getByTestId('procedure-list')).toContainText('Լուսային պլոմբ · Ատամ 36');
+  await expect(page.getByRole('button', { name: 'Ատամ 36: Պլոմբ (օկլյուզիոն)' })).toBeVisible();
+  await page.getByRole('button', { name: 'Քարտը ընդունելությունից առաջ/հետո' }).click();
+  await expect(page.getByTestId('chart-changes')).toContainText('Պլոմբ (օկլյուզիոն)');
   await page.getByLabel('Գանգատներ').fill('Ցավ 36 ատամի շրջանում');
   await page.getByLabel('Զննում').fill('Կարիես 36');
   await page.getByRole('button', { name: 'Հաստատել գրառումը' }).click();
