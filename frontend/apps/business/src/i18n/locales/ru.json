@@ -672,5 +672,107 @@
     "decline": "Отказ",
     "reopen": "Вернуть в список",
     "total": "Всего: {{count}}"
+  },
+  "dataImport": {
+    "open": "Импорт из Excel/CSV",
+    "title": {
+      "patients": "Импорт пациентов",
+      "services": "Импорт прайса"
+    },
+    "back": {
+      "patients": "Все пациенты",
+      "services": "Все услуги"
+    },
+    "hint": {
+      "patients": "Скачайте шаблон или возьмите свою старую таблицу. Обязательны фамилия и имя. До подтверждения в картотеку ничего не попадает.",
+      "services": "Скачайте шаблон или возьмите свой прайс. Обязательны категория, название и длительность. Цена — в целых драмах."
+    },
+    "template": "Шаблон",
+    "file": "Файл",
+    "upload": "Загрузить и проверить",
+    "limits": ".xlsx или .csv, до 5 МБ и 2000 строк.",
+    "history": "Последние импорты",
+    "createdOf": "создано {{created}} из {{total}}",
+    "batchStatus": {
+      "Draft": "Черновик",
+      "Committed": "Импортирован",
+      "Discarded": "Отменён"
+    },
+    "otherFile": "Другой файл",
+    "newImport": "Новый импорт",
+    "sameFile": "Этот файл уже импортировали. Строки, которые тогда создали, повторно не создадутся.",
+    "mapping": "Колонки",
+    "mappingHint": "Укажите, в какой колонке файла каждое поле. Проверка обновится сразу.",
+    "notInFile": "— нет в файле —",
+    "column": "Колонка {{number}}",
+    "summary": {
+      "ok": "Готово: {{count}}",
+      "possibleDuplicates": "Возможные дубли: {{count}}",
+      "duplicates": "Дубли: {{count}}",
+      "errors": "Ошибки: {{count}}",
+      "created": "Создано: {{created}} из {{total}} строк",
+      "discarded": "Импорт отменён, ничего не создано."
+    },
+    "onlyProblems": "Только строки с замечаниями",
+    "commit": "Импортировать ({{count}})",
+    "discard": "Отменить",
+    "missing": "Выберите колонку: {{fields}}",
+    "atomic": "Создастся всё сразу или ничего.",
+    "row": "Строка",
+    "statusColumn": "Статус",
+    "details": "Подробности",
+    "status": {
+      "ok": "Готово",
+      "error": "Ошибка",
+      "duplicate": "Дубль",
+      "possibleDuplicate": "Возможный дубль",
+      "alreadyImported": "Уже импортирован",
+      "created": "Создан",
+      "skipped": "Пропущен",
+      "discarded": "Отменён"
+    },
+    "sameAs": "Совпадает с {{name}}",
+    "sameAsRow": "Повтор строки {{row}}",
+    "importAnyway": "Всё равно импортировать",
+    "openCard": "Открыть карту",
+    "fields": {
+      "patients": {
+        "lastName": "Фамилия",
+        "firstName": "Имя",
+        "middleName": "Отчество",
+        "dateOfBirth": "Дата рождения",
+        "gender": "Пол",
+        "phone": "Телефон",
+        "email": "Эл. почта",
+        "address": "Адрес",
+        "preferredLanguage": "Язык",
+        "emergencyContact": "Экстренный контакт"
+      },
+      "services": {
+        "category": "Категория",
+        "name": "Услуга",
+        "durationMinutes": "Длительность, мин",
+        "price": "Цена, ֏",
+        "classificationCode": "Код классификатора",
+        "healthServiceCode": "Код ArMed",
+        "recallIntervalMonths": "Повторный визит, мес."
+      }
+    },
+    "errors": {
+      "file": {
+        "required": "Файл пустой или в нём нет строк с данными.",
+        "tooLong": "Файл больше 5 МБ.",
+        "invalid": "Файл не читается. Нужен .xlsx или .csv.",
+        "tooMany": "Слишком много строк или колонок: до 2000 строк."
+      },
+      "mapping": {
+        "required": "Выберите колонки для обязательных полей.",
+        "duplicate": "Одна колонка выбрана для двух полей.",
+        "invalid": "Неверная колонка."
+      },
+      "status": {
+        "invalidTransition": "Импорт уже завершён."
+      }
+    }
   }
 }

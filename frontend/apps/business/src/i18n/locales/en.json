@@ -672,5 +672,107 @@
     "decline": "Declined",
     "reopen": "Back to the list",
     "total": "Total: {{count}}"
+  },
+  "dataImport": {
+    "open": "Import from Excel/CSV",
+    "title": {
+      "patients": "Import patients",
+      "services": "Import price list"
+    },
+    "back": {
+      "patients": "All patients",
+      "services": "All services"
+    },
+    "hint": {
+      "patients": "Download the template or use your old spreadsheet. Last and first name are required. Nothing reaches the patient list before you confirm.",
+      "services": "Download the template or use your price list. Category, name and duration are required. Prices in whole drams."
+    },
+    "template": "Template",
+    "file": "File",
+    "upload": "Upload and check",
+    "limits": ".xlsx or .csv, up to 5 MB and 2000 rows.",
+    "history": "Recent imports",
+    "createdOf": "created {{created}} of {{total}}",
+    "batchStatus": {
+      "Draft": "Draft",
+      "Committed": "Imported",
+      "Discarded": "Cancelled"
+    },
+    "otherFile": "Another file",
+    "newImport": "New import",
+    "sameFile": "This file was imported before. Rows created then will not be created again.",
+    "mapping": "Columns",
+    "mappingHint": "Choose the file column for each field. The check updates at once.",
+    "notInFile": "— not in the file —",
+    "column": "Column {{number}}",
+    "summary": {
+      "ok": "Ready: {{count}}",
+      "possibleDuplicates": "Possible duplicates: {{count}}",
+      "duplicates": "Duplicates: {{count}}",
+      "errors": "Errors: {{count}}",
+      "created": "Created: {{created}} of {{total}} rows",
+      "discarded": "Import cancelled, nothing was created."
+    },
+    "onlyProblems": "Only rows with remarks",
+    "commit": "Import ({{count}})",
+    "discard": "Cancel import",
+    "missing": "Choose the column for: {{fields}}",
+    "atomic": "Everything is created at once, or nothing.",
+    "row": "Row",
+    "statusColumn": "Status",
+    "details": "Details",
+    "status": {
+      "ok": "Ready",
+      "error": "Error",
+      "duplicate": "Duplicate",
+      "possibleDuplicate": "Possible duplicate",
+      "alreadyImported": "Already imported",
+      "created": "Created",
+      "skipped": "Skipped",
+      "discarded": "Cancelled"
+    },
+    "sameAs": "Matches {{name}}",
+    "sameAsRow": "Repeats row {{row}}",
+    "importAnyway": "Import anyway",
+    "openCard": "Open card",
+    "fields": {
+      "patients": {
+        "lastName": "Last name",
+        "firstName": "First name",
+        "middleName": "Middle name",
+        "dateOfBirth": "Date of birth",
+        "gender": "Gender",
+        "phone": "Phone",
+        "email": "Email",
+        "address": "Address",
+        "preferredLanguage": "Language",
+        "emergencyContact": "Emergency contact"
+      },
+      "services": {
+        "category": "Category",
+        "name": "Service",
+        "durationMinutes": "Duration, min",
+        "price": "Price, AMD",
+        "classificationCode": "Classification code",
+        "healthServiceCode": "ArMed code",
+        "recallIntervalMonths": "Recall, months"
+      }
+    },
+    "errors": {
+      "file": {
+        "required": "The file is empty or has no data rows.",
+        "tooLong": "The file is larger than 5 MB.",
+        "invalid": "The file cannot be read. Use .xlsx or .csv.",
+        "tooMany": "Too many rows or columns: up to 2000 rows."
+      },
+      "mapping": {
+        "required": "Choose the columns of the required fields.",
+        "duplicate": "One column is chosen for two fields.",
+        "invalid": "Wrong column."
+      },
+      "status": {
+        "invalidTransition": "The import is already finished."
+      }
+    }
   }
 }

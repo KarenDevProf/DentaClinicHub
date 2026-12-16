@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Net;
 using DentClinicHub.Application.Common;
 using DentClinicHub.Application.Platform;
+using DentClinicHub.Domain.DataImport;
 using DentClinicHub.Domain.Platform;
 using DentClinicHub.Infrastructure.Maintenance;
 using DentClinicHub.Infrastructure.Outbox;
@@ -235,6 +236,55 @@ public sealed class WorkerTests : IClassFixture<TwoClinicsDatabase>, IAsyncDispo
     }
 
     [Fact]
+    public async Task Cleanup_deletes_import_drafts_older_than_a_week_with_their_cells()
+    {
+        var now = _clock.Now;
+        Guid oldDraft;
+        Guid freshDraft;
+        Guid oldCommitted;
+        await using (var scope = _worker.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            using (scope.ServiceProvider.GetRequiredService<ITenantContext>().UseTenant(_db.TenantA))
+            {
+                ImportBatch Batch(DateTimeOffset createdAt)
+                {
+                    var batch = new ImportBatch(_db.TenantA, ImportKind.Patients, "list.csv", new string('a', 64), "[]", "{}", 1, null, createdAt);
+                    db.ImportBatches.Add(batch);
+                    db.ImportRows.Add(new ImportRow(_db.TenantA, batch.Id, 2, "[\"Doe\",\"Jane\"]"));
+                    return batch;
+                }
+
+                var old = Batch(now.AddDays(-8));
+                var fresh = Batch(now.AddDays(-1));
+                var committed = Batch(now.AddDays(-30));
+                committed.Commit(0, 1, now.AddDays(-30));
+                await db.SaveChangesAsync(Ct);
+                (oldDraft, freshDraft, oldCommitted) = (old.Id, fresh.Id, committed.Id);
+            }
+        }
+
+        await using (var scope = _worker.Services.CreateAsyncScope())
+        {
+            var jobs = ActivatorUtilities.CreateInstance<MaintenanceJobs>(scope.ServiceProvider, scope.ServiceProvider.GetRequiredService<PlatformCleanup>());
+            Assert.True(await jobs.DeleteStaleImportDraftsAsync(Ct) >= 1);
+        }
+
+        await using (var scope = _worker.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            using (scope.ServiceProvider.GetRequiredService<ITenantContext>().UseTenant(_db.TenantA))
+            {
+                var batches = await db.ImportBatches.Select(b => b.Id).ToListAsync(Ct);
+                Assert.DoesNotContain(oldDraft, batches);
+                Assert.Contains(freshDraft, batches);
+                Assert.Contains(oldCommitted, batches);
+                Assert.False(await db.ImportRows.AnyAsync(r => r.BatchId == oldDraft, Ct));
+            }
+        }
+    }
+
+    [Fact]
     public void Recurring_cleanup_jobs_are_registered_in_hangfire()
     {
         MaintenanceJobs.Register(_worker.Services.GetRequiredService<IRecurringJobManager>());
@@ -244,6 +294,7 @@ public sealed class WorkerTests : IClassFixture<TwoClinicsDatabase>, IAsyncDispo
         var jobs = connection.GetRecurringJobs().ToDictionary(j => j.Id, j => j.Cron);
         Assert.Equal(Cron.Hourly(), jobs[MaintenanceJobs.IdempotencyCleanupId]);
         Assert.Equal(Cron.Daily(3), jobs[MaintenanceJobs.OutboxCleanupId]);
+        Assert.Equal(Cron.Daily(4), jobs[MaintenanceJobs.ImportDraftsCleanupId]);
         Assert.Equal(Cron.Daily(2), jobs[RecallJobs.RecalculateId]);
     }
 

@@ -60,6 +60,25 @@ test('clinic owner signs in with OTP, sees the clinic menu, switches language an
   await expect(recall).toContainText('Կզանգի երկուշաբթի');
   await page.getByRole('link', { name: 'Բոլոր պացիենտները' }).click();
 
+  // Import (task 3.10): a new (fictional) patient is created, the demo patient written in Latin is a duplicate.
+  // The birth date differs per run, so the smoke test can run again on the same database.
+  const born = new Date(Date.UTC(1950, 0, 1) + Math.floor(Math.random() * 18_000) * 86_400_000);
+  const bornText = `${String(born.getUTCDate()).padStart(2, '0')}.${String(born.getUTCMonth() + 1).padStart(2, '0')}.${born.getUTCFullYear()}`;
+  await page.getByRole('link', { name: 'Ներմուծում Excel/CSV-ից' }).click();
+  await page.getByLabel('Ֆայլ').setInputFiles({
+    name: 'old-list.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(`Фамилия;Имя;Дата рождения\nՆերմուծյան;Գոհար;${bornText}\nDemoyan;Anna;12.04.1988\n`),
+  });
+  await page.getByRole('button', { name: 'Բեռնել և ստուգել' }).click();
+  const imported = page.getByTestId('import-row');
+  await expect(imported.nth(0)).toContainText('Պատրաստ');
+  await expect(imported.nth(1)).toContainText('Կրկնօրինակ');
+  await expect(imported.nth(1)).toContainText('Դեմոյան Աննա');
+  await page.getByRole('button', { name: 'Ներմուծել (1)' }).click();
+  await expect(page.getByTestId('import-summary')).toContainText('Ստեղծված՝ 1 / 2 տող');
+  await page.getByRole('link', { name: 'Բոլոր պացիենտները' }).click();
+
   const search = page.getByLabel('Պացիենտների որոնում');
   await search.fill('Demoyan');
   await expect(page.getByTestId('patient-row')).toHaveCount(2);

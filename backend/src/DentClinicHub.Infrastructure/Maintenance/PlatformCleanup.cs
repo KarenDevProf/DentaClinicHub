@@ -15,6 +15,8 @@ public sealed partial class PlatformCleanup(AppDbContext db, TimeProvider clock,
 {
     private const int BatchSize = 5000;
 
+    public static readonly TimeSpan ImportDraftLifetime = TimeSpan.FromDays(7);
+
     /// <summary>Idempotency keys live 24 hours (ADR 0013); afterwards the same key is a new request.</summary>
     public async Task<int> DeleteExpiredIdempotencyRecordsAsync(CancellationToken cancellationToken)
     {
@@ -50,6 +52,29 @@ public sealed partial class PlatformCleanup(AppDbContext db, TimeProvider clock,
         while (deleted == BatchSize);
 
         LogDeleted(logger, total, "OutboxMessages");
+        return total;
+    }
+
+    /// <summary>
+    /// Import drafts nobody committed or discarded within <see cref="ImportDraftLifetime"/> (task 3.10): the batch and its
+    /// rows (cascade), which still hold the file's cells. Never touches committed imports.
+    /// </summary>
+    public async Task<int> DeleteStaleImportDraftsAsync(CancellationToken cancellationToken)
+    {
+        var before = clock.GetUtcNow() - ImportDraftLifetime;
+        var total = 0;
+        int deleted;
+        do
+        {
+            // Each batch cascades to up to 2000 rows, so delete few batches per statement.
+            deleted = await db.Database.ExecuteSqlAsync(
+                $"DELETE TOP (50) FROM dbo.ImportBatches WHERE Status = 'Draft' AND CreatedAtUtc < {before}",
+                cancellationToken).ConfigureAwait(false);
+            total += deleted;
+        }
+        while (deleted == 50);
+
+        LogDeleted(logger, total, "ImportBatches");
         return total;
     }
 

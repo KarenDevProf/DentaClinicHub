@@ -2,6 +2,7 @@ using DentClinicHub.Application.Common;
 using DentClinicHub.Application.Tenancy;
 using DentClinicHub.Domain.Catalog;
 using DentClinicHub.Domain.Clinics;
+using DentClinicHub.Domain.DataImport;
 using DentClinicHub.Domain.Patients;
 using DentClinicHub.Domain.Platform;
 using DentClinicHub.Domain.Scheduling;
@@ -181,6 +182,12 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
 
         // A recall item per clinic (task 3.9), so the isolation tests cover the table.
         db.PatientRecalls.Add(new PatientRecall(tenantId, patient.Id, service.Id, appointment.Id, start, 6));
+
+        // An import draft per clinic (task 3.10).
+        var batch = new ImportBatch(tenantId, ImportKind.Patients, "old-list.csv", new string('0', 64), "[\"Last name\",\"First name\"]",
+            "{\"lastName\":0,\"firstName\":1}", 1, null, start);
+        db.ImportBatches.Add(batch);
+        db.ImportRows.Add(new ImportRow(tenantId, batch.Id, 2, "[\"Draft\",\"Row\"]"));
         await db.SaveChangesAsync(ct);
     }
 

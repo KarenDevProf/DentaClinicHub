@@ -26,6 +26,7 @@ public static class DependencyInjection
         services.AddScoped<Patients.PatientService>();
         services.AddScoped<Patients.PatientRelationsService>();
         services.AddScoped<Patients.RecallService>();
+        services.AddScoped<DataImport.ImportService>();
         services.AddScoped<Platform.IOutboxHandler, Patients.RecallOnVisitCompleted>();
         services.AddScoped<Scheduling.BookingService>();
         services.AddScoped<Scheduling.CalendarService>();
