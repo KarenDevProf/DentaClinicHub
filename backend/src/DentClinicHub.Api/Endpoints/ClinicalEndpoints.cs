@@ -1,6 +1,7 @@
 using DentClinicHub.Api.Infrastructure;
 using DentClinicHub.Application.Clinical;
 using DentClinicHub.Contracts.Clinical;
+using DentClinicHub.Domain.Clinical;
 using DentClinicHub.Domain.Tenancy;
 
 namespace DentClinicHub.Api.Endpoints;
@@ -67,6 +68,33 @@ internal static class ClinicalEndpoints
             .RequirePermission(Permissions.MedicalRecordsCreate)
             .ProducesProblem(StatusCodes.Status409Conflict)
             .WithName("SaveTooth");
+
+        // Task 4.4: diagnoses and done procedures of a visit, and its effect on the dental chart.
+        api.MapTenantGroup().WithTags("Clinical").MapGet("/diagnosis-codes", () => DentalDiagnosisCodes.All)
+            .RequirePermission(Permissions.MedicalRecordsRead)
+            .WithName("GetDiagnosisCodes");
+        encounters.MapGet("/treatment", (Guid encounterId, TreatmentService s, CancellationToken ct) => s.GetAsync(encounterId, ct))
+            .RequirePermission(Permissions.MedicalRecordsRead)
+            .WithName("GetEncounterTreatment");
+        encounters.MapPost("/diagnoses", (Guid encounterId, AddDiagnosisRequest request, TreatmentService s, CancellationToken ct) =>
+                s.AddDiagnosisAsync(encounterId, request, ct))
+            .RequirePermission(Permissions.MedicalRecordsCreate)
+            .WithName("AddDiagnosis");
+        encounters.MapPost("/diagnoses/{diagnosisId:guid}/withdraw", (Guid encounterId, Guid diagnosisId, WithdrawRequest request, TreatmentService s,
+                CancellationToken ct) => s.WithdrawDiagnosisAsync(encounterId, diagnosisId, request, ct))
+            .RequirePermission(Permissions.MedicalRecordsFinalize)
+            .WithName("WithdrawDiagnosis");
+        encounters.MapPost("/procedures", (Guid encounterId, AddProcedureRequest request, TreatmentService s, CancellationToken ct) =>
+                s.AddProcedureAsync(encounterId, request, ct))
+            .RequirePermission(Permissions.TreatmentsCreate)
+            .WithName("AddProcedure");
+        encounters.MapPost("/procedures/{procedureId:guid}/void", (Guid encounterId, Guid procedureId, WithdrawRequest request, TreatmentService s,
+                CancellationToken ct) => s.VoidProcedureAsync(encounterId, procedureId, request, ct))
+            .RequirePermission(Permissions.TreatmentsUpdate)
+            .WithName("VoidProcedure");
+        encounters.MapGet("/chart-changes", (Guid encounterId, DentalChartService s, CancellationToken ct) => s.GetEncounterChangesAsync(encounterId, ct))
+            .RequirePermission(Permissions.MedicalRecordsRead)
+            .WithName("GetEncounterChartChanges");
 
         card.MapGet("/medical-alerts", (Guid patientId, MedicalHistoryService s, CancellationToken ct) => s.GetAlertsAsync(patientId, ct))
             .RequirePermission(Permissions.MedicalRecordsRead)

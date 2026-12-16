@@ -16,6 +16,7 @@ import { PrimaryButton, SecondaryButton, TextField } from '../../components/Form
 import { useFieldError } from '../../components/fieldError';
 import { ErrorState, Loading } from '../../components/States';
 import { useClinicalPermissions } from './permissions';
+import { useDescribeTooth } from './toothText';
 
 type Dentition = 'permanent' | 'primary' | 'mixed';
 const range = (quadrant: number, count: number, reverse: boolean) => {
@@ -78,15 +79,6 @@ function ToothSymbol({ tooth, conditions }: { tooth: number; conditions: ToothCo
   );
 }
 
-function useDescribe() {
-  const { t } = useTranslation();
-  return (conditions: ToothCondition[]) =>
-    conditions.length === 0
-      ? t('chart.noData')
-      : conditions
-          .map((c) => t(`chart.condition.${c.code}`) + (c.surfaces.length ? ` (${c.surfaces.map((s) => t(`chart.surface.${s}`)).join(', ')})` : ''))
-          .join('; ');
-}
 
 /**
  * The SVG dental chart (task 4.3): FDI teeth as buttons, the state of each in words and symbols, a form for the chosen
@@ -101,7 +93,7 @@ export function DentalChart({ patientId, encounterId, editable }: { patientId: s
   const chart = useDentalChart(tenant.id, patientId, atUtc);
   const [dentition, setDentition] = useState<Dentition | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
-  const describe = useDescribe();
+  const describe = useDescribeTooth();
   if (catalog.isPending || chart.isPending) return <Loading />;
   if (catalog.isError || chart.isError) return <ErrorState onRetry={() => void chart.refetch()} />;
 
@@ -184,7 +176,7 @@ function ToothPanel({ patientId, tooth, record, catalog, encounterId, editable }
   const { t, i18n } = useTranslation();
   const tenant = useCurrentTenant();
   const { canWriteMedical } = useClinicalPermissions();
-  const describe = useDescribe();
+  const describe = useDescribeTooth();
   const save = useSaveTooth(tenant.id, patientId);
   const fieldError = useFieldError(save.error);
   const [showHistory, setShowHistory] = useState(false);

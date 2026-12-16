@@ -54,6 +54,12 @@ public sealed partial class DentalService : Entity, ITenantOwned, IAuditable
     /// </summary>
     public int? RecallIntervalMonths { get; private set; }
 
+    /// <summary>
+    /// What the service leaves on the tooth (task 4.4): a done procedure with a tooth adds this condition to the dental
+    /// chart, e.g. a filling or "missing" after an extraction. Null: the chart is not changed.
+    /// </summary>
+    public string? ChartCondition { get; private set; }
+
     public IReadOnlyCollection<ServiceDoctor> Doctors => _doctors;
 
     public void Update(ServiceDetails details)
@@ -85,6 +91,11 @@ public sealed partial class DentalService : Entity, ITenantOwned, IAuditable
 
     public void SetRecall(int? months) =>
         RecallIntervalMonths = months is { } m ? Patients.PatientRecall.ValidateInterval(m) : null;
+
+    public void SetChartCondition(string? code) =>
+        ChartCondition = string.IsNullOrWhiteSpace(code) ? null
+            : Clinical.ToothConditionType.ProcedureEffects.Contains(code) ? code
+            : throw new DomainValidationException("chartCondition", ValidationCodes.Invalid, "Not a condition a procedure leaves on a tooth.");
 
     public void Archive() => IsArchived = true;
 

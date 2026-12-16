@@ -90,6 +90,9 @@ public sealed record ToothConditionType(string Code, ToothConditionKind Kind, bo
         new(Other, ToothConditionKind.Finding, true),
     ];
 
+    /// <summary>Conditions a done procedure can leave on a tooth (task 4.4): restorations, and "missing" after an extraction.</summary>
+    public static IReadOnlyList<string> ProcedureEffects { get; } = [Filling, Crown, Implant, RootCanal, Bridge, Missing];
+
     public static ToothConditionType Find(string? code) =>
         All.FirstOrDefault(c => c.Code == code) ?? throw new DomainValidationException("conditions", ValidationCodes.Invalid, $"Unknown condition '{code}'.");
 }
@@ -167,6 +170,65 @@ public sealed record ToothState
     public string? Note { get; }
 
     public bool IsNoData => Conditions.Count == 0;
+
+    /// <summary>
+    /// The tooth after a done procedure (task 4.4) that leaves <paramref name="effect"/> on it: "healthy" is no longer
+    /// true, a filling covers caries on its surfaces, an extraction leaves only "missing", an implant replaces "missing".
+    /// Anything else recorded stays; the result is checked like any saved state.
+    /// </summary>
+    public ToothState AfterProcedure(string effect, IReadOnlyCollection<string> surfaces, string? note)
+    {
+        ArgumentNullException.ThrowIfNull(surfaces);
+        if (!ToothConditionType.ProcedureEffects.Contains(effect))
+        {
+            throw new DomainValidationException("chartCondition", ValidationCodes.Invalid, "Not a condition a procedure leaves on a tooth.");
+        }
+
+        if (effect == ToothConditionType.Missing)
+        {
+            return new ToothState(Tooth, [new ToothCondition(ToothConditionType.Missing, [])], note);
+        }
+
+        var onSurfaces = ToothConditionType.Find(effect).OnSurfaces;
+        var result = new List<ToothCondition>();
+        foreach (var c in Conditions)
+        {
+            if (c.Code == ToothConditionType.Healthy || (effect == ToothConditionType.Implant && c.Code == ToothConditionType.Missing))
+            {
+                continue;
+            }
+
+            if (c.Code == ToothConditionType.Caries && effect == ToothConditionType.Filling)
+            {
+                var left = c.Surfaces.Except(surfaces).ToList();
+                if (surfaces.Count == 0 || left.Count == 0)
+                {
+                    continue;
+                }
+
+                result.Add(c with { Surfaces = left });
+                continue;
+            }
+
+            if (c.Code == effect && onSurfaces)
+            {
+                result.Add(c with { Surfaces = [.. c.Surfaces.Union(surfaces)] });
+                continue;
+            }
+
+            if (c.Code != effect)
+            {
+                result.Add(c);
+            }
+        }
+
+        if (!result.Any(c => c.Code == effect))
+        {
+            result.Add(new ToothCondition(effect, onSurfaces ? [.. surfaces] : []));
+        }
+
+        return new ToothState(Tooth, result, note);
+    }
 }
 
 /// <summary>One saved version of a tooth (append-only): who, when, at which visit, and why if it corrects an earlier one.</summary>

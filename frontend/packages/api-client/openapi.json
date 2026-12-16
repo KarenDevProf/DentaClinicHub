@@ -5052,6 +5052,307 @@
         }
       }
     },
+    "/api/v1/tenants/{tenantId}/encounters/{encounterId}/treatment": {
+      "get": {
+        "tags": [
+          "Clinical"
+        ],
+        "operationId": "GetEncounterTreatment",
+        "parameters": [
+          {
+            "name": "encounterId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EncounterTreatmentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants/{tenantId}/encounters/{encounterId}/diagnoses": {
+      "post": {
+        "tags": [
+          "Clinical"
+        ],
+        "operationId": "AddDiagnosis",
+        "parameters": [
+          {
+            "name": "encounterId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddDiagnosisRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EncounterTreatmentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants/{tenantId}/encounters/{encounterId}/diagnoses/{diagnosisId}/withdraw": {
+      "post": {
+        "tags": [
+          "Clinical"
+        ],
+        "operationId": "WithdrawDiagnosis",
+        "parameters": [
+          {
+            "name": "encounterId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "diagnosisId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WithdrawRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EncounterTreatmentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants/{tenantId}/encounters/{encounterId}/procedures": {
+      "post": {
+        "tags": [
+          "Clinical"
+        ],
+        "operationId": "AddProcedure",
+        "parameters": [
+          {
+            "name": "encounterId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddProcedureRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EncounterTreatmentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants/{tenantId}/encounters/{encounterId}/procedures/{procedureId}/void": {
+      "post": {
+        "tags": [
+          "Clinical"
+        ],
+        "operationId": "VoidProcedure",
+        "parameters": [
+          {
+            "name": "encounterId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "procedureId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WithdrawRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EncounterTreatmentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants/{tenantId}/encounters/{encounterId}/chart-changes": {
+      "get": {
+        "tags": [
+          "Clinical"
+        ],
+        "operationId": "GetEncounterChartChanges",
+        "parameters": [
+          {
+            "name": "encounterId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ToothChangeDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/tenants/{tenantId}/dental-chart/catalog": {
       "get": {
         "tags": [
@@ -5076,6 +5377,40 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DentalChartCatalogResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants/{tenantId}/diagnosis-codes": {
+      "get": {
+        "tags": [
+          "Clinical"
+        ],
+        "operationId": "GetDiagnosisCodes",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 }
               }
             }
@@ -5977,6 +6312,76 @@
   },
   "components": {
     "schemas": {
+      "AddDiagnosisRequest": {
+        "required": [
+          "tooth",
+          "code",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "tooth": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "AddProcedureRequest": {
+        "required": [
+          "serviceId",
+          "tooth",
+          "surfaces",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "serviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tooth": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "surfaces": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "AmendClinicalNoteRequest": {
         "required": [
           "reason",
@@ -7251,6 +7656,81 @@
           }
         }
       },
+      "DiagnosisDto": {
+        "required": [
+          "id",
+          "encounterId",
+          "tooth",
+          "code",
+          "text",
+          "createdBy",
+          "createdAtUtc",
+          "withdrawnAtUtc",
+          "withdrawnBy",
+          "withdrawnReason"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "encounterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tooth": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "withdrawnAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "withdrawnBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "withdrawnReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "DoctorAbsenceDto": {
         "required": [
           "doctorId",
@@ -7496,6 +7976,27 @@
           },
           "note": {
             "$ref": "#/components/schemas/ClinicalNoteResponse"
+          }
+        }
+      },
+      "EncounterTreatmentResponse": {
+        "required": [
+          "diagnoses",
+          "procedures"
+        ],
+        "type": "object",
+        "properties": {
+          "diagnoses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiagnosisDto"
+            }
+          },
+          "procedures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProcedureDto"
+            }
           }
         }
       },
@@ -8678,6 +9179,87 @@
           }
         }
       },
+      "ProcedureDto": {
+        "required": [
+          "id",
+          "encounterId",
+          "serviceId",
+          "serviceName",
+          "tooth",
+          "surfaces",
+          "chartCondition",
+          "doctorName",
+          "performedBy",
+          "performedAtUtc",
+          "voidedAtUtc",
+          "voidReason"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "encounterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "serviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "serviceName": {
+            "type": "string"
+          },
+          "tooth": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "surfaces": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "chartCondition": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "doctorName": {
+            "type": "string"
+          },
+          "performedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "performedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "voidedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "voidReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "PublicServicesNumberResponse": {
         "required": [
           "publicServicesNumber"
@@ -9398,6 +9980,12 @@
               "string"
             ],
             "format": "int32"
+          },
+          "chartCondition": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -9544,7 +10132,8 @@
           "price",
           "branchPrices",
           "doctors",
-          "recallIntervalMonths"
+          "recallIntervalMonths",
+          "chartCondition"
         ],
         "type": "object",
         "properties": {
@@ -9617,6 +10206,12 @@
               "string"
             ],
             "format": "int32"
+          },
+          "chartCondition": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -9782,6 +10377,37 @@
           "endAtUtc": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "ToothChangeDto": {
+        "required": [
+          "tooth",
+          "before",
+          "after"
+        ],
+        "type": "object",
+        "properties": {
+          "tooth": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "before": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ToothRecordDto"
+              }
+            ]
+          },
+          "after": {
+            "$ref": "#/components/schemas/ToothRecordDto"
           }
         }
       },
@@ -9963,6 +10589,17 @@
             ]
           },
           "defaultLocale": {
+            "type": "string"
+          }
+        }
+      },
+      "WithdrawRequest": {
+        "required": [
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
             "type": "string"
           }
         }

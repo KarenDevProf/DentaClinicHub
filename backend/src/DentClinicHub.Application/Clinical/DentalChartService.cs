@@ -91,6 +91,46 @@ public sealed class DentalChartService(
         return (await ToDtosAsync([record], cancellationToken).ConfigureAwait(false))[0];
     }
 
+    /// <summary>
+    /// Adds the condition a done procedure leaves on the tooth (task 4.4) as a new version at the visit. Called inside the
+    /// caller's tooth lock and saved with the procedure.
+    /// </summary>
+    internal async Task AddProcedureEffectAsync(Encounter encounter, int tooth, string effect, IReadOnlyCollection<string> surfaces, string? note,
+        DateTimeOffset nowUtc, CancellationToken cancellationToken)
+    {
+        var latest = await db.ToothRecords.AsNoTracking().Where(r => r.PatientId == encounter.PatientId && r.Tooth == tooth)
+            .OrderByDescending(r => r.Version).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        var current = latest is null ? new ToothState(tooth, [], null) : ToState(tooth, Read(latest.ProtectedContent));
+        var next = current.AfterProcedure(effect, surfaces, note ?? current.Note);
+        db.ToothRecords.Add(new ToothRecord(encounter.TenantId, encounter.PatientId, tooth, (latest?.Version ?? 0) + 1, Write(next), encounter.Id, null,
+            tenantContext.UserId, nowUtc));
+    }
+
+    /// <summary>The visit's effect on the chart ("before/after", task 4.4): each tooth it changed, before and after.</summary>
+    public async Task<IReadOnlyList<ToothChangeDto>> GetEncounterChangesAsync(Guid encounterId, CancellationToken cancellationToken)
+    {
+        var encounter = await db.Encounters.AsNoTracking().SingleOrDefaultAsync(e => e.Id == encounterId, cancellationToken).ConfigureAwait(false)
+            ?? throw new NotFoundException();
+        var atVisit = await db.ToothRecords.AsNoTracking().Where(r => r.EncounterId == encounterId).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var changes = new List<ToothChangeDto>();
+        foreach (var group in atVisit.GroupBy(r => r.Tooth).OrderBy(g => g.Key))
+        {
+            var after = group.MaxBy(r => r.Version)!;
+            var first = group.Min(r => r.Version);
+            var before = await db.ToothRecords.AsNoTracking()
+                .Where(r => r.PatientId == encounter.PatientId && r.Tooth == group.Key && r.Version < first)
+                .OrderByDescending(r => r.Version).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+            var dtos = await ToDtosAsync(before is null ? [after] : [before, after], cancellationToken).ConfigureAwait(false);
+            changes.Add(new ToothChangeDto(group.Key, before is null ? null : dtos[0], dtos[^1]));
+        }
+
+        await AuditReadAsync(encounter.PatientId, "VisitChangesViewed", cancellationToken).ConfigureAwait(false);
+        return changes;
+    }
+
+    private static ToothState ToState(int tooth, Stored s) =>
+        new(tooth, s.Conditions.Select(c => new ToothCondition(c.Code, c.Surfaces)), s.Note);
+
     private static void EnsureTooth(int tooth)
     {
         if (!Fdi.IsValid(tooth))

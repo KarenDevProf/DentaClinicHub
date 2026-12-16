@@ -328,7 +328,9 @@
     "ownDurationFor": "Duration for {{name}}, min",
     "saveDoctors": "Save doctors",
     "recallMonths": "Invite again after, months",
-    "recallHint": "1–60 months after a completed visit; empty: no recall"
+    "recallHint": "1–60 months after a completed visit; empty: no recall",
+    "chartCondition": "What the procedure leaves on the dental chart",
+    "chartConditionNone": "Nothing"
   },
   "prices": {
     "title": "Prices",
@@ -943,5 +945,58 @@
     "version": "Version {{n}}",
     "recordedBy": "{{name}} · {{date}}",
     "atVisit": "at a visit"
+  },
+  "treatment": {
+    "diagnoses": "Diagnoses",
+    "procedures": "Procedures done",
+    "noDiagnoses": "No diagnoses yet",
+    "noProcedures": "No procedures yet",
+    "addDiagnosis": "Add diagnosis",
+    "addProcedure": "Mark as done",
+    "tooth": "Tooth",
+    "noTooth": "No tooth",
+    "code": "ICD-10 code",
+    "text": "Diagnosis as text",
+    "codesDraft": "The short ICD-10 list (K00–K14) is a draft to be reviewed by a dentist. A diagnosis can also be written as text.",
+    "withdraw": "Withdraw",
+    "withdrawConfirm": "Withdraw diagnosis",
+    "withdrawn": "Withdrawn: {{name}} · {{reason}}",
+    "reason": "Reason",
+    "service": "Service from the price list",
+    "surfaces": "Surfaces",
+    "note": "Comment for the tooth",
+    "void": "Void",
+    "voidConfirm": "Void procedure",
+    "voided": "Voided: {{reason}}",
+    "chartUpdated": "Dental chart: {{condition}}",
+    "beforeAfter": "Chart before/after the visit",
+    "hideBeforeAfter": "Hide before/after",
+    "noChanges": "The dental chart was not changed at this visit",
+    "before": "Before the visit",
+    "after": "After the visit"
+  },
+  "diagnosis": {
+    "code": {
+      "K00_6": "Disturbances in tooth eruption",
+      "K01_1": "Impacted teeth",
+      "K02_0": "Caries limited to enamel",
+      "K02_1": "Caries of dentine",
+      "K02_2": "Caries of cementum",
+      "K02_3": "Arrested dental caries",
+      "K03_0": "Excessive attrition of teeth",
+      "K03_1": "Abrasion of teeth",
+      "K03_6": "Deposits on teeth",
+      "K04_0": "Pulpitis",
+      "K04_1": "Necrosis of pulp",
+      "K04_4": "Acute apical periodontitis",
+      "K04_5": "Chronic apical periodontitis",
+      "K04_7": "Periapical abscess without sinus",
+      "K05_0": "Acute gingivitis",
+      "K05_1": "Chronic gingivitis",
+      "K05_3": "Chronic periodontitis",
+      "K07_3": "Anomalies of tooth position",
+      "K08_1": "Loss of teeth (extraction, accident, periodontal disease)",
+      "K12_0": "Recurrent oral aphthae"
+    }
   }
 }

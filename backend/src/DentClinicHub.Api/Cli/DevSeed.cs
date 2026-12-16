@@ -111,6 +111,9 @@ internal static class DevSeed
 
                 // Task 3.9: hygiene is repeated every 6 months, so it has a recall rule.
                 service.SetRecall(recallMonths);
+
+                // Task 4.4: a filling and an extraction change the dental chart when done.
+                service.SetChartCondition(name switch { "Լուսային պլոմբ" => "filling", "Ատամի հեռացում" => "missing", _ => null });
                 cleaning = recallMonths is null ? cleaning : service;
                 consultation = code == "Consultation" ? service : consultation;
 

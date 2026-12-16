@@ -1476,6 +1476,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tenants/{tenantId}/encounters/{encounterId}/treatment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetEncounterTreatment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/encounters/{encounterId}/diagnoses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AddDiagnosis"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/encounters/{encounterId}/diagnoses/{diagnosisId}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["WithdrawDiagnosis"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/encounters/{encounterId}/procedures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AddProcedure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/encounters/{encounterId}/procedures/{procedureId}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VoidProcedure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/encounters/{encounterId}/chart-changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetEncounterChartChanges"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tenants/{tenantId}/dental-chart/catalog": {
         parameters: {
             query?: never;
@@ -1484,6 +1580,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["GetDentalChartCatalog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/diagnosis-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetDiagnosisCodes"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1736,6 +1848,20 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AddDiagnosisRequest: {
+            /** Format: int32 */
+            tooth: null | number | string;
+            code: null | string;
+            text: null | string;
+        };
+        AddProcedureRequest: {
+            /** Format: uuid */
+            serviceId: string;
+            /** Format: int32 */
+            tooth: null | number | string;
+            surfaces: null | string[];
+            note: null | string;
+        };
         AmendClinicalNoteRequest: {
             reason: string;
             sections: components["schemas"]["ClinicalNoteSections"];
@@ -2040,6 +2166,23 @@ export interface components {
             atUtc: string;
             teeth: components["schemas"]["ToothRecordDto"][];
         };
+        DiagnosisDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            encounterId: string;
+            /** Format: int32 */
+            tooth: null | number | string;
+            code: null | string;
+            text: null | string;
+            createdBy: null | string;
+            /** Format: date-time */
+            createdAtUtc: string;
+            /** Format: date-time */
+            withdrawnAtUtc: null | string;
+            withdrawnBy: null | string;
+            withdrawnReason: null | string;
+        };
         DoctorAbsenceDto: {
             /** Format: uuid */
             doctorId: string;
@@ -2111,6 +2254,10 @@ export interface components {
             completedAtUtc: null | string;
             status: string;
             note: components["schemas"]["ClinicalNoteResponse"];
+        };
+        EncounterTreatmentResponse: {
+            diagnoses: components["schemas"]["DiagnosisDto"][];
+            procedures: components["schemas"]["ProcedureDto"][];
         };
         FinalizeClinicalNoteRequest: {
             /** Format: int32 */
@@ -2406,6 +2553,26 @@ export interface components {
             detail?: null | string;
             instance?: null | string;
         };
+        ProcedureDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            encounterId: string;
+            /** Format: uuid */
+            serviceId: string;
+            serviceName: string;
+            /** Format: int32 */
+            tooth: null | number | string;
+            surfaces: string[];
+            chartCondition: null | string;
+            doctorName: string;
+            performedBy: null | string;
+            /** Format: date-time */
+            performedAtUtc: string;
+            /** Format: date-time */
+            voidedAtUtc: null | string;
+            voidReason: null | string;
+        };
         PublicServicesNumberResponse: {
             publicServicesNumber: null | string;
         };
@@ -2564,6 +2731,7 @@ export interface components {
             price: null | number | string;
             /** Format: int32 */
             recallIntervalMonths?: null | number | string;
+            chartCondition?: null | string;
         };
         SaveToothRequest: {
             /** Format: int32 */
@@ -2618,6 +2786,7 @@ export interface components {
             doctors: components["schemas"]["ServiceDoctorDto"][];
             /** Format: int32 */
             recallIntervalMonths: null | number | string;
+            chartCondition: null | string;
         };
         SetMemberRolesRequest: {
             roles: string[];
@@ -2660,6 +2829,12 @@ export interface components {
             /** Format: date-time */
             endAtUtc: string;
         };
+        ToothChangeDto: {
+            /** Format: int32 */
+            tooth: number | string;
+            before: null | components["schemas"]["ToothRecordDto"];
+            after: components["schemas"]["ToothRecordDto"];
+        };
         ToothConditionDto: {
             code: string;
             surfaces: string[];
@@ -2695,6 +2870,9 @@ export interface components {
             address: null | string;
             city: null | string;
             defaultLocale: string;
+        };
+        WithdrawRequest: {
+            reason: string;
         };
     };
     responses: never;
@@ -5510,6 +5688,162 @@ export interface operations {
             };
         };
     };
+    GetEncounterTreatment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounterId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncounterTreatmentResponse"];
+                };
+            };
+        };
+    };
+    AddDiagnosis: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounterId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddDiagnosisRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncounterTreatmentResponse"];
+                };
+            };
+        };
+    };
+    WithdrawDiagnosis: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounterId: string;
+                diagnosisId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WithdrawRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncounterTreatmentResponse"];
+                };
+            };
+        };
+    };
+    AddProcedure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounterId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddProcedureRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncounterTreatmentResponse"];
+                };
+            };
+        };
+    };
+    VoidProcedure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounterId: string;
+                procedureId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WithdrawRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncounterTreatmentResponse"];
+                };
+            };
+        };
+    };
+    GetEncounterChartChanges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounterId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToothChangeDto"][];
+                };
+            };
+        };
+    };
     GetDentalChartCatalog: {
         parameters: {
             query?: never;
@@ -5528,6 +5862,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DentalChartCatalogResponse"];
+                };
+            };
+        };
+    };
+    GetDiagnosisCodes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
                 };
             };
         };
