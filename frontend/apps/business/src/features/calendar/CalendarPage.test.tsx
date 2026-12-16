@@ -62,6 +62,10 @@ const visits = [
 ];
 const patients = { items: [{ id: 'p1', patientNumber: 7, fullName: 'Petrosyan Anna', dateOfBirth: null, phone: '+37400000000', isArchived: false }], total: 1, page: 1, pageSize: 25 };
 
+// The calendar grid is a lazy chunk (react-big-calendar + luxon). The first test loads it cold, which took over the
+// default 5 s on a CI runner; the findBy waits below already allow 10 s, so the tests get room for them.
+vi.setConfig({ testTimeout: 20_000 });
+
 describe('Calendar', () => {
   it('shows the branch day in the clinic clock and hides cancelled visits until asked', async () => {
     const requests = stubBff({
