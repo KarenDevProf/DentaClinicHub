@@ -255,6 +255,21 @@ test('clinic owner signs in with OTP, sees the clinic menu, switches language an
   await plan.getByRole('list', { name: 'Ազատ ժամեր' }).getByRole('button').first().click();
   await expect(plan.getByTestId('item-status')).toHaveText('Գրանցված');
   await expect(plan.getByTestId('plan-status')).toHaveText('Ընթացքում');
+  // Files (task 4.6): an X-ray of tooth 46 is uploaded, held back until ClamAV in the Worker has checked it, then viewed.
+  await page.getByRole('tab', { name: 'Ֆայլեր' }).click();
+  const upload = page.getByRole('form', { name: 'Վերբեռնել' });
+  await upload.getByLabel('Ֆայլ', { exact: true }).setInputFiles({
+    name: 'xray-46.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'),
+  });
+  await upload.getByLabel('Ատամ', { exact: true }).selectOption('46');
+  await upload.getByRole('button', { name: 'Վերբեռնել' }).click();
+  const xray = page.getByTestId('patient-file').filter({ hasText: 'xray-46.png' });
+  await expect(xray).toContainText('ստուգված է', { timeout: 90_000 });
+  await xray.getByRole('button', { name: 'Դիտել' }).click();
+  const shown = page.getByRole('region', { name: 'Դիտում' }).getByRole('img');
+  await expect.poll(() => shown.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1);
   await menu.getByRole('link', { name: 'Օրացույց' }).click();
 
   // Free time (task 3.7): the server suggests the nearest free start, the form takes it and the booking goes through.

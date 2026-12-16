@@ -29,6 +29,9 @@ public static class DependencyInjection
         services.AddScoped<Clinical.DentalChartService>();
         services.AddScoped<Clinical.TreatmentService>();
         services.AddScoped<Clinical.TreatmentPlanService>();
+        services.AddScoped<Files.PatientFileService>();
+        services.AddScoped<Files.ClinicLogoService>();
+        services.AddScoped<Platform.IOutboxHandler, Files.FileScanHandler>();
         services.AddScoped<Clinical.EncounterService>();
         services.AddScoped<Patients.RecallService>();
         services.AddScoped<DataImport.ImportService>();

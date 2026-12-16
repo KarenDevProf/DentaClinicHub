@@ -41,6 +41,12 @@ public static class DependencyInjection
         services.Configure<PatientDataProtectionOptions>(configuration.GetSection(PatientDataProtectionOptions.Section));
         services.AddSingleton<IPatientDataProtector, AesGcmPatientDataProtector>();
 
+        // Task 4.6: private object storage and the virus scanner (ADR 0028).
+        services.Configure<Files.FileStorageOptions>(configuration.GetSection(Files.FileStorageOptions.Section));
+        services.AddSingleton<IFileStorage, Files.AzureBlobFileStorage>();
+        services.Configure<Files.ClamAvOptions>(configuration.GetSection(Files.ClamAvOptions.Section));
+        services.AddSingleton<IMalwareScanner, Files.ClamAvScanner>();
+
         services.AddHealthChecks()
             .Add(new HealthCheckRegistration(
                 "sqlserver",

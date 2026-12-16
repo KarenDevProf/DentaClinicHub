@@ -70,6 +70,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, ITenant
 
     public DbSet<Domain.Clinical.TreatmentPlanChange> TreatmentPlanChanges => Set<Domain.Clinical.TreatmentPlanChange>();
 
+    public DbSet<Domain.Files.PatientFile> PatientFiles => Set<Domain.Files.PatientFile>();
+
+    public DbSet<Domain.Files.ClinicLogo> ClinicLogos => Set<Domain.Files.ClinicLogo>();
+
     public DbSet<Domain.Clinical.Encounter> Encounters => Set<Domain.Clinical.Encounter>();
 
     public DbSet<Domain.Clinical.ClinicalNote> ClinicalNotes => Set<Domain.Clinical.ClinicalNote>();

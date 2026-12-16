@@ -26,6 +26,8 @@ docker compose up -d --build  # SQL Server, Keycloak, API, BFF с приложе
 | Worker | http://localhost:5300 | панель Hangfire `/jobs` (только superadmin); `/health/live`, `/health/ready` |
 | Keycloak | http://localhost:8080 | realm `dentclinichub`, консоль admin/admin |
 | Mailpit | http://localhost:8025 | письма-приглашения из Keycloak (только для разработки) |
+| Azurite | http://localhost:10000 | эмулятор Azure Blob для файлов пациентов и логотипов (ADR 0028) |
+| ClamAV | только внутри compose (`clamav:3310`) | проверка загрузок на вирусы; после старта ~1 минута на загрузку сигнатур |
 | SQL Server | localhost,1433 | пользователь `sa`, пароль из `.env` |
 
 `/health/live` — процесс жив. `/health/ready` — доступны SQL Server и база приложения, иначе 503.

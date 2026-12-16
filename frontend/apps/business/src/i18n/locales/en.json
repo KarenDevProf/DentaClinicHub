@@ -108,7 +108,10 @@
     "inPast": "This time has already passed",
     "contradictory": "These conditions exclude each other",
     "invalidTransition": "This step is not available now — refresh the page",
-    "tooMany": "Too many items"
+    "tooMany": "Too many items",
+    "tooLarge": "The file is too large",
+    "unsupportedFormat": "This format cannot be uploaded (JPG, PNG, PDF only; the name must match the content)",
+    "notScanned": "The file has not been virus-checked yet"
   },
   "clinic": {
     "tabs": "Clinic sections",
@@ -138,7 +141,19 @@
       "ru-RU": "Russian",
       "en-US": "English"
     },
-    "currencyNote": "Currency: {{currency}}. Time zone: {{timeZone}}."
+    "currencyNote": "Currency: {{currency}}. Time zone: {{timeZone}}.",
+    "logo": {
+      "title": "Clinic logo",
+      "upload": "Upload logo",
+      "remove": "Remove logo",
+      "limits": "JPG or PNG, up to 1 MB.",
+      "status": {
+        "None": "No logo uploaded.",
+        "Pending": "The logo is being checked…",
+        "Ready": "The logo is ready.",
+        "Rejected": "The file did not pass the check."
+      }
+    }
   },
   "branch": {
     "add": "Add branch",
@@ -433,7 +448,8 @@
       "medical": "Medical history",
       "encounters": "Visits",
       "chart": "Dental chart",
-      "plans": "Treatment plans"
+      "plans": "Treatment plans",
+      "files": "Files"
     },
     "minor": "Minor",
     "consentOk": "Data consent on file",
@@ -1072,5 +1088,44 @@
       "itemReopened": "Item {{n}} to be done again",
       "itemCancelled": "Item {{n}} cancelled"
     }
+  },
+  "files": {
+    "title": "Files and images",
+    "none": "No files yet.",
+    "list": "Patient files",
+    "upload": "Upload",
+    "uploading": "Uploading…",
+    "file": "File",
+    "category": "Type",
+    "description": "Description",
+    "limits": "JPG, PNG or PDF, up to 20 MB. The file opens after the virus check.",
+    "categoryName": {
+      "Xray": "X-ray",
+      "Photo": "Photo",
+      "Document": "Document"
+    },
+    "scan": {
+      "Pending": "being checked",
+      "Clean": "checked",
+      "Infected": "infected, deleted",
+      "Failed": "could not be checked"
+    },
+    "withdrawn": "withdrawn",
+    "withdrawnBy": "withdrawn by {{name}}: {{reason}}",
+    "view": "View",
+    "download": "Download",
+    "compare": "Compare",
+    "compareSelected": "Compare selected",
+    "compareTitle": "Before and after",
+    "before": "Before",
+    "after": "After",
+    "viewer": "Viewer",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "zoomReset": "100%",
+    "close": "Close",
+    "withdraw": "Withdraw",
+    "withdrawConfirm": "Withdraw file",
+    "hint": "Files are never deleted: a wrong file is withdrawn with a reason. Every view is logged."
   }
 }

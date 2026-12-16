@@ -118,4 +118,13 @@ public static class ValidationCodes
 
     /// <summary>The action is allowed only later (e.g. a no-show after the start time).</summary>
     public const string TooEarly = "tooEarly";
+
+    /// <summary>The uploaded file is bigger than allowed (task 4.6).</summary>
+    public const string TooLarge = "tooLarge";
+
+    /// <summary>The file is not one of the allowed formats, or its name does not match its content.</summary>
+    public const string UnsupportedFormat = "unsupportedFormat";
+
+    /// <summary>The file has not passed the virus check yet (or did not pass it).</summary>
+    public const string NotScanned = "notScanned";
 }

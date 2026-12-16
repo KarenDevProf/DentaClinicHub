@@ -5,6 +5,7 @@ import { useCurrentTenant } from '../../app/tenantContext';
 import { FormError, PrimaryButton, TextField } from '../../components/Form';
 import { useFieldError } from '../../components/fieldError';
 import { ErrorState, Loading } from '../../components/States';
+import { ClinicLogoSection } from './ClinicLogo';
 import { useCanManageClinic } from './permissions';
 
 const fields = ['name', 'legalName', 'taxNumber', 'registrationNumber', 'phone', 'email', 'website', 'address', 'city', 'defaultLocale'] as const;
@@ -98,5 +99,10 @@ export function ClinicDetailsPage() {
   const clinic = useClinic(tenant.id);
   if (clinic.isPending) return <Loading />;
   if (clinic.isError) return <ErrorState onRetry={() => void clinic.refetch()} />;
-  return <DetailsForm clinic={clinic.data} />;
+  return (
+    <div className="space-y-6">
+      <DetailsForm clinic={clinic.data} />
+      <ClinicLogoSection />
+    </div>
+  );
 }

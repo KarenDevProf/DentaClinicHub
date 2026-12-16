@@ -13,7 +13,8 @@ namespace DentClinicHub.Bff.Endpoints;
 internal static class ApiProxy
 {
     public const string RouteId = "api";
-    private const long MaxBodyBytes = 10 * 1024 * 1024;
+    // Patient files are up to 20 MB (task 4.6); the API sets the exact limit per endpoint.
+    private const long MaxBodyBytes = 21 * 1024 * 1024;
 
     public static IReverseProxyBuilder AddApiProxy(this IServiceCollection services, BffOptions options)
     {
