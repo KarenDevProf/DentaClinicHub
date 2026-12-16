@@ -15,6 +15,7 @@ import { DentalChart } from '../clinical/DentalChart';
 import { EncountersTab } from '../clinical/EncountersTab';
 import { MedicalHistoryTab } from '../clinical/MedicalHistoryTab';
 import { useClinicalPermissions } from '../clinical/permissions';
+import { PatientFiles } from '../clinical/PatientFiles';
 import { TreatmentPlansTab } from '../clinical/TreatmentPlansTab';
 import { usePatientPermissions } from './permissions';
 
@@ -245,7 +246,7 @@ function PublicServicesNumberSection({ patient }: { patient: Patient }) {
   );
 }
 
-const tabs = ['overview', 'medical', 'chart', 'encounters', 'plans', 'appointments', 'guardians', 'consents', 'notes', 'activity'] as const;
+const tabs = ['overview', 'medical', 'chart', 'encounters', 'plans', 'files', 'appointments', 'guardians', 'consents', 'notes', 'activity'] as const;
 type Tab = (typeof tabs)[number];
 
 /** Minor and consent status at a glance: the receptionist sees what is missing before the visit. */
@@ -272,7 +273,7 @@ function PatientView({ patientId }: { patientId: string }) {
   const shown = tabs.filter(
     (x) =>
       (x !== 'appointments' || canSeeAppointments) &&
-      (!['medical', 'chart', 'encounters'].includes(x) || canReadMedical) &&
+      (!['medical', 'chart', 'encounters', 'files'].includes(x) || canReadMedical) &&
       (x !== 'plans' || canReadPlans),
   );
   const tab: Tab = shown.find((x) => x === requested) ?? 'overview';
@@ -315,6 +316,7 @@ function PatientView({ patientId }: { patientId: string }) {
         {tab === 'chart' && <DentalChart patientId={data.id} editable={!data.isArchived} />}
         {tab === 'encounters' && <EncountersTab patient={data} />}
         {tab === 'plans' && <TreatmentPlansTab patient={data} />}
+        {tab === 'files' && <PatientFiles patientId={data.id} editable={!data.isArchived} />}
         {tab === 'appointments' && <AppointmentsTab patient={data} />}
         {tab === 'guardians' && <GuardiansTab patient={data} />}
         {tab === 'consents' && <ConsentsTab patient={data} />}

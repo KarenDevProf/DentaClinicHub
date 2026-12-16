@@ -9,6 +9,7 @@ import { PrimaryButton, SecondaryButton, TextField } from '../../components/Form
 import { useFieldError } from '../../components/fieldError';
 import { ErrorState, Loading, Notice } from '../../components/States';
 import { DentalChart } from './DentalChart';
+import { PatientFiles } from './PatientFiles';
 import { MedicalAlerts } from './MedicalAlerts';
 import { useClinicalPermissions } from './permissions';
 import { TreatmentSection } from './TreatmentSection';
@@ -65,6 +66,10 @@ function EncounterView({ e }: { e: Encounter }) {
       <section className={`${cardClass} space-y-2`}>
         <h3 className="font-medium">{t('chart.title')}</h3>
         <DentalChart patientId={e.patientId} encounterId={e.status === 'Open' ? e.id : undefined} editable={e.status === 'Open'} />
+      </section>
+      <section className={`${cardClass} space-y-2`}>
+        <h3 className="font-medium">{t('files.title')}</h3>
+        <PatientFiles patientId={e.patientId} encounterId={e.id} editable={e.status === 'Open'} />
       </section>
       <CompleteVisit e={e} />
     </div>

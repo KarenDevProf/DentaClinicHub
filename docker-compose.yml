@@ -84,7 +84,7 @@ services:
       Auth__ValidIssuer: http://localhost:8080/realms/dentclinichub
       Keycloak__BaseUrl: http://keycloak:8080
       Keycloak__AdminClientSecret: ${KEYCLOAK_ADMIN_API_CLIENT_SECRET:-local-dev-admin-api-secret-change-me}
-      FileStorage__ConnectionString: "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=${AZURITE_ACCOUNT_KEY:-Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UFeWGsDdmZfGkM5zzCPNKXT7vOdDf+wCjQ==};BlobEndpoint=http://azurite:10000/devstoreaccount1;"
+      FileStorage__ConnectionString: "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=${AZURITE_ACCOUNT_KEY:-Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==};BlobEndpoint=http://azurite:10000/devstoreaccount1;"
     ports:
       - "5100:8080"
     depends_on:
@@ -128,7 +128,7 @@ services:
       ConnectionStrings__Database: "Server=sqlserver,1433;Database=DentClinicHub;User Id=sa;Password=${SQL_SA_PASSWORD:-Local_Dev_Only_123!};TrustServerCertificate=True;Encrypt=True"
       Worker__Dashboard__Authority: http://keycloak:8080/realms/dentclinichub
       Worker__Dashboard__ClientSecret: ${KEYCLOAK_WORKER_CLIENT_SECRET:-local-dev-worker-secret-change-me}
-      FileStorage__ConnectionString: "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=${AZURITE_ACCOUNT_KEY:-Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UFeWGsDdmZfGkM5zzCPNKXT7vOdDf+wCjQ==};BlobEndpoint=http://azurite:10000/devstoreaccount1;"
+      FileStorage__ConnectionString: "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=${AZURITE_ACCOUNT_KEY:-Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==};BlobEndpoint=http://azurite:10000/devstoreaccount1;"
       ClamAv__Host: clamav
     ports:
       - "5300:8080"
