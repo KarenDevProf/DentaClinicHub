@@ -105,3 +105,32 @@ internal sealed class PatientNoteConfiguration : IEntityTypeConfiguration<Patien
         builder.Property<byte[]>("RowVersion").IsRowVersion();
     }
 }
+
+internal sealed class PatientRecallConfiguration : IEntityTypeConfiguration<PatientRecall>
+{
+    public void Configure(EntityTypeBuilder<PatientRecall> builder)
+    {
+        builder.ToTable("PatientRecalls");
+        builder.HasKey(r => r.Id);
+        builder.Property(r => r.Id).ValueGeneratedNever();
+        builder.Property(r => r.Note).HasMaxLength(PatientRecall.NoteMaxLength);
+        builder.Property(r => r.Status).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
+        builder.HasOne<Patient>().WithMany()
+            .HasForeignKey(r => new { r.TenantId, r.PatientId })
+            .HasPrincipalKey(p => new { p.TenantId, p.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Domain.Catalog.DentalService>().WithMany()
+            .HasForeignKey(r => new { r.TenantId, r.ServiceId })
+            .HasPrincipalKey(s => new { s.TenantId, s.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Domain.Scheduling.Appointment>().WithMany()
+            .HasForeignKey(r => new { r.TenantId, r.LastAppointmentId })
+            .HasPrincipalKey(a => new { a.TenantId, a.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // One item per patient and service; the worklist reads by due date.
+        builder.HasIndex(r => new { r.TenantId, r.PatientId, r.ServiceId }).IsUnique();
+        builder.HasIndex(r => new { r.TenantId, r.DueAtUtc });
+        builder.Property<byte[]>("RowVersion").IsRowVersion();
+    }
+}

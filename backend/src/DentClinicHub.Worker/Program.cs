@@ -34,6 +34,7 @@ builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddOutboxProcessing(builder.Configuration, runDispatcherLoop: workerOptions.ProcessingEnabled);
 builder.Services.AddScoped<MaintenanceJobs>();
+builder.Services.AddScoped<RecallJobs>();
 
 // Hangfire keeps its tables in the "hangfire" schema of the application database; no extra infrastructure.
 builder.Services.AddHangfire(config => config
@@ -117,6 +118,7 @@ using (var scope = app.Services.CreateScope())
 if (workerOptions.ProcessingEnabled)
 {
     MaintenanceJobs.Register(app.Services.GetRequiredService<IRecurringJobManager>());
+    RecallJobs.Register(app.Services.GetRequiredService<IRecurringJobManager>());
 }
 
 app.UseExceptionHandler();

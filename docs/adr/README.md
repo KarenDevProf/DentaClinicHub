@@ -23,3 +23,4 @@
 | [0016](0016-calendar-actions-weak-network.md) | Действия в календаре и работа при плохом интернете | принято |
 | [0017](0017-free-slots-and-series.md) | Свободное время и серийные записи | принято |
 | [0018](0018-worker-outbox-hangfire.md) | Worker, Outbox и Hangfire | принято |
+| [0019](0019-recall.md) | Повторные визиты (recall) | принято |

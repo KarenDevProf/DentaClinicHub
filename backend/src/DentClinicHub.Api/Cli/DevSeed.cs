@@ -1,9 +1,11 @@
 using DentClinicHub.Application.Common;
+using DentClinicHub.Application.Patients;
 using DentClinicHub.Application.Tenancy;
 using DentClinicHub.Domain.Catalog;
 using DentClinicHub.Domain.Clinics;
 using DentClinicHub.Domain.Patients;
 using DentClinicHub.Domain.Platform;
+using DentClinicHub.Domain.Scheduling;
 using DentClinicHub.Domain.Staff;
 using DentClinicHub.Domain.Tenancy;
 using Microsoft.EntityFrameworkCore;
@@ -68,8 +70,9 @@ internal static class DevSeed
             var room1 = new Room(kentron, branch.Id, "Կաբինետ 1", RoomKind.Treatment, 0);
             var room2 = new Room(kentron, branch.Id, "Կաբինետ 2", RoomKind.Surgery, 1);
             db.Rooms.AddRange(room1, room2, new Room(kentron, branch.Id, "Ռենտգեն", RoomKind.XRay, 2));
+            var chair1 = new DentalChair(kentron, branch.Id, room1.Id, "Բազկաթոռ 1", 0);
             db.DentalChairs.AddRange(
-                new DentalChair(kentron, branch.Id, room1.Id, "Բազկաթոռ 1", 0),
+                chair1,
                 new DentalChair(kentron, branch.Id, room1.Id, "Բազկաթոռ 2", 1),
                 new DentalChair(kentron, branch.Id, room2.Id, "Բազկաթոռ 3", 0));
 
@@ -90,11 +93,13 @@ internal static class DevSeed
             // Services and prices (task 2.5); fictional prices in AMD.
             var categories = await db.ServiceCategories.ToDictionaryAsync(c => c.Code ?? string.Empty, ct);
             var now = DateTimeOffset.UtcNow;
-            foreach (var (code, name, minutes, price, byDoctor) in new[]
+            DentalService? cleaning = null;
+            foreach (var (code, name, minutes, price, byDoctor, recallMonths) in new (string, string, int, decimal, bool, int?)[]
             {
-                ("Consultation", "Կոնսուլտացիա", 30, 5000m, true),
-                ("Therapy", "Լուսային պլոմբ", 60, 20000m, true),
-                ("Surgery", "Ատամի հեռացում", 30, 15000m, false),
+                ("Consultation", "Կոնսուլտացիա", 30, 5000m, true, null),
+                ("Therapy", "Լուսային պլոմբ", 60, 20000m, true, null),
+                ("Surgery", "Ատամի հեռացում", 30, 15000m, false, null),
+                ("HygieneAesthetics", "Պրոֆեսիոնալ մաքրում", 45, 18000m, true, 6),
             })
             {
                 var service = new DentalService(kentron, new ServiceDetails(categories[code].Id, name, null, minutes, null, null));
@@ -102,6 +107,10 @@ internal static class DevSeed
                 {
                     service.SetDoctors([(doctorMembership.Id, null)]);
                 }
+
+                // Task 3.9: hygiene is repeated every 6 months, so it has a recall rule.
+                service.SetRecall(recallMonths);
+                cleaning = recallMonths is null ? cleaning : service;
 
                 db.Services.Add(service);
                 db.ServicePrices.Add(new ServicePrice(kentron, service.Id, null, price, now, now));
@@ -134,7 +143,19 @@ internal static class DevSeed
             db.PatientConsents.Add(new PatientConsent(kentron, mother.Id, ConsentTemplates.PersonalData, ConsentMethod.Paper, null, null, now));
             db.PatientNotes.Add(new PatientNote(kentron, mother.Id, "Նախընտրում է առավոտյան այցեր", null, now));
 
+            // Task 3.9: a completed cleaning about 7 months ago, so the "time to invite" list has an item.
+            var visitStart = new DateTimeOffset(now.UtcDateTime.Date.AddDays(-210).AddHours(6), TimeSpan.Zero);
+            var visit = new Appointment(kentron, new AppointmentSlot(branch.Id, doctorMembership.Id, chair1.Id, visitStart, visitStart.AddMinutes(45)),
+                seeded[2].Id, BookingSource.Phone, null, null, null, visitStart.AddDays(-7));
+            visit.AddService(cleaning!.Id, 45);
+            db.Appointments.Add(visit);
+            foreach (var step in new[] { AppointmentStatus.Arrived, AppointmentStatus.InProgress, AppointmentStatus.Completed })
+            {
+                db.AppointmentStatusHistory.Add(visit.ChangeStatus(step, null, null, visitStart));
+            }
+
             await db.SaveChangesAsync(ct);
+            await services.GetRequiredService<RecallService>().RecalculateAsync(null, ct);
         }
 
         await Console.Out.WriteLineAsync($"Seeded tenants: Kentron {kentron}, Arabkir {arabkir}");

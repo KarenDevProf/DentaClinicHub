@@ -23,7 +23,7 @@ function useDebounced(value: string, ms = 300) {
 function PatientList() {
   const { t, i18n } = useTranslation();
   const tenant = useCurrentTenant();
-  const { canCreate } = usePatientPermissions();
+  const { canCreate, canSeeAppointments } = usePatientPermissions();
   const [text, setText] = useState('');
   const [includeArchived, setIncludeArchived] = useState(false);
   const search = useDebounced(text.trim());
@@ -50,8 +50,13 @@ function PatientList() {
           <input type="checkbox" checked={includeArchived} onChange={(e) => setIncludeArchived(e.target.checked)} />
           {t('patients.includeArchived')}
         </label>
+        {canSeeAppointments && (
+          <Link to="recall" className="ml-auto rounded-md bg-white px-4 py-2 text-sm font-medium text-teal-700 shadow-sm ring-1 ring-slate-300 hover:bg-slate-50">
+            {t('recall.title')}
+          </Link>
+        )}
         {canCreate && (
-          <Link to="new" className="ml-auto rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800">
+          <Link to="new" className={`${canSeeAppointments ? '' : 'ml-auto '}rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800`}>
             {t('patients.add')}
           </Link>
         )}

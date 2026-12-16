@@ -5,6 +5,7 @@ import { ClinicDetailsPage } from '../features/clinic/ClinicDetailsPage';
 import { ClinicLayout } from '../features/clinic/ClinicLayout';
 import { ClosureDaysPage } from '../features/clinic/ClosureDaysPage';
 import { PatientPage } from '../features/patients/PatientPage';
+import { RecallPage } from '../features/patients/RecallPage';
 import { PatientsPage } from '../features/patients/PatientsPage';
 import { ServiceEditPage } from '../features/services/ServiceEditPage';
 import { ServicesPage } from '../features/services/ServicesPage';
@@ -31,6 +32,7 @@ export const routes: RouteObject[] = [
         lazy: async () => ({ Component: (await import('../features/calendar/CalendarPage')).CalendarPage }),
       },
       { path: 'patients', element: <PatientsPage /> },
+      { path: 'patients/recall', element: <RecallPage /> },
       { path: 'patients/:patientId', element: <PatientPage /> },
       { path: 'finance', element: <Section section="finance" /> },
       { path: 'reports', element: <Section section="reports" /> },

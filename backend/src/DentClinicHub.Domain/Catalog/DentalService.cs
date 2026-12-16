@@ -48,6 +48,12 @@ public sealed partial class DentalService : Entity, ITenantOwned, IAuditable
 
     public bool IsArchived { get; private set; }
 
+    /// <summary>
+    /// "Invite again after N months" (v2.1 §4, task 3.9): after a completed visit with this service the patient appears
+    /// on the reception's recall list. Null: no recall.
+    /// </summary>
+    public int? RecallIntervalMonths { get; private set; }
+
     public IReadOnlyCollection<ServiceDoctor> Doctors => _doctors;
 
     public void Update(ServiceDetails details)
@@ -76,6 +82,9 @@ public sealed partial class DentalService : Entity, ITenantOwned, IAuditable
             _doctors.Add(new ServiceDoctor(TenantId, Id, membershipId, duration is { } d ? ValidateDuration("doctors", d) : null));
         }
     }
+
+    public void SetRecall(int? months) =>
+        RecallIntervalMonths = months is { } m ? Patients.PatientRecall.ValidateInterval(m) : null;
 
     public void Archive() => IsArchived = true;
 

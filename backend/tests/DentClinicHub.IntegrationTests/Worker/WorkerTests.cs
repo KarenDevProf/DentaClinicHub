@@ -238,11 +238,42 @@ public sealed class WorkerTests : IClassFixture<TwoClinicsDatabase>, IAsyncDispo
     public void Recurring_cleanup_jobs_are_registered_in_hangfire()
     {
         MaintenanceJobs.Register(_worker.Services.GetRequiredService<IRecurringJobManager>());
+        RecallJobs.Register(_worker.Services.GetRequiredService<IRecurringJobManager>());
 
         using var connection = _worker.Services.GetRequiredService<JobStorage>().GetConnection();
         var jobs = connection.GetRecurringJobs().ToDictionary(j => j.Id, j => j.Cron);
         Assert.Equal(Cron.Hourly(), jobs[MaintenanceJobs.IdempotencyCleanupId]);
         Assert.Equal(Cron.Daily(3), jobs[MaintenanceJobs.OutboxCleanupId]);
+        Assert.Equal(Cron.Daily(2), jobs[RecallJobs.RecalculateId]);
+    }
+
+    [Fact]
+    public async Task Nightly_recall_run_goes_through_every_clinic_in_its_own_tenant()
+    {
+        await using (var scope = _worker.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            using (scope.ServiceProvider.GetRequiredService<ITenantContext>().UseTenant(_db.TenantB))
+            {
+                // The fixture items have no recall rule behind them, so the run removes them in both clinics.
+                Assert.True(await db.PatientRecalls.AnyAsync(Ct));
+            }
+        }
+
+        var job = ActivatorUtilities.CreateInstance<RecallJobs>(_worker.Services);
+        Assert.Equal(0, await job.RecalculateAllAsync(Ct));
+
+        await using (var scope = _worker.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            foreach (var tenant in new[] { _db.TenantA, _db.TenantB })
+            {
+                using (scope.ServiceProvider.GetRequiredService<ITenantContext>().UseTenant(tenant))
+                {
+                    Assert.False(await db.PatientRecalls.AnyAsync(Ct));
+                }
+            }
+        }
     }
 
     [Fact]

@@ -1220,6 +1220,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tenants/{tenantId}/recalls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListRecalls"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/recalls/{recallId}/contacted": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MarkRecallContacted"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/recalls/{recallId}/postpone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PostponeRecall"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/recalls/{recallId}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DeclineRecall"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/recalls/{recallId}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReopenRecall"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1677,6 +1757,11 @@ export interface components {
         PossibleDuplicatesResponse: {
             items: components["schemas"]["PatientListItem"][];
         };
+        PostponeRecallRequest: {
+            /** Format: date */
+            until: string;
+            note: null | string;
+        };
         PriceResponse: {
             /** Format: uuid */
             id: string;
@@ -1701,6 +1786,38 @@ export interface components {
         };
         PublicServicesNumberResponse: {
             publicServicesNumber: null | string;
+        };
+        RecallItemResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            patientId: string;
+            /** Format: int32 */
+            patientNumber: number | string;
+            patientName: string;
+            phone: null | string;
+            /** Format: uuid */
+            serviceId: string;
+            serviceName: string;
+            /** Format: date-time */
+            lastVisitAtUtc: string;
+            /** Format: date-time */
+            dueAtUtc: string;
+            status: string;
+            /** Format: date-time */
+            postponedUntilUtc: null | string;
+            /** Format: date-time */
+            lastContactAtUtc: null | string;
+            lastContactBy: null | string;
+            note: null | string;
+        };
+        RecallListResponse: {
+            items: components["schemas"]["RecallItemResponse"][];
+            /** Format: int32 */
+            total: number | string;
+        };
+        RecallMarkRequest: {
+            note: null | string;
         };
         RecordConsentRequest: {
             kind: string;
@@ -1802,6 +1919,8 @@ export interface components {
             healthServiceCode: null | string;
             /** Format: double */
             price: null | number | string;
+            /** Format: int32 */
+            recallIntervalMonths?: null | number | string;
         };
         ScheduleExceptionResponse: {
             /** Format: uuid */
@@ -1845,6 +1964,8 @@ export interface components {
             price: null | number | string;
             branchPrices: components["schemas"]["BranchPriceDto"][];
             doctors: components["schemas"]["ServiceDoctorDto"][];
+            /** Format: int32 */
+            recallIntervalMonths: null | number | string;
         };
         SetMemberRolesRequest: {
             roles: string[];
@@ -4244,6 +4365,135 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AppointmentResponse"];
+                };
+            };
+        };
+    };
+    ListRecalls: {
+        parameters: {
+            query?: {
+                view?: string;
+                dueWithinDays?: number | string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecallListResponse"];
+                };
+            };
+        };
+    };
+    MarkRecallContacted: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recallId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecallMarkRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecallItemResponse"];
+                };
+            };
+        };
+    };
+    PostponeRecall: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recallId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PostponeRecallRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecallItemResponse"];
+                };
+            };
+        };
+    };
+    DeclineRecall: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recallId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecallMarkRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecallItemResponse"];
+                };
+            };
+        };
+    };
+    ReopenRecall: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recallId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecallItemResponse"];
                 };
             };
         };
