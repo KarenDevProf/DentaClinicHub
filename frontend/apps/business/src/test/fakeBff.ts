@@ -26,4 +26,4 @@ export function stubBff(routes: Record<string, Handler | unknown>) {
   return requests;
 }
 
-export const signedInUser = { subject: 'sub-1', name: 'Demo Owner', email: 'owner@demo.dentclinichub.test', csrfToken: 'csrf-1' };
+export const signedInUser = { subject: 'sub-1', name: 'Demo Owner', email: 'owner@demo.dentaclinichub.test', csrfToken: 'csrf-1' };

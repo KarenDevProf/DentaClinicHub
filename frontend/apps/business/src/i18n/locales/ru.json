@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "DentClinicHub",
+    "name": "DentaClinicHub",
     "tagline": "Управление стоматологической клиникой"
   },
   "common": {
@@ -433,7 +433,7 @@
     "SocialMedia": "Соцсети",
     "Advertising": "Реклама",
     "WalkIn": "Пришёл сам",
-    "Marketplace": "DentClinicHub",
+    "Marketplace": "DentaClinicHub",
     "Other": "Другое"
   },
   "relations": {

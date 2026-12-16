@@ -3,9 +3,9 @@ import { resetOtp } from './keycloakAdmin';
 import { totp } from './totp';
 
 // Phase 4 acceptance (task 4.7): one visit from arrival to completion, done by two people of "Demo Dental Kentron"
-// (fictional dev users from infrastructure/keycloak/realm-dentclinichub.json, linked by seed-dev).
-const receptionist = { email: 'reception.kentron@demo.dentclinichub.test', password: 'Local-Dev-Password-1' };
-const doctor = { email: 'doctor.kentron@demo.dentclinichub.test', password: 'Local-Dev-Password-1' };
+// (fictional dev users from infrastructure/keycloak/realm-dentaclinichub.json, linked by seed-dev).
+const receptionist = { email: 'reception.kentron@demo.dentaclinichub.test', password: 'Local-Dev-Password-1' };
+const doctor = { email: 'doctor.kentron@demo.dentaclinichub.test', password: 'Local-Dev-Password-1' };
 // A 1×1 PNG: enough for the format check, ClamAV and the viewer.
 const xray = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 

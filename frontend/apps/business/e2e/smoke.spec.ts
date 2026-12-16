@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test';
 import { resetOtp } from './keycloakAdmin';
 import { totp } from './totp';
 
-// Fictional dev user from infrastructure/keycloak/realm-dentclinichub.json, linked to "Demo Dental Kentron" by seed-dev.
-const owner = { email: 'owner.kentron@demo.dentclinichub.test', password: 'Local-Dev-Password-1' };
+// Fictional dev user from infrastructure/keycloak/realm-dentaclinichub.json, linked to "Demo Dental Kentron" by seed-dev.
+const owner = { email: 'owner.kentron@demo.dentaclinichub.test', password: 'Local-Dev-Password-1' };
 
 test.beforeEach(async () => {
   await resetOtp(owner.email);

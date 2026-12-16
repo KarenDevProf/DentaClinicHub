@@ -1,4 +1,4 @@
-/** Mirrors DentClinicHub.Contracts.BffUserResponse (GET /bff/user). The BFF is not part of the API OpenAPI document. */
+/** Mirrors DentaClinicHub.Contracts.BffUserResponse (GET /bff/user). The BFF is not part of the API OpenAPI document. */
 export interface BffUser {
   subject: string;
   name: string;

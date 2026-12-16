@@ -13,7 +13,7 @@ v2.1 §5). Должна работать через один BFF (ADR 0005), н�
   `packages/api-client`. Marketplace (`apps/marketplace`, Next.js) — фаза 7.
 - Роутинг React Router, данные сервера — TanStack Query, переводы — i18next (hy по умолчанию, ru, en),
   стили — Tailwind CSS v4. Платных библиотек нет.
-- API-клиент генерируется: Debug-сборка `DentClinicHub.Api` пишет `frontend/packages/api-client/openapi.json`
+- API-клиент генерируется: Debug-сборка `DentaClinicHub.Api` пишет `frontend/packages/api-client/openapi.json`
   (Microsoft.Extensions.ApiDescription.Server), `pnpm api:generate` делает типы (openapi-typescript), запросы —
   openapi-fetch. Оба файла в git; CI пересобирает их и падает при расхождении. `{tenantId}` группы клиники
   описывается `RouteParameterTransformer`, т. к. его читает фильтр, а не обработчик.

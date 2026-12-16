@@ -1,7 +1,7 @@
 # Local development stack. Start: docker compose up -d --build
 # Ports: API 5100, BFF + Business app 5200, Worker (Hangfire dashboard /jobs) 5300, Keycloak 8080, SQL Server 1433,
 # Mailpit (dev mail inbox) 8025, Azurite blob 10000. ClamAV is internal only.
-name: dentclinichub
+name: dentaclinichub
 
 services:
   sqlserver:
@@ -34,7 +34,7 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - ./infrastructure/keycloak/realm-dentclinichub.json:/opt/keycloak/data/import/realm-dentclinichub.json:ro
+      - ./infrastructure/keycloak/realm-dentaclinichub.json:/opt/keycloak/data/import/realm-dentaclinichub.json:ro
     healthcheck:
       # Health endpoints are on the management port 9000; the image has no curl.
       test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '\"UP\"' <&3"]
@@ -76,12 +76,12 @@ services:
       context: .
       dockerfile: infrastructure/docker/backend.Dockerfile
       args:
-        PROJECT: DentClinicHub.Api
+        PROJECT: DentaClinicHub.Api
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__Database: "Server=sqlserver,1433;Database=DentClinicHub;User Id=sa;Password=${SQL_SA_PASSWORD:-Local_Dev_Only_123!};TrustServerCertificate=True;Encrypt=True"
-      Auth__Authority: http://keycloak:8080/realms/dentclinichub
-      Auth__ValidIssuer: http://localhost:8080/realms/dentclinichub
+      ConnectionStrings__Database: "Server=sqlserver,1433;Database=DentaClinicHub;User Id=sa;Password=${SQL_SA_PASSWORD:-Local_Dev_Only_123!};TrustServerCertificate=True;Encrypt=True"
+      Auth__Authority: http://keycloak:8080/realms/dentaclinichub
+      Auth__ValidIssuer: http://localhost:8080/realms/dentaclinichub
       Keycloak__BaseUrl: http://keycloak:8080
       Keycloak__AdminClientSecret: ${KEYCLOAK_ADMIN_API_CLIENT_SECRET:-local-dev-admin-api-secret-change-me}
       FileStorage__ConnectionString: "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=${AZURITE_ACCOUNT_KEY:-Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==};BlobEndpoint=http://azurite:10000/devstoreaccount1;"
@@ -103,7 +103,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       Bff__ApiBaseUrl: http://api:8080
-      Bff__Oidc__Authority: http://keycloak:8080/realms/dentclinichub
+      Bff__Oidc__Authority: http://keycloak:8080/realms/dentaclinichub
       Bff__Oidc__ClientSecret: ${KEYCLOAK_BFF_CLIENT_SECRET:-local-dev-bff-secret-change-me}
       Bff__DataProtectionKeysPath: /home/app/keys
     ports:
@@ -122,11 +122,11 @@ services:
       context: .
       dockerfile: infrastructure/docker/backend.Dockerfile
       args:
-        PROJECT: DentClinicHub.Worker
+        PROJECT: DentaClinicHub.Worker
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__Database: "Server=sqlserver,1433;Database=DentClinicHub;User Id=sa;Password=${SQL_SA_PASSWORD:-Local_Dev_Only_123!};TrustServerCertificate=True;Encrypt=True"
-      Worker__Dashboard__Authority: http://keycloak:8080/realms/dentclinichub
+      ConnectionStrings__Database: "Server=sqlserver,1433;Database=DentaClinicHub;User Id=sa;Password=${SQL_SA_PASSWORD:-Local_Dev_Only_123!};TrustServerCertificate=True;Encrypt=True"
+      Worker__Dashboard__Authority: http://keycloak:8080/realms/dentaclinichub
       Worker__Dashboard__ClientSecret: ${KEYCLOAK_WORKER_CLIENT_SECRET:-local-dev-worker-secret-change-me}
       FileStorage__ConnectionString: "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=${AZURITE_ACCOUNT_KEY:-Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==};BlobEndpoint=http://azurite:10000/devstoreaccount1;"
       ClamAv__Host: clamav

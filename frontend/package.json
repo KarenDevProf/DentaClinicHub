@@ -1,5 +1,5 @@
 {
-  "name": "dentclinichub-frontend",
+  "name": "dentaclinichub-frontend",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.28.0",

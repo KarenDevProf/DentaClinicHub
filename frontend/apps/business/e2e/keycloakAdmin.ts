@@ -3,7 +3,7 @@
  * OTP setup and the test knows the secret. Uses the local Keycloak admin (values from .env.example, dev only).
  */
 const keycloakUrl = process.env.KEYCLOAK_URL ?? 'http://localhost:8080';
-const realm = 'dentclinichub';
+const realm = 'dentaclinichub';
 
 async function adminToken(): Promise<string> {
   const response = await fetch(`${keycloakUrl}/realms/master/protocol/openid-connect/token`, {

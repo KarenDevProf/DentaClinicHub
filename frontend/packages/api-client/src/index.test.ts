@@ -20,7 +20,7 @@ describe('createApiClient', () => {
 
     await client.POST('/api/v1/tenants/{tenantId}/members/invitations', {
       params: { path: { tenantId: '00000000-0000-0000-0000-000000000001' } },
-      body: { email: 'new.doctor@demo.dentclinichub.test', displayName: 'New Doctor', roles: ['Doctor'] },
+      body: { email: 'new.doctor@demo.dentaclinichub.test', displayName: 'New Doctor', roles: ['Doctor'] },
     });
 
     expect(requests).toHaveLength(1);

@@ -49,7 +49,7 @@ describe('App', () => {
       'GET /bff/user': signedInUser,
       [`GET /api/v1/tenants/${tenantA}`]: tenant(['Employees.Read']),
       [`GET /api/v1/tenants/${tenantA}/members`]: [
-        { membershipId: 'm1', userId: 'u1', displayName: 'Demo Doctor', email: 'doctor@demo.dentclinichub.test', status: 'Active', roles: ['Doctor'] },
+        { membershipId: 'm1', userId: 'u1', displayName: 'Demo Doctor', email: 'doctor@demo.dentaclinichub.test', status: 'Active', roles: ['Doctor'] },
       ],
     });
     await renderApp(`/t/${tenantA}`);

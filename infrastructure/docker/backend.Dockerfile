@@ -1,12 +1,12 @@
 # Builds a backend host without the web app (the API; the BFF with the Business app uses bff.Dockerfile). Usage:
-#   docker build -f infrastructure/docker/backend.Dockerfile --build-arg PROJECT=DentClinicHub.Api .
-ARG PROJECT=DentClinicHub.Api
+#   docker build -f infrastructure/docker/backend.Dockerfile --build-arg PROJECT=DentaClinicHub.Api .
+ARG PROJECT=DentaClinicHub.Api
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG PROJECT
 WORKDIR /src
 COPY global.json ./
-COPY backend/Directory.Build.props backend/Directory.Packages.props backend/DentClinicHub.sln backend/
+COPY backend/Directory.Build.props backend/Directory.Packages.props backend/DentaClinicHub.sln backend/
 COPY backend/src/ backend/src/
 RUN dotnet publish backend/src/${PROJECT}/${PROJECT}.csproj -c Release -o /app/publish /p:UseAppHost=false
 

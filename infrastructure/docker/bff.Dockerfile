@@ -16,9 +16,9 @@ RUN pnpm --filter @dch/business build
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY global.json ./
-COPY backend/Directory.Build.props backend/Directory.Packages.props backend/DentClinicHub.sln backend/
+COPY backend/Directory.Build.props backend/Directory.Packages.props backend/DentaClinicHub.sln backend/
 COPY backend/src/ backend/src/
-RUN dotnet publish backend/src/DentClinicHub.Bff/DentClinicHub.Bff.csproj -c Release -o /app/publish /p:UseAppHost=false
+RUN dotnet publish backend/src/DentaClinicHub.Bff/DentaClinicHub.Bff.csproj -c Release -o /app/publish /p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 ENV ASPNETCORE_HTTP_PORTS=8080 \
@@ -30,4 +30,4 @@ COPY --from=frontend /frontend/apps/business/dist ./wwwroot
 RUN mkdir -p /home/app/keys && chown "$APP_UID" /home/app/keys
 USER $APP_UID
 EXPOSE 8080
-ENTRYPOINT ["dotnet", "DentClinicHub.Bff.dll"]
+ENTRYPOINT ["dotnet", "DentaClinicHub.Bff.dll"]

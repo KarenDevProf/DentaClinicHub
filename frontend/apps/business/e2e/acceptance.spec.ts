@@ -3,8 +3,8 @@ import { resetOtp } from './keycloakAdmin';
 import { totp } from './totp';
 
 // Phase 3 acceptance (task 3.12): the receptionist's day. Fictional dev user from
-// infrastructure/keycloak/realm-dentclinichub.json, a Receptionist of "Demo Dental Kentron" after seed-dev.
-const receptionist = { email: 'reception.kentron@demo.dentclinichub.test', password: 'Local-Dev-Password-1' };
+// infrastructure/keycloak/realm-dentaclinichub.json, a Receptionist of "Demo Dental Kentron" after seed-dev.
+const receptionist = { email: 'reception.kentron@demo.dentaclinichub.test', password: 'Local-Dev-Password-1' };
 
 test.beforeEach(async () => {
   await resetOtp(receptionist.email);

@@ -2,8 +2,29 @@
 
 ## Текущее состояние
 
-Фаза 4, задача **4.7 «Приёмка фазы»** — выполнена, ждёт проверки человеком. После неё фаза 4 «Клиническая часть»
-закрыта; следующая — фаза 5 (план её задач готовлю отдельным PR, как для фаз 2–4).
+Фаза 4 «Клиническая часть» закрыта (4.7 смержена, PR #32). Продукт переименован в **DentaClinicHub** — ждёт
+проверки человеком. Следующая — план фазы 5 отдельным PR, как для фаз 2–4.
+
+## Переименование в DentaClinicHub (16.12.2026)
+
+Сделано (по просьбе владельца продукта, новое имя DentaClinicHub):
+- Решение `backend/DentaClinicHub.sln`, все проекты, папки и namespaces `DentaClinicHub.*` (src и tests).
+- Keycloak: realm `dentaclinichub` (`infrastructure/keycloak/realm-dentaclinichub.json`), клиенты, вымышленные
+  пользователи `*@demo.dentaclinichub.test`.
+- Docker: имя проекта compose, образы `dentaclinichub-*`, база `DentaClinicHub` в dev-строках подключения; CI.
+- Интерфейс: название в заголовке и в hy/ru/en; OpenAPI и `schema.d.ts` пересобраны; все документы, ADR, README.
+- Файл исходного ТЗ переименован в `docs/spec/source/DentaClinicHub-spec-v2.0.pdf`; текст внутри PDF не менялся
+  (там старое имя).
+- Не менялись: имя репозитория на GitHub (`dentclinichub`) — его переименовывает владелец в настройках GitHub;
+  короткий префикс пакетов frontend `@dch/*`.
+- Локально: после переименования нужна свежая база и повторная настройка OTP (`docker compose down -v`, затем
+  `up` и `seed-dev`), потому что сменились realm и имя проекта compose.
+
+Фактические проверки:
+- `dotnet build` — без ошибок и предупреждений. `dotnet test` — 445 из 445; «миграции совпадают с моделью» зелёный
+  (миграции не менялись, кроме namespaces).
+- `pnpm lint typecheck test build` — без ошибок; Vitest 76 из 76.
+- Docker (свежая база, `seed-dev`, новый realm) + Playwright 4 из 4, три прогона подряд с первой попытки.
 
 ## 4.7 Приёмка фазы 4 (16.12.2026)
 
@@ -338,7 +359,7 @@ p95 до 500 мс» выполнена на уровне API и базы.
 ## 3.8 Worker и Outbox (16.12.2026)
 
 Сделано:
-- Новый хост `DentClinicHub.Worker` (порт 5300 в compose): Hangfire 1.8.25 на SQL Server (схема `hangfire`,
+- Новый хост `DentaClinicHub.Worker` (порт 5300 в compose): Hangfire 1.8.25 на SQL Server (схема `hangfire`,
   LGPL, бесплатно). Миграции не применяет, ждёт их от API (до 5 минут). ADR 0018.
 - Доставка Outbox: захват пачки `UPDLOCK + READPAST` с арендой на 5 минут, обработчики `IOutboxHandler` в своём
   scope с контекстом клиники, журнал `OutboxDeliveries` (успешный обработчик не запускается повторно), пауза при
@@ -346,8 +367,8 @@ p95 до 500 мс» выполнена на уровне API и базы.
 - Задачи по расписанию: каждый час удаление просроченных `IdempotencyRecords`, ежедневно — обработанных событий
   старше 30 дней.
 - `/health/live`, `/health/ready` (SQL Server, база, хранилище Hangfire).
-- Панель `/jobs` только для роли realm `superadmin`: клиент Keycloak `dentclinichub-worker` (code + PKCE, OTP),
-  роль в ID token; dev-пользователь `superadmin@demo.dentclinichub.test`.
+- Панель `/jobs` только для роли realm `superadmin`: клиент Keycloak `dentaclinichub-worker` (code + PKCE, OTP),
+  роль в ID token; dev-пользователь `superadmin@demo.dentaclinichub.test`.
 - Compose (сервис `worker`), `.env.example` (`KEYCLOAK_WORKER_CLIENT_SECRET`), CI: сборка образа Worker и
   проверка его `/health/ready` в e2e. Newtonsoft.Json закреплён на 13.0.4 (Hangfire тянет уязвимую 11.0.1).
 
@@ -749,7 +770,7 @@ p95 до 500 мс» выполнена на уровне API и базы.
 Сделано:
 - Keycloak realm: клиенты BFF / API (audience) / admin-api (приглашения), обязательная MFA (flow `browser-mfa`:
   пароль + OTP), политика паролей, защита от перебора, refresh rotation, SMTP на Mailpit, 5 тестовых пользователей.
-- API: проверка JWT (подпись, issuer, audience `dentclinichub-api`, срок).
+- API: проверка JWT (подпись, issuer, audience `dentaclinichub-api`, срок).
 - BFF: `/bff/login`, `/bff/user` (+ CSRF-токен), `/bff/logout` (RP-initiated logout); серверная сессия;
   обновление токенов; CSRF (Origin + antiforgery); прокси `/api/v1/**` с ограничениями; security-заголовки.
 - Приглашения: `POST /tenants/{id}/members/invitations`, `GET /me/invitations`, `POST /me/invitations/{id}/accept`;
@@ -812,13 +833,13 @@ p95 до 500 мс» выполнена на уровне API и базы.
 - ТЗ v2.0 перенесено в `docs/spec/` — 33 файла по разделам, у затронутых разделов пометка об изменениях v2.1;
   документ v2.1 целиком — `docs/spec/v2.1-changes.md`. Текст извлечён из PDF автоматически: схемы и таблицы
   сохранены как текстовые блоки, при сомнении сверяйтесь с PDF.
-- Backend solution `backend/DentClinicHub.sln` (.NET 10): Api, Application, Domain, Infrastructure, Contracts,
+- Backend solution `backend/DentaClinicHub.sln` (.NET 10): Api, Application, Domain, Infrastructure, Contracts,
   SharedKernel, Bff; Central Package Management, warnings as errors.
 - API: Serilog, Problem Details, OpenAPI (Development), `/health/live`, `/health/ready` (SQL Server), `/api/v1/info`.
 - BFF: каркас с health checks (OIDC/cookie/CSRF — задача 1.3).
 - Тесты: UnitTests (TenantId), ArchitectureTests (6 правил зависимостей слоёв), IntegrationTests (health API и BFF,
   в том числе с настоящим SQL Server через Testcontainers).
-- `docker-compose.yml`: SQL Server 2022, Keycloak 26.4 (realm `dentclinichub` импортируется при старте), API, BFF.
+- `docker-compose.yml`: SQL Server 2022, Keycloak 26.4 (realm `dentaclinichub` импортируется при старте), API, BFF.
 - CI: `.github/workflows/ci.yml` — restore, build, test; сборка Docker-образов API и BFF; проверка compose.
 - CLAUDE.md, AGENTS.md, ROADMAP.md, README.md, ADR 0001–0003.
 
@@ -826,7 +847,7 @@ p95 до 500 мс» выполнена на уровне API и базы.
 - `dotnet build -c Release` — без ошибок и предупреждений.
 - `dotnet test` — 15 из 15 зелёные (Testcontainers SQL Server 2022).
 - `docker compose up`: SQL Server и Keycloak healthy; API `/health/live` 200, `/health/ready` 200,
-  `/api/v1/info` 200; BFF `/health/ready` 200; Keycloak отдаёт OIDC discovery realm `dentclinichub`.
+  `/api/v1/info` 200; BFF `/health/ready` 200; Keycloak отдаёт OIDC discovery realm `dentaclinichub`.
   Образы API/BFF в среде разработки агента собраны из `dotnet publish` на хосте, потому что прокси этой среды
   не пропускает NuGet изнутри `docker build`. Сборка по `infrastructure/docker/backend.Dockerfile` проверяется в CI.
 
