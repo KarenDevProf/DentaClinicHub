@@ -51,6 +51,23 @@ internal static class ClinicalEndpoints
             .RequirePermission(Permissions.MedicalRecordsFinalize)
             .WithName("AmendClinicalNote");
 
+        // Task 4.3: the dental chart. Each save is a new version of one tooth; "at" shows the chart as of a moment.
+        api.MapTenantGroup().WithTags("Clinical").MapGet("/dental-chart/catalog", () => DentalChartService.Catalog)
+            .RequirePermission(Permissions.MedicalRecordsRead)
+            .WithName("GetDentalChartCatalog");
+        card.MapGet("/dental-chart", (Guid patientId, DateTimeOffset? at, DentalChartService s, CancellationToken ct) => s.GetAsync(patientId, at, ct))
+            .RequirePermission(Permissions.MedicalRecordsRead)
+            .WithName("GetDentalChart");
+        card.MapGet("/dental-chart/teeth/{tooth:int}/history", (Guid patientId, int tooth, DentalChartService s, CancellationToken ct) =>
+                s.GetHistoryAsync(patientId, tooth, ct))
+            .RequirePermission(Permissions.MedicalRecordsRead)
+            .WithName("GetToothHistory");
+        card.MapPut("/dental-chart/teeth/{tooth:int}", (Guid patientId, int tooth, SaveToothRequest request, DentalChartService s, CancellationToken ct) =>
+                s.SaveAsync(patientId, tooth, request, ct))
+            .RequirePermission(Permissions.MedicalRecordsCreate)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .WithName("SaveTooth");
+
         card.MapGet("/medical-alerts", (Guid patientId, MedicalHistoryService s, CancellationToken ct) => s.GetAlertsAsync(patientId, ct))
             .RequirePermission(Permissions.MedicalRecordsRead)
             .WithName("GetMedicalAlerts");

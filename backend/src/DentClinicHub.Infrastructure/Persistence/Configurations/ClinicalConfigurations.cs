@@ -83,3 +83,25 @@ internal sealed class ClinicalNoteRevisionConfiguration : IEntityTypeConfigurati
         builder.HasIndex(r => new { r.TenantId, r.NoteId, r.Number }).IsUnique();
     }
 }
+
+internal sealed class ToothRecordConfiguration : IEntityTypeConfiguration<ToothRecord>
+{
+    public void Configure(EntityTypeBuilder<ToothRecord> builder)
+    {
+        builder.ToTable("ToothRecords");
+        builder.HasKey(r => r.Id);
+        builder.Property(r => r.Id).ValueGeneratedNever();
+        builder.Property(r => r.ProtectedContent).IsRequired().IsUnicode(false).HasColumnType("varchar(max)")
+            .Metadata.SetMaxLength(null);
+        builder.Property(r => r.Reason).HasMaxLength(ToothRecord.ReasonMaxLength);
+        builder.HasOne<Patient>().WithMany()
+            .HasForeignKey(r => new { r.TenantId, r.PatientId })
+            .HasPrincipalKey(p => new { p.TenantId, p.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Encounter>().WithMany()
+            .HasForeignKey(r => new { r.TenantId, r.EncounterId })
+            .HasPrincipalKey(e => new { e.TenantId, e.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(r => new { r.TenantId, r.PatientId, r.Tooth, r.Version }).IsUnique();
+    }
+}

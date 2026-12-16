@@ -56,6 +56,8 @@ public interface IAppDbContext
 
     DbSet<Domain.Clinical.MedicalHistoryRevision> MedicalHistoryRevisions { get; }
 
+    DbSet<Domain.Clinical.ToothRecord> ToothRecords { get; }
+
     DbSet<Domain.Clinical.Encounter> Encounters { get; }
 
     DbSet<Domain.Clinical.ClinicalNote> ClinicalNotes { get; }

@@ -199,13 +199,20 @@ test('clinic owner signs in with OTP, sees the clinic menu, switches language an
   await expect(page).toHaveURL(/\/encounters\//);
   await expect(page.getByRole('note', { name: 'Ուշադրություն բուժումից առաջ' })).toContainText('Լիդոկաին');
   await expect(page.getByRole('button', { name: 'Ավարտել ընդունելությունը' })).toBeDisabled();
+  // Dental chart at the visit (task 4.3): caries on the occlusal surface of 36, read back in words.
+  await page.getByRole('button', { name: /^Ատամ 36:/ }).click();
+  const tooth = page.getByRole('form', { name: 'Ատամ 36-ի վիճակը' });
+  await tooth.getByLabel(/^Կարիես/).check();
+  await tooth.getByLabel('օկլյուզիոն').check();
+  await tooth.getByRole('button', { name: 'Պահպանել ատամի վիճակը' }).click();
+  await expect(page.getByRole('button', { name: 'Ատամ 36: Կարիես (օկլյուզիոն)' })).toBeVisible();
   await page.getByLabel('Գանգատներ').fill('Ցավ 36 ատամի շրջանում');
   await page.getByLabel('Զննում').fill('Կարիես 36');
   await page.getByRole('button', { name: 'Հաստատել գրառումը' }).click();
   await expect(page.getByTestId('encounter-status')).toContainText('Վերջնական');
   await page.getByRole('button', { name: 'Ուղղել գրառումը' }).click();
   await page.getByLabel('Զննում').fill('Կարիես 37');
-  await page.getByLabel(/^Ուղղման պատճառը/).fill('Սխալ ատամ');
+  await page.getByRole('region', { name: 'Կլինիկական գրառում' }).getByLabel(/^Ուղղման պատճառը/).fill('Սխալ ատամ');
   await page.getByRole('button', { name: 'Պահպանել ուղղումը' }).click();
   await expect(page.getByTestId('encounter-status')).toContainText('Ուղղված');
   await expect(page.getByRole('region', { name: 'Կլինիկական գրառում' })).toContainText('Կարիես 37');

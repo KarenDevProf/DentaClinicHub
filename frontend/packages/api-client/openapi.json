@@ -4631,6 +4631,177 @@
         }
       }
     },
+    "/api/v1/tenants/{tenantId}/patients/{patientId}/dental-chart": {
+      "get": {
+        "tags": [
+          "Clinical"
+        ],
+        "operationId": "GetDentalChart",
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "at",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DentalChartResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants/{tenantId}/patients/{patientId}/dental-chart/teeth/{tooth}/history": {
+      "get": {
+        "tags": [
+          "Clinical"
+        ],
+        "operationId": "GetToothHistory",
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tooth",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ToothRecordDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants/{tenantId}/patients/{patientId}/dental-chart/teeth/{tooth}": {
+      "put": {
+        "tags": [
+          "Clinical"
+        ],
+        "operationId": "SaveTooth",
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tooth",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveToothRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToothRecordDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/tenants/{tenantId}/patients/{patientId}/medical-alerts": {
       "get": {
         "tags": [
@@ -4874,6 +5045,37 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/EncounterResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants/{tenantId}/dental-chart/catalog": {
+      "get": {
+        "tags": [
+          "Clinical"
+        ],
+        "operationId": "GetDentalChartCatalog",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DentalChartCatalogResponse"
                 }
               }
             }
@@ -6661,6 +6863,25 @@
           }
         }
       },
+      "ConditionTypeDto": {
+        "required": [
+          "code",
+          "kind",
+          "onSurfaces"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "onSurfaces": {
+            "type": "boolean"
+          }
+        }
+      },
       "ConfirmGuardianAuthorityRequest": {
         "required": [
           "document"
@@ -6987,6 +7208,46 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "DentalChartCatalogResponse": {
+        "required": [
+          "conditions",
+          "teeth"
+        ],
+        "type": "object",
+        "properties": {
+          "conditions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConditionTypeDto"
+            }
+          },
+          "teeth": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ToothSurfacesDto"
+            }
+          }
+        }
+      },
+      "DentalChartResponse": {
+        "required": [
+          "atUtc",
+          "teeth"
+        ],
+        "type": "object",
+        "properties": {
+          "atUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "teeth": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ToothRecordDto"
+            }
           }
         }
       },
@@ -9140,6 +9401,51 @@
           }
         }
       },
+      "SaveToothRequest": {
+        "required": [
+          "basedOnVersion",
+          "conditions",
+          "note",
+          "encounterId",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "basedOnVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ToothConditionDto"
+            }
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "encounterId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "ScheduleExceptionResponse": {
         "required": [
           "id",
@@ -9476,6 +9782,117 @@
           "endAtUtc": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "ToothConditionDto": {
+        "required": [
+          "code",
+          "surfaces"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "surfaces": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ToothRecordDto": {
+        "required": [
+          "tooth",
+          "version",
+          "conditions",
+          "note",
+          "encounterId",
+          "reason",
+          "recordedBy",
+          "recordedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "tooth": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "version": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ToothConditionDto"
+            }
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "encounterId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "recordedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "recordedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ToothSurfacesDto": {
+        "required": [
+          "tooth",
+          "primary",
+          "surfaces"
+        ],
+        "type": "object",
+        "properties": {
+          "tooth": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "primary": {
+            "type": "boolean"
+          },
+          "surfaces": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },

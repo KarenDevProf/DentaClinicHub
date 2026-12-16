@@ -107,6 +107,9 @@ public static class ValidationCodes
     /// <summary>The visit was not started in the system (no encounter).</summary>
     public const string NotStarted = "notStarted";
 
+    /// <summary>The values exclude each other (e.g. a tooth marked both healthy and decayed, task 4.3).</summary>
+    public const string Contradictory = "contradictory";
+
     /// <summary>Nothing matches the given reference (an imported card number, a doctor's name).</summary>
     public const string NotFound = "notFound";
 
