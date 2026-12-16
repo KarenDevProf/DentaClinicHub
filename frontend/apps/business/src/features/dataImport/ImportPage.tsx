@@ -99,7 +99,9 @@ function UploadStep({ kind, onLoaded }: { kind: ImportKind; onLoaded: (batch: Im
 
 function RowLine({ kind, row, fields, picked, onPick }: { kind: ImportKind; row: ImportRow; fields: string[]; picked: boolean; onPick?: (on: boolean) => void }) {
   const { t } = useTranslation();
-  const hints: string[] = row.issues.map((i) => `${t(`dataImport.fields.${kind}.${i.field}`, { defaultValue: i.field })}: ${t(`validation.${i.code}`, { defaultValue: i.code })}`);
+  // Slot reasons of the Booking Engine (appointments) have their own texts; other codes are the form validation codes.
+  const reason = (code: string) => t(`booking.unavailable.${code}`, { defaultValue: t(`validation.${code}`, { defaultValue: code }) });
+  const hints: string[] = row.issues.map((i) => `${t(`dataImport.fields.${kind}.${i.field}`, { defaultValue: i.field })}: ${reason(i.code)}`);
   if (row.duplicateOfLabel) hints.push(t('dataImport.sameAs', { name: row.duplicateOfLabel }));
   if (row.duplicateOfRow) hints.push(t('dataImport.sameAsRow', { row: row.duplicateOfRow }));
 
@@ -240,7 +242,7 @@ function BatchStep({ kind, batch, onDone }: { kind: ImportKind; batch: ImportBat
           {missing.length > 0 && (
             <span className="text-sm text-red-700">{t('dataImport.missing', { fields: missing.map((f) => t(`dataImport.fields.${kind}.${f.key}`)).join(', ') })}</span>
           )}
-          <span className="text-xs text-slate-500">{t('dataImport.atomic')}</span>
+          <span className="text-xs text-slate-500">{t(kind === 'appointments' ? 'dataImport.perRow' : 'dataImport.atomic')}</span>
         </div>
       )}
 
@@ -284,7 +286,7 @@ export function ImportPage({ kind }: { kind: ImportKind }) {
 
   return (
     // The services import sits inside the clinic settings layout, which has its own padding.
-    <div className={kind === 'patients' ? 'space-y-4 p-6' : 'space-y-4'}>
+    <div className={kind === 'services' ? 'space-y-4' : 'space-y-4 p-6'}>
       <div className="flex flex-wrap items-baseline gap-4">
         <h1 className="text-xl font-semibold text-slate-900">{t(`dataImport.title.${kind}`)}</h1>
         <Link to=".." relative="path" className="text-sm text-teal-700 hover:underline">

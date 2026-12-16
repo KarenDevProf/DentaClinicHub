@@ -5,6 +5,7 @@ using DentClinicHub.Application.Patients;
 using DentClinicHub.Contracts.DataImport;
 using DentClinicHub.Domain;
 using DentClinicHub.Domain.DataImport;
+using DentClinicHub.Domain.Scheduling;
 using Microsoft.EntityFrameworkCore;
 
 namespace DentClinicHub.Application.DataImport;
@@ -21,6 +22,7 @@ public sealed class ImportService(
     IResourceLocks locks,
     ITenantCounters counters,
     PatientService patients,
+    Scheduling.BookingService booking,
     TimeProvider clock)
 {
     public const long MaxFileBytes = 5 * 1024 * 1024;
@@ -78,10 +80,10 @@ public sealed class ImportService(
             throw new DomainValidationException("file", ValidationCodes.Required, "The file has no data rows.");
         }
 
-        if (table.Rows.Count > ImportBatch.MaxRows || table.Headers.Count > ImportBatch.MaxColumns)
+        if (table.Rows.Count > ImportBatch.MaxRowsFor(kind) || table.Headers.Count > ImportBatch.MaxColumns)
         {
             throw new DomainValidationException(
-                "file", ValidationCodes.TooMany, $"Up to {ImportBatch.MaxRows} rows and {ImportBatch.MaxColumns} columns in one file.");
+                "file", ValidationCodes.TooMany, $"Up to {ImportBatch.MaxRowsFor(kind)} rows and {ImportBatch.MaxColumns} columns in one file.");
         }
 
         var batch = new ImportBatch(
@@ -141,6 +143,11 @@ public sealed class ImportService(
     {
         ArgumentNullException.ThrowIfNull(request);
         var tenantId = RequireTenant();
+        if (kind == ImportKind.Appointments)
+        {
+            return await CommitAppointmentsAsync(batchId, cancellationToken).ConfigureAwait(false);
+        }
+
         var include = (request.IncludeRows ?? []).ToHashSet();
         var (batch, rows) = await locks.RunLockedAsync<(ImportBatch, List<ImportRow>)>(
             [LockKeys.Import(tenantId, KindName(kind))],
@@ -188,6 +195,74 @@ public sealed class ImportService(
         return await ResponseAsync(batch, rows, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Appointments (task 3.11): every row goes through the Booking Engine in its own locked transaction, so a row that
+    /// became busy is reported and the others are still booked. The batch is marked first (row version), so two commits
+    /// cannot run at once; an interrupted commit can be repeated and replays the rows already booked (idempotency keys).
+    /// </summary>
+    private async Task<ImportBatchResponse> CommitAppointmentsAsync(Guid batchId, CancellationToken cancellationToken)
+    {
+        var batch = await LoadAsync(ImportKind.Appointments, batchId, cancellationToken).ConfigureAwait(false);
+        var mapping = Mapping(batch);
+        if (ImportFields.Appointments.FirstOrDefault(f => f.Required && !mapping.ContainsKey(f.Key)) is { } missing)
+        {
+            throw new DomainValidationException("mapping", ValidationCodes.Required, $"Choose the column for {missing.Key}.");
+        }
+
+        batch.StartCommit();
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        var rows = await RowsAsync(batchId, cancellationToken).ConfigureAwait(false);
+        var handler = await AppointmentHandlerAsync(cancellationToken).ConfigureAwait(false);
+        var results = await handler.EvaluateAsync(rows, mapping, forCommit: true, cancellationToken).ConfigureAwait(false);
+        var outcomes = new Dictionary<int, (ImportRowOutcome Outcome, Guid? Id, string? Fingerprint, string? Reason)>();
+        foreach (var result in results)
+        {
+            if (result.Status != ImportRowResult.Ok)
+            {
+                outcomes[result.Row.RowNumber] = NotCreated(result);
+                continue;
+            }
+
+            try
+            {
+                var id = await handler.BookAsync(result, batchId, cancellationToken).ConfigureAwait(false);
+                outcomes[result.Row.RowNumber] = (ImportRowOutcome.Created, id, result.Fingerprint, null);
+            }
+            catch (SlotUnavailableException ex)
+            {
+                outcomes[result.Row.RowNumber] = (ImportRowOutcome.Error, null, null, $"time:{ex.Reason}");
+            }
+            catch (DomainValidationException ex)
+            {
+                outcomes[result.Row.RowNumber] = (ImportRowOutcome.Error, null, null, $"{AppointmentImportHandler.FieldOf(ex.Field)}:{ex.Code}");
+            }
+        }
+
+        // Each booking starts from a clean change tracker: load the batch again to record the outcomes.
+        batch = await LoadAsync(ImportKind.Appointments, batchId, cancellationToken).ConfigureAwait(false);
+        var tracked = await db.ImportRows.Where(r => r.BatchId == batchId).OrderBy(r => r.RowNumber).ToListAsync(cancellationToken).ConfigureAwait(false);
+        foreach (var row in tracked)
+        {
+            var (outcome, id, fingerprint, reason) = outcomes[row.RowNumber];
+            row.Finish(outcome, id, fingerprint, Truncate(reason));
+        }
+
+        var created = outcomes.Values.Count(o => o.Outcome == ImportRowOutcome.Created);
+        batch.Commit(created, tracked.Count - created, clock.GetUtcNow());
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return await ResponseAsync(batch, tracked, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static (ImportRowOutcome Outcome, Guid? Id, string? Fingerprint, string? Reason) NotCreated(ImportRowResult result) =>
+        result.Status switch
+        {
+            ImportRowResult.Error => (ImportRowOutcome.Error, null, null, string.Join(';', result.Issues.Select(i => $"{i.Field}:{i.Code}"))),
+            ImportRowResult.Duplicate => (ImportRowOutcome.Duplicate, result.DuplicateOfId, null, null),
+            ImportRowResult.AlreadyImported => (ImportRowOutcome.AlreadyImported, null, null, null),
+            _ => (ImportRowOutcome.SkippedPossibleDuplicate, result.DuplicateOfId, null, null),
+        };
+
     public async Task<ImportBatchResponse> DiscardAsync(ImportKind kind, Guid batchId, CancellationToken cancellationToken)
     {
         var batch = await LoadAsync(kind, batchId, cancellationToken).ConfigureAwait(false);
@@ -211,7 +286,12 @@ public sealed class ImportService(
                 b.Id, b.Kind.ToString(), b.FileName, b.Status.ToString(), b.CreatedAtUtc, b.FinishedAtUtc, b.RowCount, b.CreatedCount, b.SkippedCount))
             .ToListAsync(cancellationToken).ConfigureAwait(false);
 
-    internal static string KindName(ImportKind kind) => kind == ImportKind.Patients ? "patients" : "services";
+    internal static string KindName(ImportKind kind) => kind switch
+    {
+        ImportKind.Patients => "patients",
+        ImportKind.Services => "services",
+        _ => "appointments",
+    };
 
     private static string? Truncate(string? text) => text is { Length: > 100 } ? text[..100] : text;
 
@@ -229,6 +309,12 @@ public sealed class ImportService(
             : new ServiceImportHandler(db, tenantId, now);
     }
 
+    private async Task<AppointmentImportHandler> AppointmentHandlerAsync(CancellationToken cancellationToken)
+    {
+        var (_, now) = await patients.TodayAsync(cancellationToken).ConfigureAwait(false);
+        return new AppointmentImportHandler(db, booking, now);
+    }
+
     private async Task<ImportBatch> LoadAsync(ImportKind kind, Guid batchId, CancellationToken cancellationToken) =>
         await db.ImportBatches.SingleOrDefaultAsync(b => b.Id == batchId && b.Kind == kind, cancellationToken).ConfigureAwait(false)
         ?? throw new NotFoundException();
@@ -244,14 +330,19 @@ public sealed class ImportService(
             cancellationToken).ConfigureAwait(false);
 
         IReadOnlyList<ImportRowResponse> responses;
-        if (batch.Status == ImportStatus.Draft)
+        if (batch.Status == ImportStatus.Draft && batch.Kind == ImportKind.Appointments)
+        {
+            var handler = await AppointmentHandlerAsync(cancellationToken).ConfigureAwait(false);
+            responses = [.. (await handler.EvaluateAsync(rows, mapping, forCommit: false, cancellationToken).ConfigureAwait(false)).Select(r => r.ToResponse())];
+        }
+        else if (batch.Status == ImportStatus.Draft)
         {
             var handler = await HandlerAsync(batch.Kind, cancellationToken).ConfigureAwait(false);
             responses = [.. (await handler.EvaluateAsync(rows, mapping, cancellationToken).ConfigureAwait(false)).Select(r => r.ToResponse())];
         }
         else
         {
-            responses = [.. rows.Select(FinishedRow)];
+            responses = [.. rows.Select(r => FinishedRow(r, batch.Status))];
         }
 
         var fields = ImportFields.For(batch.Kind).Select(f => new ImportFieldResponse(f.Key, f.Required)).ToList();
@@ -260,7 +351,7 @@ public sealed class ImportService(
             Headers(batch), fields, mapping, sameFileBefore, Summarize(responses), responses);
     }
 
-    private static ImportRowResponse FinishedRow(ImportRow row)
+    private static ImportRowResponse FinishedRow(ImportRow row, ImportStatus batchStatus)
     {
         var status = row.Outcome switch
         {
@@ -269,7 +360,7 @@ public sealed class ImportService(
             ImportRowOutcome.Duplicate => ImportRowResult.Duplicate,
             ImportRowOutcome.AlreadyImported => ImportRowResult.AlreadyImported,
             ImportRowOutcome.SkippedPossibleDuplicate => "skipped",
-            _ => "discarded",
+            _ => batchStatus == ImportStatus.Discarded ? "discarded" : "pending",
         };
         var issues = row.Outcome == ImportRowOutcome.Error && row.Reason is { } reason
             ? reason.Split(';').Select(p => p.Split(':')).Where(p => p.Length == 2).Select(p => new ImportRowIssue(p[0], p[1])).ToList()

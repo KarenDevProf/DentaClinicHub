@@ -32,6 +32,7 @@ export const routes: RouteObject[] = [
         path: 'calendar',
         lazy: async () => ({ Component: (await import('../features/calendar/CalendarPage')).CalendarPage }),
       },
+      { path: 'calendar/import', element: <ImportPage kind="appointments" /> },
       { path: 'patients', element: <PatientsPage /> },
       { path: 'patients/recall', element: <RecallPage /> },
       { path: 'patients/import', element: <ImportPage kind="patients" /> },

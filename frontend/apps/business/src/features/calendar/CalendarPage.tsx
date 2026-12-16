@@ -227,6 +227,11 @@ function CalendarScreen() {
           </SecondaryButton>
         )}
         <SecondaryButton onClick={() => window.print()}>{t('calendar.printDay')}</SecondaryButton>
+        {canBook && (
+          <Link to="import" className="text-sm text-teal-700 hover:underline print:hidden">
+            {t('dataImport.open')}
+          </Link>
+        )}
         <span className="text-sm text-slate-500" data-testid="calendar-updated">
           {grid.isFetching || visits.isFetching
             ? t('calendar.refreshing')

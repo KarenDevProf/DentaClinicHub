@@ -192,6 +192,23 @@ test('clinic owner signs in with OTP, sees the clinic menu, switches language an
   await quick.getByRole('button', { name: 'Գրանցել' }).click();
   await expect(quick).toHaveCount(0);
 
+  // Import of future appointments (task 3.11): one row, booked through the Booking Engine. A Wednesday (the doctor's
+  // day) 10–60 weeks ahead at a random half hour, so the smoke test can run again on the same database.
+  const visit = new Date();
+  visit.setDate(visit.getDate() + ((3 - visit.getDay() + 7) % 7 || 7) + 7 * (10 + Math.floor(Math.random() * 50)));
+  const visitDate = `${visit.getFullYear()}-${String(visit.getMonth() + 1).padStart(2, '0')}-${String(visit.getDate()).padStart(2, '0')}`;
+  const visitTime = ['14:30', '15:00', '15:30', '16:00', '16:30'][Math.floor(Math.random() * 5)] ?? '15:00';
+  await page.getByRole('link', { name: 'Ներմուծում Excel/CSV-ից' }).click();
+  await page.getByLabel('Ֆայլ').setInputFiles({
+    name: 'future-visits.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(`Дата;Время;Врач;Кресло;Номер карты;Длительность (мин)\n${visitDate};${visitTime};Demo Doctor Kentron;Բազկաթոռ 3;1;30\n`),
+  });
+  await page.getByRole('button', { name: 'Բեռնել և ստուգել' }).click();
+  await expect(page.getByTestId('import-row')).toContainText('Պատրաստ');
+  await page.getByRole('button', { name: 'Ներմուծել (1)' }).click();
+  await expect(page.getByTestId('import-summary')).toContainText('Ստեղծված՝ 1 / 1 տող');
+
   // 5. Clinic settings (task 2.1): save details, see the branch with its opening hours.
   await menu.getByRole('link', { name: 'Կլինիկա' }).click();
   await page.getByLabel('ՀՎՀՀ').fill('01234567');

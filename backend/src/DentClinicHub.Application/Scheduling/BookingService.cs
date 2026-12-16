@@ -70,6 +70,18 @@ public sealed class BookingService(IAppDbContext db, ITenantContext tenantContex
             cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Runs every check of <see cref="CreateAsync"/> without booking (import preview, task 3.10/3.11): throws the same
+    /// validation or slot errors. Nothing is locked, so the answer can change before the real booking.
+    /// </summary>
+    public async Task CheckAsync(CreateAppointmentRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var tenantId = tenantContext.TenantId ?? throw new InvalidOperationException("Tenant context is not set.");
+        var appointment = await BuildAsync(tenantId, request, ParseSource(request.Source), clock.GetUtcNow(), cancellationToken).ConfigureAwait(false);
+        await EnsureAvailableAsync(appointment, cancellationToken).ConfigureAwait(false);
+    }
+
     public const int MaxSeriesCount = 12;
     public const int MaxSeriesIntervalWeeks = 52;
 

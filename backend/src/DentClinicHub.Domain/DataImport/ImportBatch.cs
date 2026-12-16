@@ -13,6 +13,9 @@ public sealed class ImportBatch : Entity, ITenantOwned, IAuditable
 {
     public const int FileNameMaxLength = 200;
     public const int MaxRows = 2000;
+
+    /// <summary>Each appointment row is checked by the Booking Engine on every preview, so the files are smaller.</summary>
+    public const int MaxAppointmentRows = 500;
     public const int MaxColumns = 40;
 
     private ImportBatch()
@@ -72,15 +75,35 @@ public sealed class ImportBatch : Entity, ITenantOwned, IAuditable
 
     public int SkippedCount { get; private set; }
 
+    public static int MaxRowsFor(ImportKind kind) => kind == ImportKind.Appointments ? MaxAppointmentRows : MaxRows;
+
     public void SetMapping(string mappingJson)
     {
         EnsureDraft();
         MappingJson = mappingJson;
     }
 
+    /// <summary>
+    /// Appointments are booked one by one through the Booking Engine (each in its own transaction), so their commit is
+    /// marked first: a second commit then fails on the row version, and an interrupted one can be run again.
+    /// </summary>
+    public void StartCommit()
+    {
+        if (Status is not (ImportStatus.Draft or ImportStatus.Committing))
+        {
+            throw new DomainValidationException("status", ValidationCodes.InvalidTransition, "The import is already finished.");
+        }
+
+        Status = ImportStatus.Committing;
+    }
+
     public void Commit(int created, int skipped, DateTimeOffset nowUtc)
     {
-        EnsureDraft();
+        if (Status != ImportStatus.Committing)
+        {
+            EnsureDraft();
+        }
+
         Status = ImportStatus.Committed;
         CreatedCount = created;
         SkippedCount = skipped;
@@ -156,6 +179,7 @@ public enum ImportKind
 {
     Patients = 1,
     Services = 2,
+    Appointments = 3,
 }
 
 public enum ImportStatus
@@ -163,6 +187,9 @@ public enum ImportStatus
     Draft = 1,
     Committed = 2,
     Discarded = 3,
+
+    /// <summary>Appointments being booked (see <see cref="ImportBatch.StartCommit"/>).</summary>
+    Committing = 4,
 }
 
 public enum ImportRowOutcome

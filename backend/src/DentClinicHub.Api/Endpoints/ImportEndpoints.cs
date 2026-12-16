@@ -8,7 +8,7 @@ namespace DentClinicHub.Api.Endpoints;
 
 /// <summary>
 /// Import of patients and of the price list from Excel/CSV (task 3.10, ADR 0020). Same routes for both kinds; patients
-/// need Patients.Create, services need Clinics.Manage (as the catalog). A draft holds patient data, so reading it needs
+/// need Patients.Create, services need Clinics.Manage (as the catalog), future appointments need Appointments.Create. A draft holds patient data, so reading it needs
 /// the same permission as committing it.
 /// </summary>
 internal static class ImportEndpoints
@@ -18,6 +18,7 @@ internal static class ImportEndpoints
         var imports = api.MapTenantGroup().WithTags("Imports");
         Map(imports, ImportKind.Patients, "patients", "Patient", Permissions.PatientsCreate);
         Map(imports, ImportKind.Services, "services", "Service", Permissions.ClinicsManage);
+        Map(imports, ImportKind.Appointments, "appointments", "Appointment", Permissions.AppointmentsCreate);
     }
 
     private static void Map(RouteGroupBuilder imports, ImportKind kind, string path, string name, string permission)
