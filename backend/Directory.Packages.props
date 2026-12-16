@@ -18,6 +18,8 @@
     <PackageVersion Include="Yarp.ReverseProxy" Version="2.3.0" />
     <PackageVersion Include="Serilog.AspNetCore" Version="10.0.0" />
     <!-- Worker background jobs (LGPL-3.0, free; ADR 0018) -->
+    <!-- Excel/CSV import (task 3.10, ADR 0020): Apache-2.0, no dependencies -->
+    <PackageVersion Include="MiniExcel" Version="1.47.1" />
     <PackageVersion Include="Hangfire.AspNetCore" Version="1.8.25" />
     <PackageVersion Include="Hangfire.Core" Version="1.8.25" />
     <PackageVersion Include="Hangfire.SqlServer" Version="1.8.25" />

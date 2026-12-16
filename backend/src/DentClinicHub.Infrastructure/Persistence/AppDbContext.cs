@@ -3,6 +3,7 @@ using System.Linq.Expressions;
 using DentClinicHub.Application.Common;
 using DentClinicHub.Domain.Catalog;
 using DentClinicHub.Domain.Clinics;
+using DentClinicHub.Domain.DataImport;
 using DentClinicHub.Domain.Patients;
 using DentClinicHub.Domain.Platform;
 using DentClinicHub.Domain.Scheduling;
@@ -68,6 +69,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, ITenant
     public DbSet<OutboxDelivery> OutboxDeliveries => Set<OutboxDelivery>();
 
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
+
+    public DbSet<ImportBatch> ImportBatches => Set<ImportBatch>();
+
+    public DbSet<ImportRow> ImportRows => Set<ImportRow>();
 
     /// <summary>
     /// Used by the tenant query filters. Guid.Empty when no tenant is set, so nothing tenant-owned matches

@@ -1,5 +1,6 @@
 using DentClinicHub.Domain.Catalog;
 using DentClinicHub.Domain.Clinics;
+using DentClinicHub.Domain.DataImport;
 using DentClinicHub.Domain.Patients;
 using DentClinicHub.Domain.Platform;
 using DentClinicHub.Domain.Scheduling;
@@ -66,6 +67,10 @@ public interface IAppDbContext
     DbSet<OutboxDelivery> OutboxDeliveries { get; }
 
     DbSet<IdempotencyRecord> IdempotencyRecords { get; }
+
+    DbSet<ImportBatch> ImportBatches { get; }
+
+    DbSet<ImportRow> ImportRows { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

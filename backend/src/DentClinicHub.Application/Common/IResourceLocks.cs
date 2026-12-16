@@ -17,4 +17,7 @@ public static class LockKeys
     public static string Doctor(Guid tenantId, Guid membershipId) => $"dch:{tenantId:N}:doctor:{membershipId:N}";
 
     public static string Chair(Guid tenantId, Guid chairId) => $"dch:{tenantId:N}:chair:{chairId:N}";
+
+    /// <summary>One import of a kind at a time per clinic, so two files cannot both pass the duplicate checks.</summary>
+    public static string Import(Guid tenantId, string kind) => $"dch:{tenantId:N}:import:{kind}";
 }

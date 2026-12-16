@@ -32,6 +32,7 @@ public static class DependencyInjection
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
         services.AddScoped<DatabaseMigrator>();
         services.AddScoped<ITenantCounters, TenantCounters>();
+        services.AddSingleton<Application.DataImport.ISpreadsheetFiles, DataImport.SpreadsheetFiles>();
         services.AddScoped<IResourceLocks, SqlResourceLocks>();
 
         services.Configure<KeycloakAdminOptions>(configuration.GetSection(KeycloakAdminOptions.Section));
