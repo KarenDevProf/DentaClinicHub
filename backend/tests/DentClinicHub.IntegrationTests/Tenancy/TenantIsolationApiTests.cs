@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using System.Net;
 using System.Net.Http.Json;
 using DentClinicHub.Contracts.Tenancy;
@@ -92,6 +93,33 @@ public sealed class TenantIsolationApiTests(SqlServerFixture sql) : IAsyncLifeti
         var response = await client.GetAsync(Url(_data.TenantB, path), Ct);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    /// <summary>Phase 4 acceptance: the reception works with the same patients but sees no clinical data.</summary>
+    [Theory]
+    [InlineData("/patients/{patient}/medical-history")]
+    [InlineData("/patients/{patient}/medical-alerts")]
+    [InlineData("/patients/{patient}/encounters")]
+    [InlineData("/patients/{patient}/dental-chart")]
+    [InlineData("/patients/{patient}/dental-chart/teeth/55/history")]
+    [InlineData("/patients/{patient}/treatment-plans")]
+    [InlineData("/patients/{patient}/files")]
+    [InlineData("/files/{file}/content")]
+    public async Task Receptionist_of_the_same_clinic_gets_403_for_clinical_data(string path)
+    {
+        Guid patient;
+        Guid file;
+        await using (var scope = _data.CreateScope(_data.TenantA, out var db))
+        {
+            file = await db.PatientFiles.Select(f => f.Id).SingleAsync(Ct);
+            patient = await db.PatientFiles.Select(f => f.PatientId).SingleAsync(Ct);
+        }
+
+        using var client = _data.Factory.CreateClientAs(TwoClinicsDatabase.ReceptionistA);
+        var response = await client.GetAsync(Url(_data.TenantA, path.Replace("{patient}", patient.ToString(), StringComparison.Ordinal)
+            .Replace("{file}", file.ToString(), StringComparison.Ordinal)), Ct);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
     [Fact]

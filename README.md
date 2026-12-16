@@ -65,7 +65,7 @@ cd frontend
 pnpm install
 pnpm dev                          # http://localhost:5173, запросы /bff и /api идут в BFF на :5200
 pnpm lint typecheck test build    # проверки перед pull request
-pnpm e2e                          # Playwright: приёмка (регистратор), smoke, первая настройка; нужен docker compose up + seed-dev
+pnpm e2e                          # Playwright: приёмки фаз 3 и 4, smoke, первая настройка; нужен docker compose up + seed-dev
 ```
 
 Для `pnpm dev` нужны Keycloak, API и BFF: `docker compose up -d`, или BFF через `dotnet run`.
@@ -77,6 +77,10 @@ owner.kentron через admin API локального Keycloak, поэтому
 по умолчанию http://localhost:8025); каждый запуск создаёт новую вымышленную клинику.
 Сценарий приёмки (`e2e/acceptance.spec.ts`, регистратор) отмечает неявку на одной из трёх прошлых записей, которые
 создаёт `seed-dev`: на одной базе он проходит до трёх раз, дальше нужна свежая база (`docker compose down -v`).
+Приёмка фазы 4 (`e2e/clinicalAcceptance.spec.ts`): регистратор и врач Kentron в двух окнах проводят один приём от
+прибытия до завершения (анамнез, зуб, диагноз, процедура по плану, снимок с проверкой ClamAV, заметка и ревизия), затем
+регистратор не видит клинических данных ни в интерфейсе, ни через API. Он запускается после остальных тестов
+(проект `clinical` в `playwright.config.ts`), потому что входит под тем же регистратором, что и приёмка фазы 3.
 
 Нагрузочный тест цели пилота (15 клиник × 100 записей в день, p95 < 500 мс, ADR 0022) входит в `dotnet test`;
 отдельно с таблицей результатов: `cd backend/tests/DentClinicHub.IntegrationTests && dotnet run -- -method "*PilotLoadTests*" -showLiveOutput`.

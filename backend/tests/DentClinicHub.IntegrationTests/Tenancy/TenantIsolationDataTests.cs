@@ -117,6 +117,28 @@ public sealed class TenantIsolationDataTests(SqlServerFixture sql) : IAsyncLifet
     }
 
     [Fact]
+    public async Task Every_link_between_clinic_records_includes_the_clinic()
+    {
+        await using var scope = _data.CreateScope(null, out var db);
+
+        // ADR 0004: a reference from one clinic record to another is a composite FK (TenantId, Id), so the database
+        // itself refuses a record of clinic A that points to a patient, visit or file of clinic B.
+        var links = db.Model.GetEntityTypes()
+            .Where(e => typeof(ITenantOwned).IsAssignableFrom(e.ClrType))
+            .SelectMany(e => e.GetForeignKeys())
+            .Where(fk => typeof(ITenantOwned).IsAssignableFrom(fk.PrincipalEntityType.ClrType))
+            .ToList();
+        Assert.Contains(links, fk => fk.DeclaringEntityType.ClrType.Name == "PatientFile" && fk.PrincipalEntityType.ClrType.Name == "Encounter");
+
+        var single = links
+            .Where(fk => fk.Properties.All(p => p.Name != nameof(ITenantOwned.TenantId)))
+            .Select(fk => $"{fk.DeclaringEntityType.ClrType.Name}.{string.Join(",", fk.Properties.Select(p => p.Name))} -> {fk.PrincipalEntityType.ClrType.Name}")
+            .ToList();
+
+        Assert.Empty(single);
+    }
+
+    [Fact]
     public async Task Migrations_match_the_model()
     {
         await using var scope = _data.CreateScope(null, out var db);
