@@ -63,7 +63,7 @@ cd frontend
 pnpm install
 pnpm dev                          # http://localhost:5173, запросы /bff и /api идут в BFF на :5200
 pnpm lint typecheck test build    # проверки перед pull request
-pnpm e2e                          # Playwright: smoke и первая настройка новой клиники; нужен docker compose up + seed-dev
+pnpm e2e                          # Playwright: приёмка (регистратор), smoke, первая настройка; нужен docker compose up + seed-dev
 ```
 
 Для `pnpm dev` нужны Keycloak, API и BFF: `docker compose up -d`, или BFF через `dotnet run`.
@@ -73,6 +73,11 @@ owner.kentron через admin API локального Keycloak, поэтому
 Сценарий первой настройки (`e2e/firstSetup.spec.ts`) сам вызывает `docker compose run --rm api tenants create ...`
 из корня репозитория (учитывает `COMPOSE_FILE`) и читает письмо-приглашение из Mailpit (`MAILPIT_URL`,
 по умолчанию http://localhost:8025); каждый запуск создаёт новую вымышленную клинику.
+Сценарий приёмки (`e2e/acceptance.spec.ts`, регистратор) отмечает неявку на одной из трёх прошлых записей, которые
+создаёт `seed-dev`: на одной базе он проходит до трёх раз, дальше нужна свежая база (`docker compose down -v`).
+
+Нагрузочный тест цели пилота (15 клиник × 100 записей в день, p95 < 500 мс, ADR 0022) входит в `dotnet test`;
+отдельно с таблицей результатов: `cd backend/tests/DentClinicHub.IntegrationTests && dotnet run -- -method "*PilotLoadTests*" -showLiveOutput`.
 
 API-клиент генерируется из OpenAPI. После изменения API:
 

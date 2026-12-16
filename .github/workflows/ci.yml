@@ -64,8 +64,14 @@ jobs:
             echo "::error::The API changed. Run a Debug build of DentClinicHub.Api and 'pnpm api:generate' in frontend/, then commit the result."
             exit 1
           }
-      - name: Lint, typecheck, test, build
-        run: pnpm lint typecheck test build
+      # Separate steps: run together, turbo starts tsc, vite build and Vitest at once and the tests starve for CPU
+      # (a 0.5 s test took over 5 s on the runner).
+      - name: Lint and typecheck
+        run: pnpm lint typecheck
+      - name: Unit tests
+        run: pnpm test
+      - name: Build
+        run: pnpm build
 
   docker:
     name: Docker images and compose
