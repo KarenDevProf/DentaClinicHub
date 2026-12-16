@@ -62,6 +62,12 @@ public interface IAppDbContext
 
     DbSet<Domain.Clinical.Procedure> Procedures { get; }
 
+    DbSet<Domain.Clinical.TreatmentPlan> TreatmentPlans { get; }
+
+    DbSet<Domain.Clinical.TreatmentPlanItem> TreatmentPlanItems { get; }
+
+    DbSet<Domain.Clinical.TreatmentPlanChange> TreatmentPlanChanges { get; }
+
     DbSet<Domain.Clinical.Encounter> Encounters { get; }
 
     DbSet<Domain.Clinical.ClinicalNote> ClinicalNotes { get; }

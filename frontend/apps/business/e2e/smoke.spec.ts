@@ -235,6 +235,26 @@ test('clinic owner signs in with OTP, sees the clinic menu, switches language an
   await expect(page.getByTestId('encounter-status')).toContainText('Ավարտված');
   await page.getByRole('link', { name: /Դեմոյան Աննա/ }).click();
   await expect(page.getByTestId('encounter-list')).toContainText('Ավարտված · Ուղղված');
+  // Treatment plan (task 4.5): an item with the price list's price, proposed, approved, then booked through free times.
+  await page.getByRole('tab', { name: 'Բուժման պլաններ' }).click();
+  await page.getByLabel('Պլանի անվանում').fill('Պլան 46');
+  await page.getByRole('button', { name: 'Ստեղծել պլան' }).click();
+  const plan = page.getByRole('region', { name: 'Պլան 46' });
+  const addItem = plan.getByRole('form', { name: 'Ավելացնել կետ' });
+  const filling = await addItem.getByRole('option', { name: /^Լուսային պլոմբ ·/ }).getAttribute('value');
+  await addItem.getByLabel('Ծառայություն', { exact: true }).selectOption(filling ?? '');
+  await addItem.getByLabel('Ատամ', { exact: true }).selectOption('46');
+  await addItem.getByLabel('օկլյուզիոն').check();
+  await addItem.getByRole('button', { name: 'Ավելացնել կետ' }).click();
+  await expect(plan.getByTestId('plan-items')).toContainText('Լուսային պլոմբ · Ատամ 46 (օկլյուզիոն)');
+  await plan.getByRole('button', { name: 'Առաջարկել պացիենտին' }).click();
+  await plan.getByRole('button', { name: 'Պացիենտը համաձայն է' }).click();
+  await expect(plan.getByTestId('plan-status')).toHaveText('Համաձայնեցված');
+  await plan.getByTestId('plan-item').getByRole('button', { name: 'Գրանցել' }).click();
+  await plan.getByRole('button', { name: 'Մոտակա ազատ ժամը' }).click();
+  await plan.getByRole('list', { name: 'Ազատ ժամեր' }).getByRole('button').first().click();
+  await expect(plan.getByTestId('item-status')).toHaveText('Գրանցված');
+  await expect(plan.getByTestId('plan-status')).toHaveText('Ընթացքում');
   await menu.getByRole('link', { name: 'Օրացույց' }).click();
 
   // Free time (task 3.7): the server suggests the nearest free start, the form takes it and the booking goes through.

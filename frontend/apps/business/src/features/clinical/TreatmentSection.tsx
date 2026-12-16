@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useServices } from '../../api/catalog';
-import { useDentalCatalog } from '../../api/dentalChart';
 import type { Encounter } from '../../api/encounters';
 import { useChartChanges, useDiagnosisCodes, useTreatment, useTreatmentActions } from '../../api/treatment';
+import { useTreatmentPlans } from '../../api/treatmentPlans';
 import { useCurrentTenant } from '../../app/tenantContext';
 import { FormError, PrimaryButton, SecondaryButton, SelectField, TextField } from '../../components/Form';
 import { ErrorState, Loading } from '../../components/States';
+import { ReasonAction, SurfacePicker, ToothSelect } from './ClinicalFields';
 import { useClinicalPermissions } from './permissions';
 import { useDescribeTooth } from './toothText';
 
@@ -15,26 +16,6 @@ const cardClass = 'rounded-lg bg-white p-4 ring-1 ring-slate-200';
 function useCodeLabel() {
   const { t } = useTranslation();
   return (code: string) => `${code} ${t(`diagnosis.code.${code.replace('.', '_')}`, { defaultValue: '' })}`.trim();
-}
-
-/** A small "withdraw with a reason" form: nothing is deleted, the reason is kept with the record. */
-function ReasonAction({ label, confirm, pending, error, onSubmit }: {
-  label: string; confirm: string; pending: boolean; error: unknown; onSubmit: (reason: string, done: () => void) => void;
-}) {
-  const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState('');
-  if (!open) return <SecondaryButton onClick={() => setOpen(true)}>{label}</SecondaryButton>;
-  return (
-    <form className="mt-2 flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); onSubmit(reason, () => setOpen(false)); }}>
-      <div className="w-72">
-        <TextField label={t('treatment.reason')} name={`reason-${label}`} value={reason} onChange={setReason} required />
-      </div>
-      <PrimaryButton disabled={pending}>{confirm}</PrimaryButton>
-      <SecondaryButton onClick={() => setOpen(false)}>{t('common.cancel')}</SecondaryButton>
-      <FormError error={error} fields={[]} />
-    </form>
-  );
 }
 
 /** Diagnoses, done procedures and the visit's "before/after" on the chart (task 4.4). */
@@ -56,23 +37,6 @@ export function TreatmentSection({ e }: { e: Encounter }) {
       </section>
       <ChartChanges e={e} />
     </>
-  );
-}
-
-function ToothSelect({ value, onChange, name }: { value: string; onChange: (v: string) => void; name: string }) {
-  const { t } = useTranslation();
-  const tenant = useCurrentTenant();
-  const catalog = useDentalCatalog(tenant.id);
-  return (
-    <SelectField
-      label={t('treatment.tooth')}
-      name={name}
-      value={value}
-      onChange={onChange}
-      disabled={false}
-      error={undefined}
-      options={[{ value: '', label: t('treatment.noTooth') }, ...(catalog.data?.teeth ?? []).map((x) => ({ value: String(x.tooth), label: String(x.tooth) }))]}
-    />
   );
 }
 
@@ -148,15 +112,19 @@ function Diagnoses({ e }: { e: Encounter }) {
 function Procedures({ e }: { e: Encounter }) {
   const { t } = useTranslation();
   const tenant = useCurrentTenant();
-  const { canRecordProcedures, canVoidProcedures } = useClinicalPermissions();
+  const { canRecordProcedures, canVoidProcedures, canReadPlans } = useClinicalPermissions();
   const treatment = useTreatment(tenant.id, e.id);
   const services = useServices(tenant.id);
-  const catalog = useDentalCatalog(tenant.id);
-  const { addProcedure, voidProcedure } = useTreatmentActions(tenant.id, e.id, e.patientId);
-  const [form, setForm] = useState({ serviceId: '', tooth: '', surfaces: [] as string[], note: '' });
-  const surfaces = catalog.data?.teeth.find((x) => String(x.tooth) === form.tooth)?.surfaces ?? [];
-  const list = treatment.data?.procedures ?? [];
   const open = e.status === 'Open';
+  // Items the server allows to complete now (approved plans of this patient), to do one of them at this visit.
+  const plans = useTreatmentPlans(tenant.id, e.patientId, open && canReadPlans && canRecordProcedures);
+  const planItems = (plans.data?.plans ?? []).flatMap((p) => p.items.filter((i) => i.allowedActions.includes('complete')).map((i) => ({ plan: p, item: i })));
+  const { addProcedure, voidProcedure } = useTreatmentActions(tenant.id, e.id, e.patientId);
+  const blank = { serviceId: '', tooth: '', surfaces: [] as string[], note: '', planItemId: '' };
+  const [form, setForm] = useState(blank);
+  const describeItem = (x: (typeof planItems)[number]) =>
+    `${x.plan.title} · ${String(x.item.sequence)}. ${x.item.serviceName}${x.item.tooth != null ? ` · ${t('chart.tooth', { n: x.item.tooth })}` : ''}`;
+  const list = treatment.data?.procedures ?? [];
   return (
     <>
       {list.length === 0 && <p className="text-sm text-slate-500">{t('treatment.noProcedures')}</p>}
@@ -169,6 +137,7 @@ function Procedures({ e }: { e: Encounter }) {
               {p.surfaces.length > 0 && ` (${p.surfaces.map((s) => t(`chart.surface.${s}`)).join(', ')})`}
               {` · ${p.doctorName}`}
             </span>
+            {p.treatmentPlanItemId && <span className="block text-xs text-slate-600">{t('treatment.planItemDone')}</span>}
             {p.chartCondition && !p.voidedAtUtc && <span className="block text-xs text-teal-800">{t('treatment.chartUpdated', { condition: t(`chart.condition.${p.chartCondition}`) })}</span>}
             {p.voidedAtUtc && <span className="block text-xs">{t('treatment.voided', { reason: p.voidReason ?? '' })}</span>}
             {!p.voidedAtUtc && open && canVoidProcedures && (
@@ -190,11 +159,42 @@ function Procedures({ e }: { e: Encounter }) {
           onSubmit={(ev) => {
             ev.preventDefault();
             addProcedure.mutate(
-              { serviceId: form.serviceId, tooth: form.tooth ? Number(form.tooth) : null, surfaces: form.surfaces, note: form.note.trim() || null },
-              { onSuccess: () => setForm({ serviceId: '', tooth: '', surfaces: [], note: '' }) },
+              {
+                serviceId: form.serviceId,
+                tooth: form.tooth ? Number(form.tooth) : null,
+                surfaces: form.surfaces,
+                note: form.note.trim() || null,
+                treatmentPlanItemId: form.planItemId || null,
+              },
+              {
+                onSuccess: () => {
+                  setForm(blank);
+                  void plans.refetch();
+                },
+              },
             );
           }}
         >
+          {planItems.length > 0 && (
+            <div className="sm:col-span-2">
+              <SelectField
+                label={t('treatment.planItem')}
+                name="procedure-plan-item"
+                value={form.planItemId}
+                onChange={(v) => {
+                  const chosen = planItems.find((x) => x.item.id === v)?.item;
+                  setForm(
+                    chosen
+                      ? { ...form, planItemId: v, serviceId: chosen.serviceId, tooth: chosen.tooth != null ? String(chosen.tooth) : '', surfaces: [...chosen.surfaces] }
+                      : { ...form, planItemId: '' },
+                  );
+                }}
+                disabled={false}
+                error={undefined}
+                options={[{ value: '', label: t('treatment.noPlanItem') }, ...planItems.map((x) => ({ value: x.item.id, label: describeItem(x) }))]}
+              />
+            </div>
+          )}
           <SelectField
             label={t('treatment.service')}
             name="procedure-service"
@@ -205,21 +205,7 @@ function Procedures({ e }: { e: Encounter }) {
             options={[{ value: '', label: '—' }, ...(services.data ?? []).filter((s) => !s.isArchived).map((s) => ({ value: s.id, label: s.name }))]}
           />
           <ToothSelect name="procedure-tooth" value={form.tooth} onChange={(v) => setForm({ ...form, tooth: v, surfaces: [] })} />
-          {surfaces.length > 0 && (
-            <fieldset className="flex flex-wrap gap-3 sm:col-span-2" aria-label={t('treatment.surfaces')}>
-              <legend className="text-sm font-medium text-slate-700">{t('treatment.surfaces')}</legend>
-              {surfaces.map((s) => (
-                <label key={s} className="flex items-center gap-1 text-xs">
-                  <input
-                    type="checkbox"
-                    checked={form.surfaces.includes(s)}
-                    onChange={() => setForm({ ...form, surfaces: form.surfaces.includes(s) ? form.surfaces.filter((x) => x !== s) : [...form.surfaces, s] })}
-                  />
-                  {t(`chart.surface.${s}`)}
-                </label>
-              ))}
-            </fieldset>
-          )}
+          <SurfacePicker tooth={form.tooth} value={form.surfaces} onChange={(v) => setForm({ ...form, surfaces: v })} />
           <div className="sm:col-span-2">
             <TextField label={t('treatment.note')} name="procedure-note" value={form.note} onChange={(v) => setForm({ ...form, note: v })} />
           </div>

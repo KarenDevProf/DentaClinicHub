@@ -113,30 +113,14 @@ public sealed class Procedure : Entity, ITenantOwned, IAuditable
     public Procedure(Guid tenantId, Guid patientId, Guid encounterId, Guid serviceId, Guid doctorId, int? tooth, IReadOnlyCollection<string> surfaces,
         Guid? userId, DateTimeOffset nowUtc)
     {
-        ArgumentNullException.ThrowIfNull(surfaces);
-        if (tooth is null && surfaces.Count > 0)
-        {
-            throw new DomainValidationException("surfaces", ValidationCodes.Invalid, "Surfaces need a tooth.");
-        }
-
-        if (tooth is { } t)
-        {
-            var allowed = Fdi.SurfacesOf(t);
-            if (surfaces.Any(s => !allowed.Contains(s)))
-            {
-                throw new DomainValidationException("surfaces", ValidationCodes.Invalid, $"Tooth {t} has no such surface.");
-            }
-
-            surfaces = [.. allowed.Where(surfaces.Contains)];
-        }
-
+        var checkedSurfaces = Fdi.CheckSurfaces(tooth, surfaces);
         TenantId = tenantId;
         PatientId = patientId;
         EncounterId = encounterId;
         ServiceId = serviceId;
         DoctorId = doctorId;
         Tooth = tooth;
-        Surfaces = string.Join(',', surfaces);
+        Surfaces = string.Join(',', checkedSurfaces);
         PerformedByUserId = userId;
         PerformedAtUtc = nowUtc;
     }

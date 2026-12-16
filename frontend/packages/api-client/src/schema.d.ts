@@ -1604,6 +1604,214 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tenants/{tenantId}/patients/{patientId}/treatment-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetTreatmentPlans"];
+        put?: never;
+        post: operations["CreateTreatmentPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/treatment-plans/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetTreatmentPlanOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/treatment-plans/{planId}/title": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["RenameTreatmentPlan"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/treatment-plans/{planId}/propose": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ProposeTreatmentPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/treatment-plans/{planId}/return-to-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReturnTreatmentPlanToDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/treatment-plans/{planId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ApproveTreatmentPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/treatment-plans/{planId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CancelTreatmentPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/treatment-plans/{planId}/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ReorderTreatmentPlanItems"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/treatment-plans/{planId}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AddTreatmentPlanItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/treatment-plans/{planId}/items/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["UpdateTreatmentPlanItem"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/treatment-plans/{planId}/items/{itemId}/price": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ChangeTreatmentPlanItemPrice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/treatment-plans/{planId}/items/{itemId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CancelTreatmentPlanItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/treatment-plans/{planId}/items/{itemId}/book": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["BookTreatmentPlanItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tenants/{tenantId}/imports/patients/template": {
         parameters: {
             query?: never;
@@ -1861,6 +2069,22 @@ export interface components {
             tooth: null | number | string;
             surfaces: null | string[];
             note: null | string;
+            /** Format: uuid */
+            treatmentPlanItemId?: null | string;
+        };
+        AddTreatmentPlanItemRequest: {
+            /** Format: uuid */
+            serviceId: string;
+            /** Format: int32 */
+            tooth: null | number | string;
+            surfaces: null | string[];
+            description: null | string;
+            /** Format: uuid */
+            doctorId: null | string;
+            /** Format: double */
+            discount: null | number | string;
+            /** Format: int32 */
+            recallIntervalMonths: null | number | string;
         };
         AmendClinicalNoteRequest: {
             reason: string;
@@ -1923,6 +2147,9 @@ export interface components {
             /** Format: date-time */
             changedAtUtc: string;
         };
+        ApproveTreatmentPlanRequest: {
+            note: null | string;
+        };
         AuditLogEntryResponse: {
             /** Format: int64 */
             id: number | string;
@@ -1958,6 +2185,16 @@ export interface components {
             /** Format: int32 */
             durationMinutes: number | string;
             doctorIds: string[];
+        };
+        BookTreatmentPlanItemRequest: {
+            /** Format: uuid */
+            branchId: string;
+            /** Format: uuid */
+            doctorId: string;
+            /** Format: uuid */
+            chairId: string;
+            /** Format: date-time */
+            startAtUtc: string;
         };
         BranchPriceDto: {
             /** Format: uuid */
@@ -2009,6 +2246,13 @@ export interface components {
             roomId: string;
             name: string;
             isArchived: boolean;
+        };
+        ChangeTreatmentPlanItemPriceRequest: {
+            /** Format: double */
+            price: number | string;
+            /** Format: double */
+            discount: number | string;
+            reason: null | string;
         };
         ClinicalNoteResponse: {
             status: string;
@@ -2156,6 +2400,11 @@ export interface components {
             /** Format: date-time */
             endLocal: string;
             note: null | string;
+        };
+        CreateTreatmentPlanRequest: {
+            title: string;
+            /** Format: uuid */
+            branchId: null | string;
         };
         DentalChartCatalogResponse: {
             conditions: components["schemas"]["ConditionTypeDto"][];
@@ -2572,6 +2821,8 @@ export interface components {
             /** Format: date-time */
             voidedAtUtc: null | string;
             voidReason: null | string;
+            /** Format: uuid */
+            treatmentPlanItemId: null | string;
         };
         PublicServicesNumberResponse: {
             publicServicesNumber: null | string;
@@ -2614,8 +2865,14 @@ export interface components {
             /** Format: uuid */
             guardianId: null | string;
         };
+        RenameTreatmentPlanRequest: {
+            title: string;
+        };
         ReorderRequest: {
             ids: string[];
+        };
+        ReorderTreatmentPlanItemsRequest: {
+            itemIds: string[];
         };
         RescheduleAppointmentRequest: {
             /** Format: date-time */
@@ -2859,6 +3116,113 @@ export interface components {
             primary: boolean;
             surfaces: string[];
         };
+        TreatmentPlanChangeDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            itemId: null | string;
+            action: string;
+            userName: null | string;
+            /** Format: date-time */
+            atUtc: string;
+            /** Format: double */
+            oldAmount: null | number | string;
+            /** Format: double */
+            oldDiscount: null | number | string;
+            /** Format: double */
+            newAmount: null | number | string;
+            /** Format: double */
+            newDiscount: null | number | string;
+            reason: null | string;
+        };
+        TreatmentPlanDoctorOption: {
+            /** Format: uuid */
+            doctorId: string;
+            name: string;
+        };
+        TreatmentPlanDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            patientId: string;
+            title: string;
+            status: string;
+            /** Format: uuid */
+            branchId: null | string;
+            createdBy: null | string;
+            /** Format: date-time */
+            createdAtUtc: string;
+            approvedBy: null | string;
+            /** Format: date-time */
+            approvedAtUtc: null | string;
+            cancelReason: null | string;
+            /** Format: double */
+            total: number | string;
+            /** Format: double */
+            completedTotal: number | string;
+            currency: string;
+            items: components["schemas"]["TreatmentPlanItemDto"][];
+            history: components["schemas"]["TreatmentPlanChangeDto"][];
+            allowedActions: string[];
+        };
+        TreatmentPlanItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            sequence: number | string;
+            /** Format: uuid */
+            serviceId: string;
+            serviceName: string;
+            /** Format: int32 */
+            tooth: null | number | string;
+            surfaces: string[];
+            description: null | string;
+            /** Format: double */
+            price: number | string;
+            /** Format: double */
+            discount: number | string;
+            /** Format: double */
+            total: number | string;
+            currency: string;
+            /** Format: uuid */
+            doctorId: null | string;
+            doctorName: null | string;
+            /** Format: int32 */
+            recallIntervalMonths: null | number | string;
+            status: string;
+            /** Format: uuid */
+            appointmentId: null | string;
+            /** Format: date-time */
+            appointmentStartAtUtc: null | string;
+            appointmentStatus: null | string;
+            /** Format: uuid */
+            procedureId: null | string;
+            /** Format: uuid */
+            encounterId: null | string;
+            /** Format: date-time */
+            completedAtUtc: null | string;
+            cancelReason: null | string;
+            allowedActions: string[];
+        };
+        TreatmentPlanListResponse: {
+            plans: components["schemas"]["TreatmentPlanDto"][];
+        };
+        TreatmentPlanOptionsResponse: {
+            services: components["schemas"]["TreatmentPlanServiceOption"][];
+            doctors: components["schemas"]["TreatmentPlanDoctorOption"][];
+        };
+        TreatmentPlanReasonRequest: {
+            reason: string;
+        };
+        TreatmentPlanServiceOption: {
+            /** Format: uuid */
+            serviceId: string;
+            name: string;
+            /** Format: double */
+            price: null | number | string;
+            /** Format: int32 */
+            recallIntervalMonths: null | number | string;
+        };
         UpdateClinicRequest: {
             name: string;
             legalName: null | string;
@@ -2870,6 +3234,13 @@ export interface components {
             address: null | string;
             city: null | string;
             defaultLocale: string;
+        };
+        UpdateTreatmentPlanItemRequest: {
+            description: null | string;
+            /** Format: uuid */
+            doctorId: null | string;
+            /** Format: int32 */
+            recallIntervalMonths: null | number | string;
         };
         WithdrawRequest: {
             reason: string;
@@ -5884,6 +6255,384 @@ export interface operations {
                 };
                 content: {
                     "application/json": string[];
+                };
+            };
+        };
+    };
+    GetTreatmentPlans: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreatmentPlanListResponse"];
+                };
+            };
+        };
+    };
+    CreateTreatmentPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTreatmentPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreatmentPlanDto"];
+                };
+            };
+        };
+    };
+    GetTreatmentPlanOptions: {
+        parameters: {
+            query?: {
+                branchId?: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreatmentPlanOptionsResponse"];
+                };
+            };
+        };
+    };
+    RenameTreatmentPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                planId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RenameTreatmentPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreatmentPlanDto"];
+                };
+            };
+        };
+    };
+    ProposeTreatmentPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                planId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreatmentPlanDto"];
+                };
+            };
+        };
+    };
+    ReturnTreatmentPlanToDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                planId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreatmentPlanDto"];
+                };
+            };
+        };
+    };
+    ApproveTreatmentPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                planId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApproveTreatmentPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreatmentPlanDto"];
+                };
+            };
+        };
+    };
+    CancelTreatmentPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                planId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TreatmentPlanReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreatmentPlanDto"];
+                };
+            };
+        };
+    };
+    ReorderTreatmentPlanItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                planId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderTreatmentPlanItemsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreatmentPlanDto"];
+                };
+            };
+        };
+    };
+    AddTreatmentPlanItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                planId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddTreatmentPlanItemRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreatmentPlanDto"];
+                };
+            };
+        };
+    };
+    UpdateTreatmentPlanItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                planId: string;
+                itemId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTreatmentPlanItemRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreatmentPlanDto"];
+                };
+            };
+        };
+    };
+    ChangeTreatmentPlanItemPrice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                planId: string;
+                itemId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeTreatmentPlanItemPriceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreatmentPlanDto"];
+                };
+            };
+        };
+    };
+    CancelTreatmentPlanItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                planId: string;
+                itemId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TreatmentPlanReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreatmentPlanDto"];
+                };
+            };
+        };
+    };
+    BookTreatmentPlanItem: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                planId: string;
+                itemId: string;
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookTreatmentPlanItemRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreatmentPlanDto"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };

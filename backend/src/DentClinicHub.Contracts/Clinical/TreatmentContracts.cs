@@ -21,7 +21,8 @@ public sealed record DiagnosisDto(
 
 /// <param name="Surfaces">Surfaces of the tooth; empty = the whole tooth.</param>
 /// <param name="Note">Optional comment kept with the tooth record when the service changes the dental chart.</param>
-public sealed record AddProcedureRequest(Guid ServiceId, int? Tooth, IReadOnlyList<string>? Surfaces, string? Note);
+/// <param name="TreatmentPlanItemId">The plan item this procedure does (task 4.5): same patient, service and tooth; the item becomes done.</param>
+public sealed record AddProcedureRequest(Guid ServiceId, int? Tooth, IReadOnlyList<string>? Surfaces, string? Note, Guid? TreatmentPlanItemId = null);
 
 /// <param name="ChartCondition">What the procedure left on the tooth in the dental chart, if anything.</param>
 public sealed record ProcedureDto(
@@ -36,7 +37,8 @@ public sealed record ProcedureDto(
     string? PerformedBy,
     DateTimeOffset PerformedAtUtc,
     DateTimeOffset? VoidedAtUtc,
-    string? VoidReason);
+    string? VoidReason,
+    Guid? TreatmentPlanItemId);
 
 /// <summary>Diagnoses and procedures of a visit, in the order they were added.</summary>
 public sealed record EncounterTreatmentResponse(IReadOnlyList<DiagnosisDto> Diagnoses, IReadOnlyList<ProcedureDto> Procedures);

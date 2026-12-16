@@ -87,6 +87,7 @@ api.MapPatientEndpoints();
 api.MapAppointmentEndpoints();
 api.MapRecallEndpoints();
 api.MapClinicalEndpoints();
+api.MapTreatmentPlanEndpoints();
 api.MapImportEndpoints();
 
 await app.RunAsync();

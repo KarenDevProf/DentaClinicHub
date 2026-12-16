@@ -158,3 +158,96 @@ internal sealed class ProcedureConfiguration : IEntityTypeConfiguration<Procedur
         builder.Property<byte[]>("RowVersion").IsRowVersion();
     }
 }
+
+internal sealed class TreatmentPlanConfiguration : IEntityTypeConfiguration<TreatmentPlan>
+{
+    public void Configure(EntityTypeBuilder<TreatmentPlan> builder)
+    {
+        builder.ToTable("TreatmentPlans");
+        builder.HasKey(p => p.Id);
+        builder.Property(p => p.Id).ValueGeneratedNever();
+        builder.HasAlternateKey(p => new { p.TenantId, p.Id });
+        builder.Property(p => p.ProtectedContent).IsRequired().IsUnicode(false).HasColumnType("varchar(max)").Metadata.SetMaxLength(null);
+        builder.Property(p => p.CancelReason).HasMaxLength(TreatmentPlan.ReasonMaxLength);
+        builder.Ignore(p => p.IsEditable);
+        builder.Ignore(p => p.IsActive);
+        builder.Ignore(p => p.IsClosed);
+        builder.HasOne<Patient>().WithMany()
+            .HasForeignKey(p => new { p.TenantId, p.PatientId })
+            .HasPrincipalKey(x => new { x.TenantId, x.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Domain.Clinics.Branch>().WithMany()
+            .HasForeignKey(p => new { p.TenantId, p.BranchId })
+            .HasPrincipalKey(b => new { b.TenantId, b.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(p => new { p.TenantId, p.PatientId, p.CreatedAtUtc });
+        builder.Property<byte[]>("RowVersion").IsRowVersion();
+    }
+}
+
+internal sealed class TreatmentPlanItemConfiguration : IEntityTypeConfiguration<TreatmentPlanItem>
+{
+    public void Configure(EntityTypeBuilder<TreatmentPlanItem> builder)
+    {
+        builder.ToTable("TreatmentPlanItems");
+        builder.HasKey(i => i.Id);
+        builder.Property(i => i.Id).ValueGeneratedNever();
+        builder.Property(i => i.Surfaces).IsRequired().HasMaxLength(100).IsUnicode(false);
+        builder.Property(i => i.ProtectedDescription).IsUnicode(false).HasColumnType("varchar(max)").Metadata.SetMaxLength(null);
+        builder.Property(i => i.Price).HasPrecision(18, 2);
+        builder.Property(i => i.Discount).HasPrecision(18, 2);
+        builder.Property(i => i.CancelReason).HasMaxLength(TreatmentPlan.ReasonMaxLength);
+        builder.Ignore(i => i.SurfaceList);
+        builder.Ignore(i => i.Total);
+        builder.Ignore(i => i.IsOpen);
+        builder.HasOne<TreatmentPlan>().WithMany()
+            .HasForeignKey(i => new { i.TenantId, i.PlanId })
+            .HasPrincipalKey(p => new { p.TenantId, p.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Patient>().WithMany()
+            .HasForeignKey(i => new { i.TenantId, i.PatientId })
+            .HasPrincipalKey(x => new { x.TenantId, x.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Domain.Catalog.DentalService>().WithMany()
+            .HasForeignKey(i => new { i.TenantId, i.ServiceId })
+            .HasPrincipalKey(s => new { s.TenantId, s.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Domain.Tenancy.TenantMembership>().WithMany()
+            .HasForeignKey(i => new { i.TenantId, i.DoctorId })
+            .HasPrincipalKey(m => new { m.TenantId, m.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Domain.Scheduling.Appointment>().WithMany()
+            .HasForeignKey(i => new { i.TenantId, i.AppointmentId })
+            .HasPrincipalKey(a => new { a.TenantId, a.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Procedure>().WithMany()
+            .HasForeignKey(i => new { i.TenantId, i.ProcedureId })
+            .HasPrincipalKey(p => new { p.TenantId, p.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(i => new { i.TenantId, i.PlanId, i.Sequence });
+        builder.HasIndex(i => new { i.TenantId, i.ProcedureId });
+        builder.Property<byte[]>("RowVersion").IsRowVersion();
+    }
+}
+
+internal sealed class TreatmentPlanChangeConfiguration : IEntityTypeConfiguration<TreatmentPlanChange>
+{
+    public void Configure(EntityTypeBuilder<TreatmentPlanChange> builder)
+    {
+        builder.ToTable("TreatmentPlanChanges");
+        builder.HasKey(c => c.Id);
+        builder.Property(c => c.Id).ValueGeneratedNever();
+        builder.Property(c => c.Action).IsRequired().HasMaxLength(30).IsUnicode(false);
+        builder.Property(c => c.OldAmount).HasPrecision(18, 2);
+        builder.Property(c => c.OldDiscount).HasPrecision(18, 2);
+        builder.Property(c => c.NewAmount).HasPrecision(18, 2);
+        builder.Property(c => c.NewDiscount).HasPrecision(18, 2);
+        builder.Property(c => c.Reason).HasMaxLength(TreatmentPlan.ReasonMaxLength);
+        builder.HasOne<TreatmentPlan>().WithMany()
+            .HasForeignKey(c => new { c.TenantId, c.PlanId })
+            .HasPrincipalKey(p => new { p.TenantId, p.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(c => new { c.TenantId, c.PlanId, c.AtUtc });
+    }
+}
+
