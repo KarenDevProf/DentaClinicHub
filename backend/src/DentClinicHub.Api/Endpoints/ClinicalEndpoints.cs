@@ -27,6 +27,30 @@ internal static class ClinicalEndpoints
             .ProducesProblem(StatusCodes.Status409Conflict)
             .WithName("SaveMedicalHistory");
 
+        // Task 4.2: the doctor's visits and their clinical notes.
+        card.MapGet("/encounters", (Guid patientId, EncounterService s, CancellationToken ct) => s.ListForPatientAsync(patientId, ct))
+            .RequirePermission(Permissions.MedicalRecordsRead)
+            .WithName("GetPatientEncounters");
+
+        var encounters = api.MapTenantGroup().WithTags("Clinical").MapGroup("/encounters/{encounterId:guid}");
+        encounters.MapGet("", (Guid encounterId, EncounterService s, CancellationToken ct) => s.GetAsync(encounterId, ct))
+            .RequirePermission(Permissions.MedicalRecordsRead)
+            .WithName("GetEncounter");
+        encounters.MapPut("/note/draft", (Guid encounterId, SaveClinicalNoteDraftRequest request, EncounterService s, CancellationToken ct) =>
+                s.SaveDraftAsync(encounterId, request, ct))
+            .RequirePermission(Permissions.MedicalRecordsCreate)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .WithName("SaveClinicalNoteDraft");
+        encounters.MapPost("/note/finalize", (Guid encounterId, FinalizeClinicalNoteRequest request, EncounterService s, CancellationToken ct) =>
+                s.FinalizeAsync(encounterId, request, ct))
+            .RequirePermission(Permissions.MedicalRecordsFinalize)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .WithName("FinalizeClinicalNote");
+        encounters.MapPost("/note/amend", (Guid encounterId, AmendClinicalNoteRequest request, EncounterService s, CancellationToken ct) =>
+                s.AmendAsync(encounterId, request, ct))
+            .RequirePermission(Permissions.MedicalRecordsFinalize)
+            .WithName("AmendClinicalNote");
+
         card.MapGet("/medical-alerts", (Guid patientId, MedicalHistoryService s, CancellationToken ct) => s.GetAlertsAsync(patientId, ct))
             .RequirePermission(Permissions.MedicalRecordsRead)
             .WithName("GetMedicalAlerts");

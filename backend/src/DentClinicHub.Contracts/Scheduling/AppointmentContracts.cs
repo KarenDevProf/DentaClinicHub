@@ -20,6 +20,7 @@ public sealed record CreateAppointmentRequest(
 public sealed record AppointmentServiceDto(Guid ServiceId, string Name, int DurationMinutes);
 
 /// <param name="Status">Scheduled, Confirmed, Arrived, InProgress, Completed, Cancelled or NoShow.</param>
+/// <param name="EncounterId">The doctor's visit record once the visit was started (task 4.2); its content needs MedicalRecords.Read.</param>
 /// <param name="AllowedActions">Steps the state machine allows now (confirm, arrive, start, complete, no-show, cancel, reschedule); permissions are checked separately.</param>
 public sealed record AppointmentResponse(
     Guid Id,
@@ -41,7 +42,8 @@ public sealed record AppointmentResponse(
     IReadOnlyList<AppointmentServiceDto> Services,
     DateTimeOffset CreatedAtUtc,
     string? CancelReason,
-    IReadOnlyList<string> AllowedActions);
+    IReadOnlyList<string> AllowedActions,
+    Guid? EncounterId);
 
 /// <summary>What the booking form of a branch offers: active doctors working there, active chairs, active services.</summary>
 public sealed record BookingOptionsResponse(

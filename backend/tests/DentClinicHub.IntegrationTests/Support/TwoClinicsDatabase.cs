@@ -185,6 +185,13 @@ public sealed class TwoClinicsDatabase : IAsyncLifetime
         db.Appointments.Add(appointment);
         db.AppointmentStatusHistory.Add(new AppointmentStatusChange(tenantId, appointment.Id, null, appointment.Status, null, null, start.AddDays(-7)));
 
+        // A visit record with a final note per clinic (task 4.2); the content is opaque here, only the tables matter.
+        var encounter = new Encounter(tenantId, appointment.Id, patient.Id, doctor.Id, chair.BranchId, start);
+        db.Encounters.Add(encounter);
+        var note = new ClinicalNote(tenantId, encounter.Id, patient.Id, start);
+        db.ClinicalNotes.Add(note);
+        db.ClinicalNoteRevisions.Add(note.Finalize(new ClinicalNoteContent("Check-up", null, null, null), "{}", null, start));
+
         // A recall item per clinic (task 3.9), so the isolation tests cover the table.
         db.PatientRecalls.Add(new PatientRecall(tenantId, patient.Id, service.Id, appointment.Id, start, 6));
 

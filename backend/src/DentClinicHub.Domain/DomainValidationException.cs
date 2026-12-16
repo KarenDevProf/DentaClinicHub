@@ -101,6 +101,12 @@ public static class ValidationCodes
     /// <summary>The status change is not allowed from the current status.</summary>
     public const string InvalidTransition = "invalidTransition";
 
+    /// <summary>The visit cannot be completed while its clinical note is a draft (task 4.2).</summary>
+    public const string NotFinalized = "notFinalized";
+
+    /// <summary>The visit was not started in the system (no encounter).</summary>
+    public const string NotStarted = "notStarted";
+
     /// <summary>Nothing matches the given reference (an imported card number, a doctor's name).</summary>
     public const string NotFound = "notFound";
 
