@@ -19,6 +19,15 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      testIgnore: /clinicalAcceptance\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'], ...(executablePath ? { launchOptions: { executablePath } } : {}) },
+    },
+    {
+      // Phase 4 acceptance signs in as the same receptionist as acceptance.spec.ts (each sign-in resets the OTP), so it
+      // runs after the other tests instead of beside them.
+      name: 'clinical',
+      testMatch: /clinicalAcceptance\.spec\.ts/,
+      dependencies: ['chromium'],
       use: { ...devices['Desktop Chrome'], ...(executablePath ? { launchOptions: { executablePath } } : {}) },
     },
   ],
