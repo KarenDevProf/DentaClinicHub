@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link, useNavigate } from "react-router";
 import {
   type Appointment,
   type StatusChange,
@@ -50,6 +51,8 @@ export function AppointmentActions({ a }: { a: Appointment }) {
   const tenant = useCurrentTenant();
   const granted = new Set(tenant.myPermissions ?? []);
   const { step, cancel, reschedule } = useAppointmentActions(tenant.id);
+  const navigate = useNavigate();
+  const canOpenVisit = granted.has("MedicalRecords.Read");
   const [mode, setMode] = useState<"none" | "cancel" | "move" | "history">(
     "none",
   );
@@ -76,7 +79,18 @@ export function AppointmentActions({ a }: { a: Appointment }) {
           <SecondaryButton
             key={action}
             disabled={step.isPending}
-            onClick={() => step.mutate({ id: a.id, action })}
+            onClick={() =>
+              step.mutate(
+                { id: a.id, action },
+                {
+                  // "Start visit" opens the doctor's visit screen (task 4.2).
+                  onSuccess: (r) => {
+                    if (action === "start" && r?.encounterId && canOpenVisit)
+                      void navigate(`/t/${tenant.id}/encounters/${r.encounterId}`);
+                  },
+                },
+              )
+            }
           >
             {t(`booking.action.${action}`)}
           </SecondaryButton>
@@ -94,6 +108,14 @@ export function AppointmentActions({ a }: { a: Appointment }) {
           >
             {t("booking.action.cancel")}
           </SecondaryButton>
+        )}
+        {a.encounterId && canOpenVisit && (
+          <Link
+            to={`/t/${tenant.id}/encounters/${a.encounterId}`}
+            className="rounded-md px-3 py-2 text-sm text-teal-700 ring-1 ring-teal-700 hover:bg-teal-50"
+          >
+            {t("encounter.open")}
+          </Link>
         )}
         <SecondaryButton
           onClick={() => setMode(mode === "history" ? "none" : "history")}

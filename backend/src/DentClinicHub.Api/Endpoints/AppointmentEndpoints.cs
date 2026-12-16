@@ -1,3 +1,4 @@
+using DentClinicHub.Application.Clinical;
 using DentClinicHub.Api.Infrastructure;
 using DentClinicHub.Application.Scheduling;
 using DentClinicHub.Contracts.Scheduling;
@@ -92,8 +93,16 @@ internal static class AppointmentEndpoints
         MapStep(appointments, "confirm", AppointmentStatus.Confirmed, "ConfirmAppointment");
         MapStep(appointments, "arrive", AppointmentStatus.Arrived, "MarkAppointmentArrived");
         MapStep(appointments, "no-show", AppointmentStatus.NoShow, "MarkAppointmentNoShow");
-        MapStep(appointments, "start", AppointmentStatus.InProgress, "StartAppointment").RequirePermission(Permissions.MedicalRecordsCreate);
-        MapStep(appointments, "complete", AppointmentStatus.Completed, "CompleteAppointment").RequirePermission(Permissions.MedicalRecordsCreate);
+
+        // Clinical steps open and close the doctor's encounter (task 4.2): completing needs a final clinical note.
+        appointments.MapPost("/appointments/{appointmentId:guid}/start", (Guid appointmentId, EncounterService s, CancellationToken ct) => s.StartAsync(appointmentId, ct))
+            .RequirePermission(Permissions.AppointmentsUpdate)
+            .RequirePermission(Permissions.MedicalRecordsCreate)
+            .WithName("StartAppointment");
+        appointments.MapPost("/appointments/{appointmentId:guid}/complete", (Guid appointmentId, EncounterService s, CancellationToken ct) => s.CompleteAsync(appointmentId, ct))
+            .RequirePermission(Permissions.AppointmentsUpdate)
+            .RequirePermission(Permissions.MedicalRecordsCreate)
+            .WithName("CompleteAppointment");
     }
 
     private static RouteHandlerBuilder MapStep(RouteGroupBuilder group, string action, AppointmentStatus to, string name) =>

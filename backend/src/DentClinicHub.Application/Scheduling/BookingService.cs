@@ -519,6 +519,9 @@ public sealed class BookingService(IAppDbContext db, ITenantContext tenantContex
                              where doctorIds.Contains(m.Id)
                              select new { m.Id, u.DisplayName }).ToDictionaryAsync(d => d.Id, d => d.DisplayName, ct).ConfigureAwait(false);
         var services = await db.Services.AsNoTracking().Where(s => serviceIds.Contains(s.Id)).ToDictionaryAsync(s => s.Id, s => s.Name, ct).ConfigureAwait(false);
+        var appointmentIds = items.Select(a => a.Id).ToList();
+        var encounters = await db.Encounters.AsNoTracking().Where(e => appointmentIds.Contains(e.AppointmentId))
+            .ToDictionaryAsync(e => e.AppointmentId, e => e.Id, ct).ConfigureAwait(false);
         var now = clock.GetUtcNow();
 
         return [.. items.Select(a =>
@@ -544,7 +547,8 @@ public sealed class BookingService(IAppDbContext db, ITenantContext tenantContex
                 [.. a.Services.OrderBy(s => s.SortOrder).Select(s => new AppointmentServiceDto(s.ServiceId, services.GetValueOrDefault(s.ServiceId, string.Empty), s.DurationMinutes))],
                 a.CreatedAtUtc,
                 a.CancelReason,
-                a.AllowedActions(now));
+                a.AllowedActions(now),
+                encounters.TryGetValue(a.Id, out var encounterId) ? encounterId : null);
         })];
     }
 }

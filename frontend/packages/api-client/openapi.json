@@ -4588,6 +4588,49 @@
         }
       }
     },
+    "/api/v1/tenants/{tenantId}/patients/{patientId}/encounters": {
+      "get": {
+        "tags": [
+          "Clinical"
+        ],
+        "operationId": "GetPatientEncounters",
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EncounterListItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/tenants/{tenantId}/patients/{patientId}/medical-alerts": {
       "get": {
         "tags": [
@@ -4621,6 +4664,216 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MedicalAlertsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants/{tenantId}/encounters/{encounterId}": {
+      "get": {
+        "tags": [
+          "Clinical"
+        ],
+        "operationId": "GetEncounter",
+        "parameters": [
+          {
+            "name": "encounterId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EncounterResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants/{tenantId}/encounters/{encounterId}/note/draft": {
+      "put": {
+        "tags": [
+          "Clinical"
+        ],
+        "operationId": "SaveClinicalNoteDraft",
+        "parameters": [
+          {
+            "name": "encounterId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveClinicalNoteDraftRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EncounterResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants/{tenantId}/encounters/{encounterId}/note/finalize": {
+      "post": {
+        "tags": [
+          "Clinical"
+        ],
+        "operationId": "FinalizeClinicalNote",
+        "parameters": [
+          {
+            "name": "encounterId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinalizeClinicalNoteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EncounterResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants/{tenantId}/encounters/{encounterId}/note/amend": {
+      "post": {
+        "tags": [
+          "Clinical"
+        ],
+        "operationId": "AmendClinicalNote",
+        "parameters": [
+          {
+            "name": "encounterId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AmendClinicalNoteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EncounterResponse"
                 }
               }
             }
@@ -5522,6 +5775,21 @@
   },
   "components": {
     "schemas": {
+      "AmendClinicalNoteRequest": {
+        "required": [
+          "reason",
+          "sections"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "sections": {
+            "$ref": "#/components/schemas/ClinicalNoteSections"
+          }
+        }
+      },
       "ApiInfoResponse": {
         "required": [
           "name",
@@ -5562,7 +5830,8 @@
           "services",
           "createdAtUtc",
           "cancelReason",
-          "allowedActions"
+          "allowedActions",
+          "encounterId"
         ],
         "type": "object",
         "properties": {
@@ -5660,6 +5929,13 @@
             "items": {
               "type": "string"
             }
+          },
+          "encounterId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -6111,6 +6387,126 @@
           },
           "isArchived": {
             "type": "boolean"
+          }
+        }
+      },
+      "ClinicalNoteResponse": {
+        "required": [
+          "status",
+          "draftVersion",
+          "sections",
+          "finalizedAtUtc",
+          "finalizedBy",
+          "revisions"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "draftVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "sections": {
+            "$ref": "#/components/schemas/ClinicalNoteSections"
+          },
+          "finalizedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "finalizedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "revisions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClinicalNoteRevisionDto"
+            }
+          }
+        }
+      },
+      "ClinicalNoteRevisionDto": {
+        "required": [
+          "number",
+          "sections",
+          "reason",
+          "author",
+          "createdAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "sections": {
+            "$ref": "#/components/schemas/ClinicalNoteSections"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "author": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ClinicalNoteSections": {
+        "required": [
+          "complaints",
+          "historyOfPresentIllness",
+          "examination",
+          "recommendations"
+        ],
+        "type": "object",
+        "properties": {
+          "complaints": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "historyOfPresentIllness": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "examination": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "recommendations": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -6727,6 +7123,134 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "EncounterListItem": {
+        "required": [
+          "id",
+          "appointmentId",
+          "doctorName",
+          "startedAtUtc",
+          "completedAtUtc",
+          "status",
+          "noteStatus"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "appointmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "doctorName": {
+            "type": "string"
+          },
+          "startedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string"
+          },
+          "noteStatus": {
+            "type": "string"
+          }
+        }
+      },
+      "EncounterResponse": {
+        "required": [
+          "id",
+          "appointmentId",
+          "patientId",
+          "patientNumber",
+          "patientName",
+          "doctorId",
+          "doctorName",
+          "appointmentStartAtUtc",
+          "startedAtUtc",
+          "completedAtUtc",
+          "status",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "appointmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "patientName": {
+            "type": "string"
+          },
+          "doctorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "doctorName": {
+            "type": "string"
+          },
+          "appointmentStartAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "startedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string"
+          },
+          "note": {
+            "$ref": "#/components/schemas/ClinicalNoteResponse"
+          }
+        }
+      },
+      "FinalizeClinicalNoteRequest": {
+        "required": [
+          "basedOnVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "basedOnVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -8245,6 +8769,26 @@
         "properties": {
           "name": {
             "type": "string"
+          }
+        }
+      },
+      "SaveClinicalNoteDraftRequest": {
+        "required": [
+          "basedOnVersion",
+          "sections"
+        ],
+        "type": "object",
+        "properties": {
+          "basedOnVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "sections": {
+            "$ref": "#/components/schemas/ClinicalNoteSections"
           }
         }
       },

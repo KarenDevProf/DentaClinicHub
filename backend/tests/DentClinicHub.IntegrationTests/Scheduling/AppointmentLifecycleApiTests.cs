@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using DentClinicHub.Contracts.Clinical;
 using DentClinicHub.Contracts.Scheduling;
 using DentClinicHub.Domain.Scheduling;
 using DentClinicHub.IntegrationTests.Support;
@@ -34,8 +35,17 @@ public sealed partial class BookingApiTests
         await AssertInvalidAsync(StepAsync(reception, visit.Id, "confirm"), "status", "invalidTransition");
         Assert.Equal("Arrived", (await OkAsync(StepAsync(reception, visit.Id, "arrive"))).Status);
         Assert.Equal(HttpStatusCode.Forbidden, (await StepAsync(reception, visit.Id, "start")).StatusCode); // clinical step
-        Assert.Equal("InProgress", (await OkAsync(StepAsync(doctor, visit.Id, "start"))).Status);
+        var inProgress = await OkAsync(StepAsync(doctor, visit.Id, "start"));
+        Assert.Equal("InProgress", inProgress.Status);
+        Assert.Equal(inProgress.Id, (await OkAsync(StepAsync(doctor, visit.Id, "start"))).Id); // a second start is harmless
         await AssertInvalidAsync(StepAsync(reception, visit.Id, "cancel", new CancelAppointmentRequest("Left")), "status", "invalidTransition");
+
+        // Task 4.2: a visit is completed only with a final clinical note.
+        await AssertInvalidAsync(StepAsync(doctor, visit.Id, "complete"), "note", "notFinalized");
+        var encounter = inProgress.EncounterId!.Value;
+        (await doctor.PutAsJsonAsync(Url($"/encounters/{encounter}/note/draft"),
+            new SaveClinicalNoteDraftRequest(0, new ClinicalNoteSections("Pain", null, "Caries 36", null)), Ct)).EnsureSuccessStatusCode();
+        (await doctor.PostAsJsonAsync(Url($"/encounters/{encounter}/note/finalize"), new FinalizeClinicalNoteRequest(1), Ct)).EnsureSuccessStatusCode();
         var completed = await OkAsync(StepAsync(doctor, visit.Id, "complete"));
         Assert.Equal("Completed", completed.Status);
         Assert.Empty(completed.AllowedActions);

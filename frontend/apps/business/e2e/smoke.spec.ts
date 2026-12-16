@@ -192,6 +192,29 @@ test('clinic owner signs in with OTP, sees the clinic menu, switches language an
   await expect(card).toContainText('Հաստատված');
   await expect(page.getByTestId('print-row').filter({ hasText: new RegExp(`^${booked?.time ?? ''}–`) })).toHaveCount(1);
 
+  // The doctor's visit (task 4.2): arrival, "Start visit" opens the visit screen with the allergy warning; the note is
+  // finalized, corrected with a reason, and only then the visit is completed.
+  await card.getByRole('button', { name: 'Եկել է' }).click();
+  await card.getByRole('button', { name: 'Սկսել ընդունելությունը' }).click();
+  await expect(page).toHaveURL(/\/encounters\//);
+  await expect(page.getByRole('note', { name: 'Ուշադրություն բուժումից առաջ' })).toContainText('Լիդոկաին');
+  await expect(page.getByRole('button', { name: 'Ավարտել ընդունելությունը' })).toBeDisabled();
+  await page.getByLabel('Գանգատներ').fill('Ցավ 36 ատամի շրջանում');
+  await page.getByLabel('Զննում').fill('Կարիես 36');
+  await page.getByRole('button', { name: 'Հաստատել գրառումը' }).click();
+  await expect(page.getByTestId('encounter-status')).toContainText('Վերջնական');
+  await page.getByRole('button', { name: 'Ուղղել գրառումը' }).click();
+  await page.getByLabel('Զննում').fill('Կարիես 37');
+  await page.getByLabel(/^Ուղղման պատճառը/).fill('Սխալ ատամ');
+  await page.getByRole('button', { name: 'Պահպանել ուղղումը' }).click();
+  await expect(page.getByTestId('encounter-status')).toContainText('Ուղղված');
+  await expect(page.getByRole('region', { name: 'Կլինիկական գրառում' })).toContainText('Կարիես 37');
+  await page.getByRole('button', { name: 'Ավարտել ընդունելությունը' }).click();
+  await expect(page.getByTestId('encounter-status')).toContainText('Ավարտված');
+  await page.getByRole('link', { name: /Դեմոյան Աննա/ }).click();
+  await expect(page.getByTestId('encounter-list')).toContainText('Ավարտված · Ուղղված');
+  await menu.getByRole('link', { name: 'Օրացույց' }).click();
+
   // Free time (task 3.7): the server suggests the nearest free start, the form takes it and the booking goes through.
   await page.getByRole('button', { name: 'Նոր գրանցում' }).click();
   const quick = page.getByRole('form', { name: 'Նոր գրանցում' });
@@ -202,6 +225,7 @@ test('clinic owner signs in with OTP, sees the clinic menu, switches language an
   await quick.getByRole('list', { name: 'Ազատ ժամեր' }).getByRole('button').first().click();
   await quick.getByRole('button', { name: 'Գրանցել' }).click();
   await expect(quick).toHaveCount(0);
+
 
   // Import of future appointments (task 3.11): one row, booked through the Booking Engine. A Wednesday (the doctor's
   // day) 10–60 weeks ahead at a random half hour, so the smoke test can run again on the same database.

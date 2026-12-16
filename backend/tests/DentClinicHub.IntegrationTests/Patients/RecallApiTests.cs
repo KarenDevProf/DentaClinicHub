@@ -4,7 +4,9 @@ using DentClinicHub.Application.Patients;
 using DentClinicHub.Application.Platform;
 using DentClinicHub.Application.Scheduling;
 using DentClinicHub.Contracts.Catalog;
+using DentClinicHub.Contracts.Clinical;
 using DentClinicHub.Contracts.Patients;
+using DentClinicHub.Contracts.Scheduling;
 using DentClinicHub.Domain.Platform;
 using DentClinicHub.Domain.Scheduling;
 using DentClinicHub.Infrastructure.Persistence;
@@ -120,9 +122,16 @@ public sealed class RecallApiTests(SqlServerFixture sql) : IAsyncLifetime
     public async Task Completing_a_visit_writes_an_event_and_the_worker_handler_creates_the_item()
     {
         await SetRuleAsync(6);
-        var visit = await AddVisitAsync(_adult, DateTimeOffset.UtcNow.AddHours(-2), AppointmentStatus.InProgress);
+        var visit = await AddVisitAsync(_adult, DateTimeOffset.UtcNow.AddHours(-2), AppointmentStatus.Arrived);
 
+        // The real clinical path (task 4.2): start, a final note, then complete.
         using var owner = _data.Factory.CreateClientAs(TwoClinicsDatabase.OwnerA);
+        var started = await (await owner.PostAsync(Url($"/appointments/{visit}/start"), null, Ct)).EnsureSuccessStatusCode()
+            .Content.ReadFromJsonAsync<AppointmentResponse>(Ct);
+        var encounter = started!.EncounterId!.Value;
+        (await owner.PutAsJsonAsync(Url($"/encounters/{encounter}/note/draft"),
+            new SaveClinicalNoteDraftRequest(0, new ClinicalNoteSections("Check-up", null, null, null)), Ct)).EnsureSuccessStatusCode();
+        (await owner.PostAsJsonAsync(Url($"/encounters/{encounter}/note/finalize"), new FinalizeClinicalNoteRequest(1), Ct)).EnsureSuccessStatusCode();
         (await owner.PostAsync(Url($"/appointments/{visit}/complete"), null, Ct)).EnsureSuccessStatusCode();
 
         OutboxMessage message;
@@ -195,6 +204,7 @@ public sealed class RecallApiTests(SqlServerFixture sql) : IAsyncLifetime
         {
             AppointmentStatus.Completed => new[] { AppointmentStatus.Arrived, AppointmentStatus.InProgress, AppointmentStatus.Completed },
             AppointmentStatus.InProgress => [AppointmentStatus.Arrived, AppointmentStatus.InProgress],
+            AppointmentStatus.Arrived => [AppointmentStatus.Arrived],
             _ => [],
         };
         foreach (var step in path)

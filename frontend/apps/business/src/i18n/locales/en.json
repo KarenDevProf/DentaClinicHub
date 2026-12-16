@@ -425,7 +425,8 @@
       "notes": "Notes",
       "activity": "Activity",
       "appointments": "Appointments",
-      "medical": "Medical history"
+      "medical": "Medical history",
+      "encounters": "Visits"
     },
     "minor": "Minor",
     "consentOk": "Data consent on file",
@@ -555,7 +556,9 @@
       "invalidTransition": "This step is not available now: the visit status has changed. Reload the page",
       "tooEarly": "A no-show can be marked only after the start time",
       "CONCURRENT_CHANGE": "Someone else has just changed this visit. Reload the page",
-      "network": "No answer from the server (connection lost). Press again: a repeat is safe and will not create a second visit."
+      "network": "No answer from the server (connection lost). Press again: a repeat is safe and will not create a second visit.",
+      "notFinalized": "Finalize the clinical note first",
+      "notStarted": "Start the visit first"
     },
     "action": {
       "confirm": "Confirm",
@@ -828,5 +831,46 @@
     "showVersions": "Show earlier versions",
     "hideVersions": "Hide versions",
     "versions": "Medical history versions"
+  },
+  "encounter": {
+    "title": "Visit",
+    "note": "Clinical note",
+    "open": "Open visit",
+    "status": {
+      "Open": "In progress",
+      "Completed": "Completed"
+    },
+    "noteStatus": {
+      "Draft": "Draft",
+      "Finalized": "Final",
+      "Amended": "Amended"
+    },
+    "section": {
+      "complaints": "Complaints",
+      "historyOfPresentIllness": "History of present illness",
+      "examination": "Examination",
+      "recommendations": "Recommendations"
+    },
+    "saveDraft": "Save draft",
+    "draftSaved": "Draft saved",
+    "finalize": "Finalize note",
+    "finalizeHint": "A final note cannot be edited, only corrected with a reason.",
+    "finalizedBy": "Finalized by {{name}} · {{date}}",
+    "amend": "Correct note",
+    "amendReason": "Reason for correction",
+    "saveAmendment": "Save correction",
+    "revisions": "Note revisions ({{n}})",
+    "revision": "Revision {{number}} · {{name}} · {{date}}",
+    "reason": "Reason",
+    "complete": "Complete visit",
+    "completeHint": "Finalize the clinical note before completing the visit.",
+    "conflict": "Someone else has just changed the note. Refresh the page.",
+    "none": "No visits yet",
+    "error": {
+      "required": "Fill in at least one section of the note",
+      "notFinalized": "Finalize the clinical note first",
+      "notStarted": "Start the visit first",
+      "invalidTransition": "This action is not available now. Refresh the page."
+    }
   }
 }
